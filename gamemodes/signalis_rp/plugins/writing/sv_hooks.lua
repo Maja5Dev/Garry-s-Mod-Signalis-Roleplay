@@ -29,7 +29,13 @@ netstream.Hook("ixWritingSetTitle", function(client, itemID, text)
 
 		if (owner == character:GetID() or client:IsStaff()) then
 			item:SetTitle(item, string.Trim(text))
+        else
+            print(owner, character:GetID(), client:IsStaff())
+            error(client:Nick() .. " Tried to set the title of a writable item without permission")
 		end
+    else
+        print(character, item, item.base, item:GetData("owner", 0), text)
+        error(client:Nick() .. " Tried to set the name of a writable with an unknown character or item")
 	end
 end)
 
