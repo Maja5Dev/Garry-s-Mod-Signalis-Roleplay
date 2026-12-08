@@ -56,8 +56,9 @@ SWEP.Primary.RPM = 212
 SWEP.Primary.RPM_Semi = nil
 SWEP.Primary.RPM_Burst = nil
 SWEP.Primary.RPM_rapidfire = 225
-SWEP.Primary.Damage = 24
-SWEP.Primary.NumShots = 6
+SWEP.Primary.Damage = 60
+SWEP.Primary.Knockback = 30
+SWEP.Primary.NumShots = 1
 SWEP.Primary.AmmoConsumption = 1
 SWEP.Primary.ClipSize = 2
 SWEP.Primary.DefaultClip = SWEP.Primary.ClipSize * 11
@@ -86,16 +87,16 @@ SWEP.Primary.RangeFalloffLUT = {
 	-- everything else is considered to be meters
 	lut = { -- providing zero point is not required
 		-- without zero point it is considered to be as {range = 0, damage = 1}
-		{range = 10, damage = 1.0},
-		{range = 15, damage = 0.54},
-		{range = 25, damage = 0.54},
-		{range = 30, damage = 0.2},
+		{range = 100, damage = 1.0},
+		{range = 1000, damage = 0.8},
+		{range = 2000, damage = 0.5},
+		{range = 3000, damage = 0.2},
 	}
 }
 
 --[Recoil]--
-SWEP.ViewModelPunchPitchMultiplier = 0.5 --0.5
-SWEP.ViewModelPunchPitchMultiplier_IronSights = 0.09 --.09
+SWEP.ViewModelPunchPitchMultiplier = 2 --0.5
+SWEP.ViewModelPunchPitchMultiplier_IronSights = 0.5 --.09
 
 SWEP.ViewModelPunch_MaxVertialOffset				= 2 --3
 SWEP.ViewModelPunch_MaxVertialOffset_IronSights		= 1.95 --1.95
@@ -111,18 +112,18 @@ SWEP.JumpRecoilMultiplier = 1.3 --1.3
 SWEP.WallRecoilMultiplier = 1.1 --1.1
 
 --[Spread Related]--
-SWEP.Primary.Spread		  = .04
-SWEP.Primary.IronAccuracy = .02
+SWEP.Primary.Spread		  = .0001
+SWEP.Primary.IronAccuracy = .00001
 SWEP.IronRecoilMultiplier = 0.75
 
-SWEP.Primary.KickUp				= 7
+SWEP.Primary.KickUp				= 16
 SWEP.Primary.KickDown 			= 0.7
 SWEP.Primary.KickHorizontal		= 0.5
 SWEP.Primary.StaticRecoilFactor = 0.6
 
-SWEP.Primary.SpreadMultiplierMax = 3
-SWEP.Primary.SpreadIncrement = 1.2
-SWEP.Primary.SpreadRecovery = 3.5
+SWEP.Primary.SpreadMultiplierMax = 1
+SWEP.Primary.SpreadIncrement = 0.5
+SWEP.Primary.SpreadRecovery = 1
 
 SWEP.ChangeStateAccuracyMultiplier = 1.0 --1.5
 SWEP.CrouchAccuracyMultiplier = 1.0 --0.5
@@ -160,11 +161,11 @@ SWEP.IronSightTime = 0.3
 SWEP.LuaShellEject = false
 SWEP.LuaShellEffect = "ShellEject"
 --SWEP.LuaShellModel = "models/entities/tfa_codww2/shells/fx_9mm.mdl"
-SWEP.LuaShellSound = "weapon_bo3_shells.shotgun"
+SWEP.LuaShellSound = "weapon_bo3_shells.rifle"
 SWEP.LuaShellScale = 0.4
 SWEP.LuaShellEjectDelay = 0
 SWEP.ShellAttachment = "2"
-SWEP.EjectionSmokeEnabled = false
+SWEP.EjectionSmokeEnabled = true
 
 --[Jamming]-- Shotgun
 SWEP.CanJam = false
@@ -207,13 +208,10 @@ SWEP.Ispackapunched = false
 function SWEP:OnPaP()
 self.Ispackapunched = true
 self.Primary.Damage = 600
-self.Primary.Knockback = 15
+self.Primary.Knockback = 60
 self.Primary.ClipSize = 2
-self.Primary.MaxAmmo = 62
-self.Primary.NumShots = 12
-self.Primary.DamageType = bit.bor(DMG_BURN, DMG_SLOWBURN)
-self.TracerName = "tfa_tracer_incendiary"
-self.MuzzleFlashEffect = "tfa_muzzleflash_incendiary"
+self.Primary.MaxAmmo = 20
+self.Primary.NumShots = 1
 self.MoveSpeed = 1
 self.Attachments = {
 	[1] = {atts = {"signalis_rifle_long_barrel"}, order = 1, select = 1},
@@ -339,10 +337,9 @@ SWEP.WElements = {
 SWEP.Attachments = {
 	[1] = {atts = {"signalis_rifle_long_barrel"}, order = 1, sel = 1},
 	--[2] = {atts = {"bo3_suppressor"}, order = 2},
-	[6] = {atts = {"bo3_fast_mag"}, order = 3},
-	[7] = {atts = {"ins2_ub_laser"}, order = 4, sel = 1},
-	[12] = {atts = {"bo3_rapidfire_shotgun"}, order = 5},
-	[99] = {atts = { "sg_frag","sg_slug", "spas_dragonbreath_shells", "fas2tfa_ammo_incn", "ammo_flechette_shells", "amno_flechette", "kzsf_vc30_incendiary"}, sel = 2},
+	[2] = {atts = {"bo3_fast_mag"}, order = 3},
+	[3] = {atts = {"ins2_ub_laser"}, order = 4, sel = 1},
+	[4] = {atts = {"bo3_rapidfire_shotgun"}, order = 5},
 }
 
 SWEP.AttachmentDependencies     = {}
@@ -385,10 +382,10 @@ SWEP.AttachmentTableOverride	= {
 				range_func = "linear",
 				units = "meters",
 				lut = {
-					{range = 20, damage = 1.0},
-					{range = 30, damage = 0.54},
-					{range = 50, damage = 0.54},
-					{range = 60, damage = 0.2},
+					{range = 200, damage = 1.0},
+					{range = 300, damage = 0.54},
+					{range = 500, damage = 0.54},
+					{range = 600, damage = 0.2},
 				}
 			},
 		},
