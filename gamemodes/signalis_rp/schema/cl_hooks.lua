@@ -28,25 +28,15 @@ function Schema:CanPlayerJoinClass(client, class, info)
 	return false
 end
 
-local COLOR_BLACK_WHITE = {
-	["$pp_colour_addr"] = 0,
-	["$pp_colour_addg"] = 0,
-	["$pp_colour_addb"] = 0,
-	["$pp_colour_brightness"] = 0,
-	["$pp_colour_contrast"] = 1.5,
-	["$pp_colour_colour"] = 0,
-	["$pp_colour_mulr"] = 0,
-	["$pp_colour_mulg"] = 0,
-	["$pp_colour_mulb"] = 0
-}
 
 function Schema:RenderScreenspaceEffects()
 	local colorModify = {}
 	colorModify["$pp_colour_colour"] = 0.9
 	colorModify["$pp_colour_mulr"] = 0.07
-	colorModify["$pp_colour_brightness"] = 0
-	colorModify["$pp_colour_contrast"] = 1
+	colorModify["$pp_colour_brightness"] = -0.03
+	colorModify["$pp_colour_contrast"] = 1.25
 	DrawColorModify(colorModify)
+    DrawSharpen(0.3, 0.3)
 end
 
 -- creates labels in the status screen
