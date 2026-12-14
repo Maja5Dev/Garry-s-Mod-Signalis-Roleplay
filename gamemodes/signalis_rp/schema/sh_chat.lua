@@ -1,6 +1,34 @@
 ﻿
 hook.Add("InitializedConfig", "BioresonanceTelepathy", function()
 
+    -- Thinking
+    ix.chat.Register("think", {
+        format = "%s thinks \"%s\"",
+        GetColor = function(self, speaker, text)
+            local color = ix.chat.classes.ic:GetColor(speaker, text)
+
+            return Color(color.r, color.g - 45, color.b - 45)
+        end,
+        CanHear = function(self, speaker, listener)
+            if !listener:IsBioresonant() then
+                return false
+            end
+
+            local dist = speaker:GetPos():Distance(listener:GetPos())
+
+            if dist <= ix.config.Get("chatRange", 280) * 1.2 then
+                return true
+            end
+
+            return false
+        end,
+        CanSay = function(self, speaker, text)
+            return true
+        end,
+        prefix = {"/Think", "/Th"},
+        description = "@cmdT"
+    })
+
     -- Close range action
     ix.chat.Register("mec", {
         format = "** %s %s",
@@ -78,10 +106,35 @@ hook.Add("InitializedConfig", "BioresonanceTelepathy", function()
     })
 
     ix.chat.Register("tpm", {
-        format = "[TPM] %s -> %s: %s",
+        format = "%s telepathically says to %s: %s",
         color = Color(125, 150, 75, 255),
         OnChatAdd = function(self, speaker, text, bAnonymous, data)
             chat.AddText(self.color, string.format(self.format, speaker:GetName(), data.target:GetName(), text))
+        end,
+        CanHear = function(self, speaker, listener)
+            local dist = speaker:GetPos():Distance(listener:GetPos())
+
+            if dist <= ix.config.Get("chatRange", 280) then
+                return true
+            end
+
+            return false
+        end,
+        CanSay = function(self, speaker, text)
+            if !speaker:IsBioresonant() then
+                speaker:NotifyLocalized("notBioresonant")
+                return false
+            end
+
+            return true
+        end
+    })
+
+    ix.chat.Register("tpmit", {
+        format = "%s",
+        color = Color(125, 150, 75, 255),
+        OnChatAdd = function(self, speaker, text, bAnonymous, data)
+            chat.AddText(self.color, string.format(self.format, text))
         end,
         CanHear = function(self, speaker, listener)
             local dist = speaker:GetPos():Distance(listener:GetPos())
@@ -117,6 +170,25 @@ hook.Add("InitializedConfig", "BioresonanceTelepathy", function()
 
             if client != target then
 			    ix.chat.Send(client, "tpm", message, false, {client, target}, {target = target})
+            end
+        end
+    })
+
+    -- Telepathy to one person
+    ix.command.Add("TPMIT", {
+        description = "@cmdTPMIT",
+        arguments = {
+            ix.type.player,
+            ix.type.text
+        },
+        OnRun = function(self, client, target, message)
+            if !client:IsBioresonant() then
+                client:NotifyLocalized("notBioresonant")
+                return false
+            end
+
+            if client != target then
+			    ix.chat.Send(client, "tpmit", message, false)
             end
         end
     })
