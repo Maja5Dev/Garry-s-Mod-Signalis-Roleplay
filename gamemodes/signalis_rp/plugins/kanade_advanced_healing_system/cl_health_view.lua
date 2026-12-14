@@ -1,0 +1,528 @@
+
+local healthStatusFont = "Lucida Console"
+
+surface.CreateFont("HealthStatusView1", {
+    font = healthStatusFont,
+    size = 24,
+    extended = true,
+    antialias = false,
+    weight = 800
+})
+
+surface.CreateFont("HealthStatusView2", {
+    font = healthStatusFont,
+    size = 19,
+    extended = true,
+    antialias = false,
+    weight = 800
+})
+
+surface.CreateFont("HealthStatusView3", {
+    font = healthStatusFont,
+    size = 16,
+    extended = true,
+    antialias = false,
+    weight = 800
+})
+
+local bgFrameColor = Color(14,11,12,250)
+local bgRowColor = Color(30,22,22)
+
+local orangeColor = Color(237,50,28)
+
+local redColor = Color(170,25,30)
+local cyanColor = Color(30,170,215)
+local whiteColor = Color(225,228,220)
+local lineColor = Color(105,98,98)
+
+local healthStatusMaterials = {
+    injury = Material("kahs/injury.png", "smooth mips"),
+    bleeding = Material("kahs/bleeding.png", "smooth mips"),
+    infected = Material("kahs/infected.png", "smooth mips"),
+    mood = Material("kahs/mood.png", "smooth mips"),
+    other = Material("kahs/other.png", "smooth mips")
+}
+
+local healthStatusIcons = {
+    slash_wounds = "injury",
+    lacerations = "injury",
+    gunshot_wounds = "injury",
+    bruises = "injury",
+    internal_wounds = "injury",
+    organ_damage = "injury",
+    retained_bullet = "injury",
+    broken_limb = "injury",
+    burn = "injury",
+    bloodloss = "bleeding",
+    infection = "infected",
+    depression = "mood",
+    sadness = "mood",
+    psychosis = "mood",
+    shock = "mood"
+}
+
+local roleplayStatuses = {"depression", "sadness"}
+
+LocalHealthStatuses = LocalHealthStatuses or {}
+
+local function IsHealthStatusActive(v)
+    return not v.stopsIn or v.stopsIn > CurTime()
+end
+
+local function GetHealthStatusIcon(v)
+    local icon = healthStatusIcons[v.name] or "other"
+
+    if v.bleeding or icon == "bleeding" then
+        return "bleeding", Color(235, 50, 55)
+    elseif v.infected or icon == "infected" then
+        return "infected", Color(110, 200, 90)
+    elseif icon == "mood" then
+        return icon, cyanColor
+    end
+
+    return icon, orangeColor
+end
+
+local function DrawHealthStatusIcon(icon, x, y, size, color)
+    surface.SetMaterial(healthStatusMaterials[icon])
+    surface.SetDrawColor(color)
+    surface.DrawTexturedRect(x, y, size, size)
+end
+
+local function PlayHealthStatusSound(name)
+    surface.PlaySound("kahs/" .. name .. ".wav")
+end
+
+local function DrawHealthStatusBox(x, y, w, h, color, outline)
+    surface.SetDrawColor(color)
+    surface.DrawRect(x, y, w, h)
+    surface.SetDrawColor(outline)
+    surface.DrawOutlinedRect(x, y, w, h, 2)
+end
+
+-- white title tag like the in-game menus
+local function DrawHealthStatusTag(text, x, y, w, color)
+    surface.SetDrawColor(color)
+    surface.DrawRect(x, y, w, 20)
+    draw.SimpleText(text, "HealthStatusView3", x + w / 2, y + 10, bgFrameColor, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+end
+
+local function StyleHealthStatusButton(button, color, sound)
+    button:SetFont("HealthStatusView3")
+
+    button.Paint = function(self, w, h)
+        local active = self:IsEnabled() and self.Hovered
+
+        DrawHealthStatusBox(0, 0, w, h, active and color or bgFrameColor, self:IsEnabled() and color or lineColor)
+        self:SetTextColor(active and bgFrameColor or (self:IsEnabled() and color or lineColor))
+    end
+
+    local oldCursorEntered = button.OnCursorEntered
+    button.OnCursorEntered = function(self)
+        if self:IsEnabled() then surface.PlaySound("eternalis/signalis_ui/select.wav") end
+        if oldCursorEntered then oldCursorEntered(self) end
+    end
+
+    button.OnDepressed = function()
+        surface.PlaySound("eternalis/signalis_ui/confirm.wav")
+    end
+end
+
+local function StyleHealthStatusScroller(scroller)
+    local bar = scroller:GetVBar()
+    bar:SetWide(8)
+    bar:SetHideButtons(true)
+    bar.Paint = function(self, w, h)
+        surface.SetDrawColor(bgRowColor)
+        surface.DrawRect(2, 0, w - 2, h)
+    end
+    bar.btnGrip.Paint = function(self, w, h)
+        surface.SetDrawColor(orangeColor)
+        surface.DrawRect(2, 0, w - 2, h)
+    end
+end
+
+-- condition monitor with a heartbeat line
+local function PaintHealthStatusMonitor(w, h, healthStatuses)
+    local condition, color = "NOMINAL", cyanColor
+
+    for k,v in pairs(healthStatuses) do
+        local status = SH_KAHS_HEALTH_STATUSES[v.name]
+
+        if status and IsHealthStatusActive(v) then
+            if v.bleeding or status.can_kill then
+                condition, color = "CRITICAL", redColor
+                break
+            end
+
+            condition, color = "IMPAIRED", orangeColor
+        end
+    end
+
+    DrawHealthStatusBox(0, 0, w, h, color, whiteColor)
+
+    local speed = condition == "CRITICAL" and 110 or 55
+    local lastX, lastY = 0, h / 2
+    surface.SetDrawColor(255, 255, 255, 120)
+
+    for x = 3, w, 3 do
+        local beat = (x + CurTime() * speed) % 96
+        local y = h / 2
+
+        if beat < 6 then y = y - beat * 3
+        elseif beat < 15 then y = y - 18 + (beat - 6) * 3.5
+        elseif beat < 21 then y = y + 13.5 - (beat - 15) * 2.25
+        end
+
+        surface.DrawLine(lastX, lastY, x, y)
+        lastX, lastY = x, y
+    end
+
+    DrawHealthStatusTag(condition, w - 130, 8, 122, whiteColor)
+end
+
+local function OpenHealthStatusAddMenu(target)
+    local ownedStatuses = {}
+
+    for k,v in pairs(LocalHealthStatuses) do
+        if IsHealthStatusActive(v) then
+            ownedStatuses[v.name] = true
+        end
+    end
+
+    local menu = DermaMenu()
+    menu.Paint = function(self, w, h)
+        DrawHealthStatusBox(0, 0, w, h, bgFrameColor, orangeColor)
+    end
+
+    for k,v in pairs(roleplayStatuses) do
+        local status = SH_KAHS_HEALTH_STATUSES[v]
+
+        if status and not ownedStatuses[v] then
+            local option = menu:AddOption(string.upper(status.name), function()
+                net.Start("kahs_add_status")
+                    net.WriteString(v)
+                    net.WriteEntity(target)
+                net.SendToServer()
+            end)
+            StyleHealthStatusButton(option, orangeColor)
+        end
+    end
+
+    if menu:ChildCount() == 0 then
+        StyleHealthStatusButton(menu:AddOption("NOTHING TO ADD"), lineColor)
+    end
+
+    menu:Open()
+end
+
+function OpenHealthStatusView(healthStatuses, target, silent)
+    if HealthStatusFrame and IsValid(HealthStatusFrame) then
+        HealthStatusFrame:Remove()
+    end
+
+    target = IsValid(target) and target or LocalPlayer()
+    healthStatuses = healthStatuses or {}
+
+    local isSelf = target == LocalPlayer()
+
+    if isSelf then
+        LocalHealthStatuses = healthStatuses
+    end
+
+    HealthStatusFrame = vgui.Create("DFrame")
+    HealthStatusFrame:SetSize(math.min(760, ScrW() - 40), math.min(520, ScrH() - 40))
+    HealthStatusFrame:Center()
+    HealthStatusFrame:SetBackgroundBlur(true)
+    HealthStatusFrame:SetDeleteOnClose(true)
+    HealthStatusFrame:SetTitle("")
+    HealthStatusFrame:ShowCloseButton(false)
+    HealthStatusFrame:DockPadding(20, 46, 20, 16)
+    HealthStatusFrame.isSelf = isSelf
+
+    HealthStatusFrame.Paint = function(self, w, h)
+        Derma_DrawBackgroundBlur(self, self.startTime)
+        DrawHealthStatusBox(0, 0, w, h, bgFrameColor, lineColor)
+
+        surface.SetDrawColor(orangeColor)
+        surface.DrawRect(6, 46, 6, h - 62)
+        surface.DrawRect(w - 12, 46, 6, h - 62)
+        surface.DrawRect(20, 17, w - 40, 14)
+
+        DrawHealthStatusTag(isSelf and "DIAGNOSTICS" or "PATIENT", w / 2 - 80, 14, 160, whiteColor)
+    end
+
+    -- scanlines on top of everything
+    HealthStatusFrame.PaintOver = function(self, w, h)
+        surface.SetDrawColor(0, 0, 0, 45)
+        for y = 0, h, 3 do
+            surface.DrawRect(0, y, w, 1)
+        end
+    end
+    HealthStatusFrame.startTime = SysTime()
+
+    HealthStatusFrame.close = HealthStatusFrame:Add("DButton")
+    HealthStatusFrame.close:Dock(BOTTOM)
+    HealthStatusFrame.close:DockMargin(0, 6, 0, 0)
+    HealthStatusFrame.close:SetTall(30)
+    HealthStatusFrame.close:SetText(string.upper(L("close")))
+    StyleHealthStatusButton(HealthStatusFrame.close, orangeColor, "close")
+    HealthStatusFrame.close.DoClick = function()
+        HealthStatusFrame:Close()
+    end
+
+    if isSelf or LocalPlayer():IsStaff() then
+        local bottomButtonsPanel = HealthStatusFrame:Add("DPanel")
+        bottomButtonsPanel:Dock(BOTTOM)
+        bottomButtonsPanel:DockMargin(0, 8, 0, 0)
+        bottomButtonsPanel:SetTall(30)
+
+        if LocalPlayer():IsStaff() then
+            local addButton = bottomButtonsPanel:Add("DButton")
+            addButton:Dock(RIGHT)
+            addButton:DockMargin(0, 8, 0, 0)
+            addButton:SetTall(30)
+            addButton:SetText("ADD STATUS")
+            StyleHealthStatusButton(addButton, cyanColor)
+            addButton.DoClick = function()
+                OpenHealthStatusAddMenu(target, 2)
+            end
+
+            bottomButtonsPanel.PerformLayout = function(self, w, h)
+                addButton:SetWide((w - 8) / 2)
+            end
+        end
+
+        if ix.config.Get("AdvancedHealingSystemPlayersControl", false) then
+            local addRPButton = bottomButtonsPanel:Add("DButton")
+            addRPButton:Dock(FILL)
+            addRPButton:SetText("ADD ROLEPLAY STATUS")
+            StyleHealthStatusButton(addRPButton, cyanColor)
+            addRPButton.DoClick = function()
+                OpenHealthStatusAddMenu(target, 1)
+            end
+        end
+    end
+
+    local monitor = HealthStatusFrame:Add("DPanel")
+    monitor:Dock(TOP)
+    monitor:DockMargin(0, 0, 0, 8)
+    monitor:SetTall(72)
+    monitor.Paint = function(self, w, h)
+        PaintHealthStatusMonitor(w, h, healthStatuses)
+    end
+
+    local panel = HealthStatusFrame:Add("DPanel")
+    panel:Dock(FILL)
+    panel:SetPaintBackground(false)
+
+    local treatmentScroller = vgui.Create("DScrollPanel", panel)
+    treatmentScroller:Dock(RIGHT)
+    treatmentScroller:DockMargin(8, 0, 0, 0)
+    treatmentScroller:SetWide(260)
+    StyleHealthStatusScroller(treatmentScroller)
+
+    local scroller = vgui.Create("DScrollPanel", panel)
+    scroller:Dock(FILL)
+    StyleHealthStatusScroller(scroller)
+
+    local activeCount = 0
+
+    for k,v in pairs(healthStatuses) do
+        local status = SH_KAHS_HEALTH_STATUSES[v.name]
+
+        if status and IsHealthStatusActive(v) then
+            activeCount = activeCount + 1
+
+            local healthStatusPanel = scroller:Add("DPanel")
+            healthStatusPanel:Dock(TOP)
+            healthStatusPanel:DockMargin(0, 0, 0, 4)
+            healthStatusPanel:SetHeight(64)
+
+            healthStatusPanel.Paint = function(self, w, h)
+                local icon, color = GetHealthStatusIcon(v)
+
+                DrawHealthStatusBox(0, 0, w, h, bgRowColor, lineColor)
+                DrawHealthStatusBox(6, 6, 52, 52, bgFrameColor, color)
+                DrawHealthStatusIcon(icon, 14, 14, 36, color)
+
+                draw.Text({
+                    text = string.upper(status.name),
+                    font = "HealthStatusView1",
+                    pos = {68, 10},
+                    color = whiteColor,
+                    xalign = TEXT_ALIGN_LEFT,
+                    yalign = TEXT_ALIGN_TOP
+                })
+
+                local timeLeft = "indefinite"
+
+                if v.stopsIn then
+                    timeLeft = string.FormattedTime(math.max(0, math.Round(v.stopsIn - CurTime())), "%02i:%02i")
+                end
+
+                if v.bleeding then
+                    timeLeft = timeLeft .. ", bleeding"
+                end
+
+                if v.infected then
+                    timeLeft = timeLeft .. ", infected"
+                end
+
+                draw.Text({
+                    text = string.upper(timeLeft),
+                    font = "HealthStatusView2",
+                    pos = {68, h - 10},
+                    color = color,
+                    xalign = TEXT_ALIGN_LEFT,
+                    yalign = TEXT_ALIGN_BOTTOM
+                })
+            end
+
+            if isSelf and not status.noSelfRemove then
+                local removeButton = vgui.Create("DButton", healthStatusPanel)
+                removeButton:Dock(RIGHT)
+                removeButton:DockMargin(0, 17, 10, 17)
+                removeButton:SetWide(80)
+                removeButton:SetText("REMOVE")
+                StyleHealthStatusButton(removeButton, redColor, "remove")
+                removeButton.DoClick = function(self)
+                    net.Start("kahs_remove_status")
+                        net.WriteString(v.name)
+                        net.WriteEntity(target)
+                    net.SendToServer()
+
+                    self:SetDisabled(true)
+                end
+            end
+        end
+    end
+
+    if activeCount == 0 then
+        local healthStatusPanel = scroller:Add("DPanel")
+        healthStatusPanel:Dock(TOP)
+        healthStatusPanel:SetHeight(64)
+
+        healthStatusPanel.Paint = function(self, w, h)
+            DrawHealthStatusBox(0, 0, w, h, bgRowColor, cyanColor)
+
+            draw.Text({
+                text = "NO CONDITIONS",
+                font = "HealthStatusView1",
+                pos = {w / 2, h / 2},
+                color = cyanColor,
+                xalign = TEXT_ALIGN_CENTER,
+                yalign = TEXT_ALIGN_CENTER
+            })
+        end
+    end
+
+    local treatmentOptions = {}
+
+    local character = LocalPlayer():GetCharacter()
+    if character then
+        local inventory = character:GetInventory()
+
+        if inventory then
+            for k,v in pairs(SH_KAHS_MEDICAMENTS) do
+                if v.items then
+                    -- go thru the medicament item list
+                    for k2,v2 in pairs(v.items) do
+                        -- check if the player has the item
+                        if inventory:HasItem(v2) then
+                            table.ForceInsert(treatmentOptions, {class = v2, name = v.name})
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    for k,v in pairs(treatmentOptions) do
+        local treatmentOption = treatmentScroller:Add("DPanel")
+        treatmentOption:Dock(TOP)
+        treatmentOption:DockMargin(0, 0, 0, 4)
+        treatmentOption:SetHeight(44)
+
+        treatmentOption.Paint = function(self, w, h)
+            DrawHealthStatusBox(0, 0, w, h, bgRowColor, orangeColor)
+
+            draw.Text({
+                text = string.upper(v.name),
+                font = "HealthStatusView2",
+                pos = {10, h / 2},
+                color = whiteColor,
+                xalign = TEXT_ALIGN_LEFT,
+                yalign = TEXT_ALIGN_CENTER
+            })
+        end
+
+        local treatButton = vgui.Create("DButton", treatmentOption)
+        treatButton:Dock(RIGHT)
+        treatButton:DockMargin(0, 8, 8, 8)
+        treatButton:SetWide(70)
+        treatButton:SetText("USE")
+        StyleHealthStatusButton(treatButton, orangeColor, "use")
+        treatButton.DoClick = function(self)
+            net.Start("kahs_heal")
+                net.WriteString(v.class)
+                net.WriteEntity(target)
+            net.SendToServer()
+
+            treatButton:SetText("no use")
+            treatButton:SetDisabled(true)
+        end
+    end
+
+    HealthStatusFrame:MakePopup()
+
+    if not silent then
+        PlayHealthStatusSound("open")
+    end
+end
+
+function KAHS_SetLocalStatuses(healthStatuses)
+    LocalHealthStatuses = healthStatuses or {}
+
+    if HealthStatusFrame and IsValid(HealthStatusFrame) and HealthStatusFrame.isSelf then
+        OpenHealthStatusView(LocalHealthStatuses, LocalPlayer(), true)
+    end
+end
+
+-- status icons on the right side of the screen
+hook.Add("HUDPaint", "kahs_status_hud", function()
+    local client = LocalPlayer()
+    if not client:Alive() or not client:GetCharacter() then return end
+
+    local x = ScrW() - 64
+    local y = ScrH() * 0.3
+
+    for k,v in pairs(LocalHealthStatuses) do
+        local status = SH_KAHS_HEALTH_STATUSES[v.name]
+
+        if status and IsHealthStatusActive(v) then
+            local icon, color = GetHealthStatusIcon(v)
+
+            DrawHealthStatusBox(x, y, 48, 48, bgFrameColor, color)
+            DrawHealthStatusIcon(icon, x + 9, y + 9, 30, color)
+
+            if v.bleeding and v.infected then
+                DrawHealthStatusIcon("infected", x - 4, y + 30, 20, Color(92, 184, 92))
+            end
+
+            local label = string.upper(status.name)
+
+            if v.stopsIn then
+                label = label .. " " .. string.FormattedTime(math.max(0, math.Round(v.stopsIn - CurTime())), "%02i:%02i")
+            end
+
+            surface.SetFont("HealthStatusView3")
+            local width = surface.GetTextSize(label) + 16
+
+            DrawHealthStatusBox(x - width - 4, y + 12, width, 24, bgFrameColor, color)
+            draw.SimpleText(label, "HealthStatusView3", x - 12, y + 24, whiteColor, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
+
+            y = y + 56
+        end
+    end
+end)

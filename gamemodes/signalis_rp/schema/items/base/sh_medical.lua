@@ -87,5 +87,33 @@ ITEM.functions.Apply = {
 		SendHealingEffect(client)
 
 		client:SetHealth(math.Clamp(client:Health() + addHealth, 0, client:GetMaxHealth()))
+
+
+        local character = client:GetCharacter()
+
+        if character then
+            local inventory = character:GetInventory()
+
+            if inventory then
+                for medication_parentclass,v in pairs(SH_KAHS_MEDICAMENTS) do
+                    if v.items then
+                        -- go thru all the items that could be the specified medication
+                        for k2, item_name in pairs(v.items) do
+                            if medication == item_name and inventory:HasItem(item_name) then
+                                print("medicine found " .. item_name)
+
+                                client:KAHS_UseHealingItem(client, item_name, medication_parentclass)
+
+                                -- finished
+                                --net.Start("kahs_heal")
+                                --net.Send(ply)
+                                return
+                            end
+                        end
+                    end
+                end
+            end
+        end
+
 	end
 }
