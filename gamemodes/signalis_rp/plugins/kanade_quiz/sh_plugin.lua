@@ -4,7 +4,7 @@ PLUGIN.author = "Kanade"
 PLUGIN.description = "Adds a configurable quiz after a player joins."
 PLUGIN.license = [[meow]]
 
-ix.config.Add("QuizModuleEnabled", true, "Whether or to enable the quiz module.", nil, {
+ix.config.Add("QuizModuleEnabled", false, "Whether or to enable the quiz module.", nil, {
     category = "Quiz Module"
 })
 
