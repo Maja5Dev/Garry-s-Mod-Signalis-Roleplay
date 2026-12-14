@@ -49,7 +49,7 @@ local radioColor = Color(204, 53, 0, 255)
 
 local enabled = false
 local frequency = 160000
-local freqIncreaseAmount = 50
+local freqIncreaseAmount = 100
 local nextToggle = 0
 
 local lastSignalDistance = nil
