@@ -12,7 +12,7 @@ ix.config.Add("lowHealthEffectsSystemEnabled", true, "Enable the low health effe
 	category = "Visual Effects"
 })
 
-ix.config.Add("lowHealthEffectsHealthThreshold", 25, "Low health effects health threshold", nil, {
+ix.config.Add("lowHealthEffectsHealthThreshold", 25, "Low health effects threshold as percent of max health", nil, {
 	data = {min = 1, max = 100},
 	category = "Visual Effects"
 })
@@ -21,20 +21,11 @@ ix.config.Add("lowHealthEffectsEnableHeartbeat", true, "Enable heartbeat on low 
 	category = "Visual Effects"
 })
 
-ix.config.Add("lowHealthEffectsEnableRedFlash", true, "Enable red flashing on low health", nil, {
-	category = "Visual Effects"
-})
-
 ix.config.Add("lowHealthEffectsEnableVignette", true, "Enable vignette on low health", nil, {
 	category = "Visual Effects"
 })
 
 ix.config.Add("lowHealthEffectsEnableMuffleEffect", true, "Enable effect of sounds becoming muffled when low health", nil, {
-	category = "Visual Effects"
-})
-
-ix.config.Add("lowHealthEffectsEnableMuffleEffectThreshold", 10, "Low health sound muffling health threshold", nil, {
-	data = {min = 1, max = 100},
 	category = "Visual Effects"
 })
 
@@ -47,14 +38,11 @@ if SERVER then
 	resource.AddFile("sound/lowhp/hbeat.wav")
 end
 
-local etb_vignette = GetConVar("etb_vignette")
-local etb_muffle_effect = GetConVar("etb_muffle_effect")
-
 if CLIENT then
 	local intensity = 0
-	local hpwait, hpalpha = 0, 0
+	local hpwait = 0
 	local vig = surface.GetTextureID("vgui/vignette_w")
-	
+
 	local clr = {
 		[ "$pp_colour_addr" ] = 0,
 		[ "$pp_colour_addg" ] = 0,
@@ -69,14 +57,18 @@ if CLIENT then
 
 	local function LowHP_HUDPaint()
 		if !(ix.config.Get("lowHealthEffectsSystemEnabled", true)) or !(ix.option.Get("lowHealthEffectsEnabled", true)) then return end
-		
+
 		local ply = LocalPlayer()
 		local hp = ply:Health()
+		local maxHp = math.max(ply:GetMaxHealth(), 1)
+		local hpFrac = math.Clamp(hp / maxHp, 0, 1)
+		local thresholdFrac = math.Clamp(ix.config.Get("lowHealthEffectsHealthThreshold", 25) / 100, 0.01, 1)
 		local x, y = ScrW(), ScrH()
 		local FT = FrameTime()
-		
+		local belowThreshold = ply:Alive() and ply:Team() != TEAM_SPECTATOR and hpFrac <= thresholdFrac
+
 		if ix.config.Get("lowHealthEffectsEnableMuffleEffect", true) then
-			if ply:Alive() and ply:Team() != TEAM_SPECTATOR and ply:Health() <= ix.config.Get("lowHealthEffectsEnableMuffleEffectThreshold", 10) then
+			if belowThreshold then
 				if not ply.lastDSP then
 					ply:SetDSP(14)
 					ply.lastDSP = 14
@@ -88,44 +80,31 @@ if CLIENT then
 				end
 			end
 		end
-		
-		local threshold = ix.config.Get("lowHealthEffectsHealthThreshold", 25)
 
-		intensity = math.Approach(intensity, math.Clamp(1 - math.Clamp(hp / threshold, 0, 1), 0, 1), FT * 3)
-		
+		-- 0 at/above threshold, approaches 1 as HP goes toward 0
+		local target = belowThreshold and math.Clamp(1 - (hpFrac / thresholdFrac), 0, 1) or 0
+		intensity = math.Approach(intensity, target, FT * 3)
+
 		if intensity > 0 then
 			if ix.config.Get("lowHealthEffectsEnableVignette", true) then
 				surface.SetDrawColor(0, 0, 0, 200 * intensity)
 				surface.SetTexture(vig)
 				surface.DrawTexturedRect(0, 0, x, y)
 			end
-			
+
 			clr[ "$pp_colour_colour" ] = 1 - intensity
 			DrawColorModify(clr)
-			
-			if ply:Alive() then
+
+			if ply:Alive() and ix.config.Get("lowHealthEffectsEnableHeartbeat", true) then
 				local CT = CurTime()
-				
-				if ix.config.Get("lowHealthEffectsEnableHeartbeat", true) then
-					if CT > hpwait then
-						ply:EmitSound("lowhp/hbeat.wav", 45 * intensity, 100 + 20 * intensity)
-						hpwait = CT + 0.5
-					end
-				end
-				
-				if ix.config.Get("lowHealthEffectsEnableRedFlash", true) then
-					surface.SetDrawColor(255, 0, 0, (50 * intensity) * hpalpha)
-					surface.DrawTexturedRect(0, 0, x, y)
-					
-					if CT < hpwait - 0.4 then
-						hpalpha = math.Approach(hpalpha, 1, FrameTime() * 10)
-					else
-						hpalpha = math.Approach(hpalpha, 0.33, FrameTime() * 10)
-					end
+
+				if CT > hpwait then
+					ply:EmitSound("lowhp/hbeat.wav", 45 * intensity, 100 + 20 * intensity)
+					hpwait = CT + 0.5
 				end
 			end
-		end	
+		end
 	end
-	
+
 	hook.Add("HUDPaint", "LowHP_HUDPaint", LowHP_HUDPaint)
 end
