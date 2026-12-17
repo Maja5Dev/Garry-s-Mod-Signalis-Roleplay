@@ -35,7 +35,8 @@ LANGUAGE = {
 	cmdTBR = "Say something telepathically to other bioresonant people around you.",
 	cmdTPM = "Send a telepathic message to a specific person.",
 	cmdTPMIT = "Send a telepathic message without any identified source.",
-
+    cmdThink = "Think something to yourself. Nearby bioresonant people can hear it.",
+        
 	cmdMec = "Perform a physical action in whisper range.",
 	SetTitle = "Set Title",
 

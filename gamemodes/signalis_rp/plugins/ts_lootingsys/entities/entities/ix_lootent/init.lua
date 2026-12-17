@@ -151,9 +151,10 @@ function ENT:ChangeTimer(time)
 end
 
 function ENT:OnRemove()
-	local index = self:GetID()
+	local index = tonumber(self:GetID())
 
-	if (!index) then return end
+	-- inventory_id 0 is the world/equip bucket; never mass-delete it.
+	if (!index or index < 1) then return end
 
 	local inventory = ix.item.inventories[index]
 
@@ -174,9 +175,9 @@ function ENT:ChangeInventorySize(width, height)
 	self:SetInventoryWidth(width)
 	self:SetInventoryHeight(height)
 
-	local index = self:GetID()
+	local index = tonumber(self:GetID())
 
-	if (index) then
+	if (index and index > 0) then
 		local inventory = ix.item.inventories[index]
 
 		if (inventory) then

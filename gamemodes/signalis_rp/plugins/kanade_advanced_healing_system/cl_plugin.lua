@@ -32,7 +32,7 @@ hook.Add("HUDDrawTargetID", "AdvancedHealingSystem_HUDDrawTargetID", function()
     local tr = util.TraceLine({
         start = LocalPlayer():EyePos(),
         endpos = LocalPlayer():EyePos() + EyeAngles():Forward() * 70,
-        --filter = client
+        filter = client
     })
 
     local entity = tr.Entity
@@ -48,7 +48,7 @@ hook.Add("HUDDrawTargetID", "AdvancedHealingSystem_HUDDrawTargetID", function()
 
         if percentDelay < CurTime() then
             if client:KeyDown(IN_USE) then
-                percentUse = math.Clamp(percentUse + 0.5, 1, 100)
+                percentUse = math.Clamp(percentUse + 0.25, 1, 100)
                 draw.SimpleText(tostring(math.Round(percentUse)), "ix3D2DMediumFont", ScrW() / 2, ScrH() - 24, clr, TEXT_ALIGN_CENTER, TEXT_ALIGN_BOTTOM)
 
                 if percentUse == 100 then

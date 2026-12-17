@@ -10,6 +10,9 @@ hook.Add("InitializedConfig", "BioresonanceTelepathy", function()
             return Color(color.r, color.g - 45, color.b - 45)
         end,
         CanHear = function(self, speaker, listener)
+            if !speaker:Alive() then return false end
+            if listener == speaker then return true end
+
             if !listener:IsBioresonant() then
                 return false
             end
@@ -23,10 +26,10 @@ hook.Add("InitializedConfig", "BioresonanceTelepathy", function()
             return false
         end,
         CanSay = function(self, speaker, text)
-            return true
+            return speaker:Alive()
         end,
         prefix = {"/Think", "/Th"},
-        description = "@cmdT"
+        description = "@cmdThink"
     })
 
     -- Close range action
@@ -63,6 +66,8 @@ hook.Add("InitializedConfig", "BioresonanceTelepathy", function()
             return false
         end,
         CanSay = function(self, speaker, text)
+            if !speaker:Alive() then return false end
+
             if !speaker:IsBioresonant() then
                 speaker:NotifyLocalized("notBioresonant")
                 return false
@@ -94,6 +99,8 @@ hook.Add("InitializedConfig", "BioresonanceTelepathy", function()
             return false
         end,
         CanSay = function(self, speaker, text)
+            if !speaker:Alive() then return false end
+
             if !speaker:IsBioresonant() then
                 speaker:NotifyLocalized("notBioresonant")
                 return false
@@ -121,6 +128,8 @@ hook.Add("InitializedConfig", "BioresonanceTelepathy", function()
             return false
         end,
         CanSay = function(self, speaker, text)
+            if !speaker:Alive() then return false end
+            
             if !speaker:IsBioresonant() then
                 speaker:NotifyLocalized("notBioresonant")
                 return false
@@ -146,6 +155,8 @@ hook.Add("InitializedConfig", "BioresonanceTelepathy", function()
             return false
         end,
         CanSay = function(self, speaker, text)
+            if !speaker:Alive() then return false end
+
             if !speaker:IsBioresonant() then
                 speaker:NotifyLocalized("notBioresonant")
                 return false
@@ -163,6 +174,8 @@ hook.Add("InitializedConfig", "BioresonanceTelepathy", function()
             ix.type.text
         },
         OnRun = function(self, client, target, message)
+            if !client:Alive() then return false end
+
             if !client:IsBioresonant() then
                 client:NotifyLocalized("notBioresonant")
                 return false
@@ -188,7 +201,7 @@ hook.Add("InitializedConfig", "BioresonanceTelepathy", function()
             end
 
             if client != target then
-			    ix.chat.Send(client, "tpmit", message, false)
+			    ix.chat.Send(client, "tpmit", message, false, {client, target})
             end
         end
     })

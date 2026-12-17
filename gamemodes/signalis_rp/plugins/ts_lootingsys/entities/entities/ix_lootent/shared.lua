@@ -56,13 +56,29 @@ function ENT:GetDataString()
 end
 
 function ENT:GetToolDisplayAttribute()
-	return util.JSONToTable(self:GetToolDisplayNameReqAttrib())
+	local data = util.JSONToTable(self:GetToolDisplayNameReqAttrib() or "") or {}
+
+	return {
+		tool = data.tool or "",
+		displayName = data.displayName or data.name or self.PrintName or "Loot Entity",
+		requiredAttribute = data.requiredAttribute or "None"
+	}
 end
 
 function ENT:GetLootInfo()
-	return util.JSONToTable(self:GetLootPhraseLootSound())
+	local data = util.JSONToTable(self:GetLootPhraseLootSound() or "") or {}
+
+	return {
+		lootPhrase = data.lootPhrase or "Looting...",
+		lootSound = data.lootSound or ""
+	}
 end
 
 function ENT:GetDescAttribute()
-	return util.JSONToTable(self:GetDescriptionAttributeName())
+	local data = util.JSONToTable(self:GetDescriptionAttributeName() or "") or {}
+
+	return {
+		description = data.description or "",
+		attribute = data.attribute or "None"
+	}
 end

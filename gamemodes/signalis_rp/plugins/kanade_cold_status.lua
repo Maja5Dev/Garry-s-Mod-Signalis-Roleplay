@@ -67,7 +67,7 @@ ix.command.Add("ColdClear", {
 
 if (CLIENT) then
 	local COLD_COLOR = Color(150, 200, 245)
-	local MAX_ALPHA = 75 -- opacity in the very corners, the middle of each edge is roughly a third of this
+	local MAX_ALPHA = 25 -- opacity in the very corners, the middle of each edge is roughly a third of this
 	local INNER_RADIUS = 0.75 -- where the effect starts, 0 is the center of the screen and 1 is the edge
 
 	local OUTER_RADIUS = math.sqrt(2) -- reaches the corners

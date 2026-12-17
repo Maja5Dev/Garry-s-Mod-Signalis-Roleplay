@@ -198,10 +198,10 @@ net.Receive("kahs_heal", function(len, ply)
     local medication = net.ReadString()
     local target = net.ReadEntity()
 
-    print("trying medication " .. medication .. " on " .. tostring(target))
+    --print("trying medication " .. medication .. " on " .. tostring(target))
 
     local tr = ply:GetEyeTrace()
-tr.Entity = Entity(1) --  DEBUUUUUUUUUUUUUUUUUUUUUG TODO DELETE
+--tr.Entity = Entity(1) --  DEBUUUUUUUUUUUUUUUUUUUUUG TODO DELETE
 
     if tr.Entity then
         local character = ply:GetCharacter()
@@ -244,7 +244,7 @@ net.Receive("kahs_viewHealthMenu", function(len, ply)
     local ent = net.ReadEntity()
 
     local tr = ply:GetEyeTrace()
-tr.Entity = ply --  DEBUUUUUUUUUUUUUUUUUUUUUG TODO DELETE
+--tr.Entity = ply --  DEBUUUUUUUUUUUUUUUUUUUUUG TODO DELETE
 
     if tr.Entity == ent then
         net.Start("kahs_viewHealthMenu")
