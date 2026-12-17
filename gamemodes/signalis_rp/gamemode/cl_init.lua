@@ -32,5 +32,8 @@ surface.CreateFont("SignalisRadioFrequency", fontSettings)
 fontSettings.size = 54
 surface.CreateFont("SignalisRadioButtons", fontSettings)
 
+fontSettings.size = 28
+surface.CreateFont("SignalisRadioButtonsFast", fontSettings)
+
 fontSettings.size = 32
 surface.CreateFont("SignalisRadioTranscription", fontSettings)

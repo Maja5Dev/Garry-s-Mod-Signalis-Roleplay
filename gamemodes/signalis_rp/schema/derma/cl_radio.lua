@@ -17,6 +17,7 @@ local sound_static = "sound/eternalis/signalis_radio/tcp_random_radio_static.mp3
 local static_enabled = false
 
 local signals = {
+    /*
 	{
 		frequency = 84000,
 		snd = "sound/eternalis/signalis_radio/tcp_d1_12_three_note_odditiy_irdial.mp3",
@@ -30,6 +31,7 @@ local signals = {
 		pos = Vector(203.994431, 4891.487793, -6245.80566),
 		posMaxDistance = 10000
 	},
+    */
 	/*
 	{
 		frequency = 190000,
@@ -49,7 +51,8 @@ local radioColor = Color(204, 53, 0, 255)
 
 local enabled = false
 local frequency = 160000
-local freqIncreaseAmount = 50
+local freqIncreaseAmount = 100
+local freqIncreaseAmountFast = 500
 local nextToggle = 0
 
 local lastSignalDistance = nil
@@ -58,6 +61,18 @@ local loopedStaticSound = nil
 local nextChangeVolume = 0
 local nextStaticSoundPlay = 0
 
+function GetAllSignals()
+    local list = table.Copy(signals) -- hardcoded ones
+
+    for _, ent in ipairs(ents.FindByClass("signalis_radio_signal")) do
+        if ent.GetSignal then
+            list[#list + 1] = ent:GetSignal()
+        end
+    end
+
+    return list
+end
+
 local function KillAllSounds()
     if static_enabled and IsValid(loopedStaticSound) then
         loopedStaticSound:SetVolume(0)
@@ -65,7 +80,7 @@ local function KillAllSounds()
         loopedStaticSound = nil
     end
 
-	for k,v in pairs(signals) do
+	for k,v in pairs(GetAllSignals()) do
 		if v.sound != nil and IsValid(v.sound) then
 			v.sound:SetVolume(0)
 			v.signalPaused = true
@@ -73,16 +88,40 @@ local function KillAllSounds()
 	end
 end
 
-local function GetClosestSignal()
+function GetClosestSignal()
 	local closestSignal = nil
-
+    
 	for k,v in pairs(signals) do
 		if v.sound != nil and IsValid(v.sound) and v.lastDistance != nil and (closestSignal == nil or v.lastDistance < closestSignal.lastDistance) then
 			closestSignal = v
 		end
 	end
 
+    for _, ent in ipairs(ents.FindByClass("signalis_radio_signal")) do
+        if ent.GetSignal then
+            local ent_distance = math.abs(frequency - ent:GetSignal().frequency)
+
+            if (closestSignal == nil or ent_distance < closestSignal.lastDistance) then
+                closestSignal = ent:GetSignal()
+            end
+        end
+    end
+
 	return closestSignal
+end
+
+local function GetSignalVolume(sig, freqDist, posDist)
+    -- range at which it's fully inaudible
+    local maxDist = sig.posMaxDistance
+
+    -- 1 at the source, 0 at max range
+    local posFactor = 1 - math.Clamp(posDist / maxDist, 0, 1)
+    posFactor = posFactor ^ 2                   -- curve: ^1 = linear, ^2 = drops fast then tails off
+
+    -- 1 when perfectly tuned, 0 at 25000 off
+    local freqFactor = 1 - math.Clamp(freqDist / 25000, 0, 1)
+
+    return sig.strength * posFactor * freqFactor
 end
 
 local function frequencyChanged(panel, frequency)
@@ -132,23 +171,6 @@ local function setEnabledAndFrequency(panel, enabled, frequency)
 	end
 end
 
-local function FindClosestSignal()
-	local closestSignal = nil
-	local closestDistance = nil
-
-	for k,v in pairs(signals) do
-		local posDist = LocalPlayer():GetPos():Distance(v.pos)
-		local posMaxDist = v.posMaxDistance * v.strength
-
-		if posDist < posMaxDist and closestDistance == nil or posDist < closestDistance then
-			closestSignal = v
-			closestDistance = dist
-		end
-	end
-
-	return closestSignal
-end
-
 local function WhileRadioRunning()
 	if enabled then
 		-- If we have a static sound and its not looping, and it has ended, then stop it
@@ -168,11 +190,17 @@ local function WhileRadioRunning()
 			end)
         end
 
-		for k,v in pairs(signals) do
+        local doUpdate = nextChangeVolume < CurTime()
+
+        if doUpdate then
+            nextChangeVolume = CurTime() + 0.02
+        end
+
+		for k,v in pairs(GetAllSignals()) do
 			local freqDist = math.abs(frequency - v.frequency)
 
 			local posDist = LocalPlayer():GetPos():Distance(v.pos)
-			local posMaxDist = v.posMaxDistance * v.strength
+			local posMaxDist = v.posMaxDistance
 			
 			-- If we have a sound and its too far away, stop it
 			if IsValid(v.sound) and (freqDist > 25000 or posDist > posMaxDist) then
@@ -181,12 +209,10 @@ local function WhileRadioRunning()
 				v.lastDistance = nil
 			end
 
-			if freqDist < 40000 then
+			if freqDist < 40000 and posDist < posMaxDist then
 				v.lastDistance = freqDist
 
-				if nextChangeVolume < CurTime() then
-					nextChangeVolume = CurTime() + 0.02
-
+				if doUpdate then
 					local intensity = math.Clamp(freqDist / 40000, 0.05, 1)
 
 					-- Update volume of looped static
@@ -195,8 +221,6 @@ local function WhileRadioRunning()
 					end
 
 					if freqDist < 25000 then
-						intensity = math.Clamp(freqDist / 25000, 0.05, 1)
- 
 						-- If we have a sound and its not looping, and it has ended, then play it
 						if (IsValid(v.sound) and !v.sound:IsLooping() and v.nextSoundPlay < CurTime()) then
 							v.sound:Stop()
@@ -210,7 +234,9 @@ local function WhileRadioRunning()
 									v.sound = station
 									station:Play()
 									v.nextSoundPlay = CurTime() + v.length
-								end
+                                else
+                                    print("Error playing sound!", errCode, errStr)
+                                end
 							end)
 						else
 							-- If the sound is paused, play it
@@ -220,9 +246,9 @@ local function WhileRadioRunning()
 						end
 
 						-- If the sound is playing, set the volume
-						if IsValid(v.sound) then
-							v.sound:SetVolume(math.Clamp((1 - intensity) * v.strength, 0.1, 1), 0)
-						end
+                        if IsValid(v.sound) then
+                            v.sound:SetVolume(GetSignalVolume(v, freqDist, posDist), 0)
+                        end
 					end
 				end
 			end
@@ -289,11 +315,39 @@ function PANEL:Init()
 	btnPanel:Dock(BOTTOM)
 	btnPanel:SetHeight(bH)
 
+	local buttonDecreaseFast = btnPanel:Add("DButton")
+	buttonDecreaseFast:SetText("")
+	buttonDecreaseFast:SetHeight(bH)
+	buttonDecreaseFast:SetWidth(28)
+	buttonDecreaseFast:Dock(LEFT)
+	buttonDecreaseFast.Paint = function(this, w, h)
+        draw.RoundedBox(4, 0, 0, w, h, Color(25, 75, 25, 100))
+		if enabled then
+			draw.TextShadow({
+				text = "<<",
+				font = "SignalisRadioButtonsFast",
+				pos = {w / 2, h / 2},
+				xalign = TEXT_ALIGN_CENTER,
+				yalign = TEXT_ALIGN_CENTER,
+				color = color_white
+			}, 1, 255)
+		end
+	end
+	buttonDecreaseFast.Think = function()
+		if enabled and buttonDecreaseFast:IsDown() then
+			frequency = math.Clamp(frequency - freqIncreaseAmountFast, 50000, 250000)
+			frequencyChanged(self, frequency)
+			frequencyTextEntry:SetValue(tostring(frequency))
+		end
+	end
+
 	local buttonDecrease = btnPanel:Add("DButton")
 	buttonDecrease:SetText("")
 	buttonDecrease:SetHeight(bH)
+	buttonDecrease:SetWidth(28)
 	buttonDecrease:Dock(LEFT)
 	buttonDecrease.Paint = function(this, w, h)
+        draw.RoundedBox(4, 0, 0, w, h, Color(75, 25, 25, 100))
 		if enabled then
 			draw.TextShadow({
 				text = "<",
@@ -361,9 +415,35 @@ function PANEL:Init()
 		}, 1, 255)
 	end
 
+	local buttonIncreaseFast = btnPanel:Add("DButton")
+	buttonIncreaseFast:SetText("")
+	buttonIncreaseFast:SetHeight(bH)
+	buttonIncreaseFast:SetWidth(28)
+	buttonIncreaseFast:Dock(RIGHT)
+	buttonIncreaseFast.Paint = function(this, w, h)
+		if enabled then
+			draw.TextShadow({
+				text = ">>",
+				font = "SignalisRadioButtonsFast",
+				pos = {w / 2, h / 2},
+				xalign = TEXT_ALIGN_CENTER,
+				yalign = TEXT_ALIGN_CENTER,
+				color = color_white
+			}, 1, 255)
+		end
+	end
+	buttonIncreaseFast.Think = function()
+		if enabled and buttonIncreaseFast:IsDown() then
+			frequency = math.Clamp(frequency + freqIncreaseAmountFast, 50000, 250000)
+			frequencyTextEntry:SetValue(tostring(frequency))
+			frequencyChanged(self, frequency)
+		end
+	end
+
 	local buttonIncrease = btnPanel:Add("DButton")
 	buttonIncrease:SetText("")
 	buttonIncrease:SetHeight(bH)
+	buttonIncrease:SetWidth(28)
 	buttonIncrease:Dock(RIGHT)
 	buttonIncrease.Paint = function(this, w, h)
 		if enabled then
@@ -390,7 +470,7 @@ function PANEL:Init()
 	img_bg:SetImage(radio_mockup)
 
 	local bar_range_start = 47 * size
-	local bar_range_width = 82 * size
+	local bar_range_width = 103 * size
 
 	local bar_width = 2 * size
 	local bar_height = 8 * size
@@ -567,7 +647,7 @@ function PANEL:Init()
 
 			-- frequency bar
 			surface.SetDrawColor(255, 255, 255, 255)
-			surface.DrawRect(bar_range_start + (bar_range_width * ((frequency - 50000) / 200000)), 68 * size, bar_width, bar_height)
+			surface.DrawRect(bar_range_start + (bar_range_width * ((frequency - 50000) / 250000)), 68 * size, bar_width, bar_height)
 
 			-- signal bars
 			local signal = GetClosestSignal()
@@ -590,8 +670,8 @@ function PANEL:Init()
 					local barLength = signal_bar_height
 
 					if signal != nil then
-						local dist = 1 - (signal.lastDistance / 40000)
-						local signalStrength = dist * signal.strength
+                        local posDist = LocalPlayer():GetPos():Distance(signal.pos)
+                        local signalStrength = GetSignalVolume(signal, math.abs(frequency - signal.frequency), posDist)
 
 						if recombinedFFTs then
 							barLength = math.Clamp(((recombinedFFTs[num] * 1000) * signalStrength) * 2, signal_bar_height, 120)
@@ -634,11 +714,11 @@ function PANEL:Init()
 		if value then
 			changedValue = true
 
-			if tonumber(value) > 200000 then
+			if tonumber(value) > 250000 then
 				local caretPos = this:GetCaretPos()
-				this:SetText("200000")
+				this:SetText("250000")
 				this:SetCaretPos(caretPos - 1)
-				frequency = 200000
+				frequency = 250000
 
 			elseif tonumber(value) < 50000 then
 				local caretPos = this:GetCaretPos()
