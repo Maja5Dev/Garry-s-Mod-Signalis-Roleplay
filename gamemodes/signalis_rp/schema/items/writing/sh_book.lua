@@ -5,7 +5,7 @@ ITEM.description = "A book."
 ITEM.category = "Writing"
 ITEM.skin = 0
 
-ITEM.weight = 0.4
+ITEM.weight = 0.6
 
 ITEM.maxPages = 600
 

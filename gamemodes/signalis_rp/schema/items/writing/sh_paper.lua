@@ -6,7 +6,7 @@ ITEM.category = "Writing"
 ITEM.price = 2
 ITEM.skin = 0
 
-ITEM.weight = 0.1
+ITEM.weight = 0.05
 
 ITEM.maxPages = 2
 ITEM.startFromPage0 = false
