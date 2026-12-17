@@ -14,6 +14,11 @@ ix.chat.Register("coldstatus", {
 
 local cold_status_text = "A bitter cold sets in against your skin. It's freezing here, difficult to endure for too long."
 
+CAMI.RegisterPrivilege({
+	Name = "Manage Cold Status",
+	MinAccess = "admin"
+})
+
 -- The name is taken as text so that names with spaces work without quotation marks.
 local function setCold(name, bCold)
 	name = string.Trim(name)
@@ -43,6 +48,7 @@ end
 ix.command.Add("Cold", {
 	description = "Give a character the cold status, adding a cold vignette to their screen.",
 	adminOnly = true,
+    privilege = "Manage Cold Status",
 	arguments = ix.type.text,
 	OnRun = function(self, client, name)
 		return setCold(name, true)
@@ -52,6 +58,7 @@ ix.command.Add("Cold", {
 ix.command.Add("ColdClear", {
 	description = "Remove the cold status from a character.",
 	adminOnly = true,
+    privilege = "Manage Cold Status",
 	arguments = ix.type.text,
 	OnRun = function(self, client, name)
 		return setCold(name, false)
