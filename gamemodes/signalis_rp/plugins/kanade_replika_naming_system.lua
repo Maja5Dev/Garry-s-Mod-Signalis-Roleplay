@@ -1,3 +1,4 @@
+local PLUGIN = PLUGIN
 
 PLUGIN.name = "Replika naming system"
 PLUGIN.author = "Kanade"
@@ -172,3 +173,85 @@ hook.Add("GetDefaultCharacterName", "ReplikaNamingSystem_GetDefaultCharacterName
 
     return
 end)
+
+local function IsReplikaCharacter(character)
+    if (!character) then
+        return false
+    end
+
+    if (character.GetFaction and character:GetFaction() == FACTION_REPLIKA) then
+        return true
+    end
+
+    local classUID = character.vars and character.vars.class
+
+    if (isstring(classUID) and string.find(classUID:lower(), "replika", 1, true)) then
+        return true
+    end
+
+    return false
+end
+
+function PLUGIN:GetReplikaClassDisplayName(character)
+    if (!IsReplikaCharacter(character)) then
+        return
+    end
+
+    local class = ix.class.GetClass(character.vars.class)
+
+    if (class and isstring(class.name) and class.name != "") then
+        return class.name
+    end
+end
+
+if (CLIENT) then
+    local function GetUnrecognizedReplikaDisplayName(viewerCharacter, targetCharacter, targetClient)
+        if (!targetCharacter or !viewerCharacter or targetClient == LocalPlayer()) then
+            return
+        end
+
+        if (viewerCharacter:DoesRecognize(targetCharacter)) then
+            return
+        end
+
+        if (hook.Run("IsPlayerRecognized", targetClient)) then
+            return
+        end
+
+        return PLUGIN:GetReplikaClassDisplayName(targetCharacter)
+    end
+
+    hook.Add("InitializedPlugins", "ReplikaNamingSystem_RecognitionNames", function()
+        local recog = ix.plugin.Get("recognition")
+
+        if (!recog or !isfunction(recog.GetCharacterName)) then
+            return
+        end
+
+        local baseGetCharacterName = recog.GetCharacterName
+
+        function recog:GetCharacterName(client, chatType)
+            if (chatType and hook.Run("IsRecognizedChatType", chatType)) then
+                return baseGetCharacterName(self, client, chatType)
+            end
+
+            if (!chatType and !ix.config.Get("scoreboardRecognition", false)) then
+                return baseGetCharacterName(self, client, chatType)
+            end
+
+            local viewer = LocalPlayer()
+            local viewerChar = IsValid(viewer) and viewer:GetCharacter()
+            local character = IsValid(client) and client:GetCharacter()
+            local className = GetUnrecognizedReplikaDisplayName(viewerChar, character, client)
+
+            if (className) then
+                return className
+            end
+
+            return baseGetCharacterName(self, client, chatType)
+        end
+
+        HOOKS_CACHE.GetCharacterName = HOOKS_CACHE.GetCharacterName or {}
+        HOOKS_CACHE.GetCharacterName[recog] = recog.GetCharacterName
+    end)
+end
