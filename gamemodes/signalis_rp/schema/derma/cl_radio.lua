@@ -111,6 +111,12 @@ function GetClosestSignal()
 end
 
 local function GetSignalVolume(sig, freqDist, posDist)
+    if not (sig.posMaxDistance and sig.strength and freqDist and posDist) then
+        PrintTable(sig)
+        print("freqDist", freqDist, "posDist", posDist)
+        return 0
+    end
+
     -- range at which it's fully inaudible
     local maxDist = sig.posMaxDistance
 
@@ -321,7 +327,7 @@ function PANEL:Init()
 	buttonDecreaseFast:SetWidth(28)
 	buttonDecreaseFast:Dock(LEFT)
 	buttonDecreaseFast.Paint = function(this, w, h)
-        draw.RoundedBox(4, 0, 0, w, h, Color(25, 75, 25, 100))
+        --draw.RoundedBox(4, 0, 0, w, h, Color(25, 75, 25, 100))
 		if enabled then
 			draw.TextShadow({
 				text = "<<",
@@ -347,7 +353,7 @@ function PANEL:Init()
 	buttonDecrease:SetWidth(28)
 	buttonDecrease:Dock(LEFT)
 	buttonDecrease.Paint = function(this, w, h)
-        draw.RoundedBox(4, 0, 0, w, h, Color(75, 25, 25, 100))
+        --draw.RoundedBox(4, 0, 0, w, h, Color(75, 25, 25, 100))
 		if enabled then
 			draw.TextShadow({
 				text = "<",
@@ -673,7 +679,7 @@ function PANEL:Init()
                         local posDist = LocalPlayer():GetPos():Distance(signal.pos)
                         local signalStrength = GetSignalVolume(signal, math.abs(frequency - signal.frequency), posDist)
 
-						if recombinedFFTs then
+						if recombinedFFTs and recombinedFFTs[num] then
 							barLength = math.Clamp(((recombinedFFTs[num] * 1000) * signalStrength) * 2, signal_bar_height, 120)
 
 							if barLength > 30 then
