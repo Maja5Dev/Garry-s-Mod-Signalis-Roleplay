@@ -5,15 +5,18 @@ local PANEL = {}
 AccessorFunc(PANEL, "bEditable", "Editable", FORCE_BOOL)
 AccessorFunc(PANEL, "itemID", "ItemID", FORCE_NUMBER)
 
+local turnPageSound = "eternalis/signalis_ui/page_turn.wav"
+
 PANEL.page = 1
 PANEL.pages = {}
+PANEL.maxPages = 1
 
 function PANEL:Init()
 	if (IsValid(PLUGIN.panel)) then
 		PLUGIN.panel:Remove()
 	end
 
-	self:SetSize(700, 400)
+	self:SetSize(math.min(1100, ScrW() * 0.9), math.min(700, ScrH() * 0.85))
 	self:Center()
 	self:SetBackgroundBlur(true)
 	self:SetDeleteOnClose(true)
@@ -22,10 +25,18 @@ function PANEL:Init()
 	self.close = self:Add("DButton")
 	self.close:Dock(BOTTOM)
 	self.close:DockMargin(0, 4, 0, 0)
+	self.close:SetTall(40)
 	self.close:SetText(L("close"))
+	self.close:SetFont("SignalisDocumentsFontMedium")
 	self.close.DoClick = function()
 		if (self.bEditable) then
-			self.pages[self.page] = self.text:GetValue()
+			self:SavePage()
+
+			if (!PLUGIN:IsDocumentSmallEnough(self.pages)) then
+				ix.util.NotifyLocalized("writingTooLong")
+				return
+			end
+
 			netstream.Start("ixWritingEdit", self.itemID, self.pages)
 		end
 
@@ -41,14 +52,41 @@ function PANEL:Init()
 	pagePanel:SetHeight(bW)
 	pagePanel:Dock(BOTTOM)
 	pagePanel.Paint = function(this, w, h)
+		local x = self.pageEntry:GetX()
+
 		draw.TextShadow({
-			text = "Page: " .. self.page,
+			text = "Page:",
 			font = "SignalisDocumentsFontMedium",
-			pos = {w / 2, h / 2},
-			xalign = TEXT_ALIGN_CENTER,
+			pos = {x - 8, h / 2},
+			xalign = TEXT_ALIGN_RIGHT,
 			yalign = TEXT_ALIGN_CENTER,
 			color = color_white
 		}, 1, 255)
+
+		draw.TextShadow({
+			text = "/ " .. self.maxPages,
+			font = "SignalisDocumentsFontMedium",
+			pos = {x + self.pageEntry:GetWide() + 8, h / 2},
+			xalign = TEXT_ALIGN_LEFT,
+			yalign = TEXT_ALIGN_CENTER,
+			color = color_white
+		}, 1, 255)
+	end
+	pagePanel.PerformLayout = function(this, w, h)
+		self.pageEntry:SetSize(64, h - 16)
+		self.pageEntry:SetPos(w / 2 - 32, 8)
+	end
+
+	-- Type a page number and press enter to jump to it.
+	self.pageEntry = pagePanel:Add("DTextEntry")
+	self.pageEntry:SetNumeric(true)
+	self.pageEntry:SetFont("SignalisDocumentsFontSmall")
+	self.pageEntry:SetText("1")
+	self.pageEntry.OnEnter = function(this)
+		self:SetPage(tonumber(this:GetValue()) or self.page)
+	end
+	self.pageEntry.OnLoseFocus = function(this)
+		this:SetText(tostring(self.page))
 	end
 
 	local buttonPageLeft = pagePanel:Add("DButton")
@@ -56,21 +94,20 @@ function PANEL:Init()
 	buttonPageLeft:SetSize(bW, bW)
 	buttonPageLeft:Dock(LEFT)
 	buttonPageLeft.Paint = function(this, w, h)
-		draw.TextShadow({
-			text = "<",
-			font = "SignalisDocumentsFontBig",
-			pos = {w / 2, h / 2},
-			xalign = TEXT_ALIGN_CENTER,
-			yalign = TEXT_ALIGN_CENTER,
-			color = color_white
-		}, 1, 255)
+		if self.page > 1 then
+			draw.TextShadow({
+				text = "<",
+				font = "SignalisDocumentsFontBig",
+				pos = {w / 2, h / 2},
+				xalign = TEXT_ALIGN_CENTER,
+				yalign = TEXT_ALIGN_CENTER,
+				color = color_white
+			}, 1, 255)
+		end
 	end
 	buttonPageLeft.DoClick = function()
 		if self.page > 1 then
-			self.pages[self.page] = self.text:GetValue()
-
-			self.page = self.page - 1
-			self.text:SetValue(self.pages[self.page] or "")
+			self:SetPage(self.page - 1)
 		end
 	end
 
@@ -79,22 +116,20 @@ function PANEL:Init()
 	buttonPageRight:SetSize(bW, bW)
 	buttonPageRight:Dock(RIGHT)
 	buttonPageRight.Paint = function(this, w, h)
-		draw.TextShadow({
-			text = ">",
-			font = "SignalisDocumentsFontBig",
-			pos = {w / 2, h / 2},
-			xalign = TEXT_ALIGN_CENTER,
-			yalign = TEXT_ALIGN_CENTER,
-			color = color_white
-		}, 1, 255)
+		if self.page < self.maxPages then
+			draw.TextShadow({
+				text = ">",
+				font = "SignalisDocumentsFontBig",
+				pos = {w / 2, h / 2},
+				xalign = TEXT_ALIGN_CENTER,
+				yalign = TEXT_ALIGN_CENTER,
+				color = color_white
+			}, 1, 255)
+		end
 	end
 	buttonPageRight.DoClick = function()
-		--if self.page > 1 and self.page + 1 <= self.maxPages then
-		if string.len(self.text:GetValue()) > 0 then
-			self.pages[self.page] = self.text:GetValue()
-
-			self.page = self.page + 1
-			self.text:SetValue(self.pages[self.page] or "")
+		if self.page < self.maxPages and string.len(self.text:GetValue()) > 0 then
+			self:SetPage(self.page + 1)
 		end
 	end
 
@@ -112,11 +147,11 @@ function PANEL:Init()
 
 		if (text:len() > PLUGIN.maxLength) then
 			local newText = text:sub(1, PLUGIN.maxLength)
-	
+
 			self.text:SetValue(newText)
 			self.text:SetText(newText)
 			self.text:SetCaretPos(newText:len())
-	
+
 			surface.PlaySound("common/talk.wav")
 		end
 	end
@@ -147,6 +182,34 @@ function PANEL:SetEditable(bValue)
 	self.bEditable = bValue
 end
 
+-- Pre-written pages aren't plain text, so they're left alone unless something was typed over them.
+function PANEL:SavePage()
+	local text = self.text:GetValue()
+
+	if (isstring(self.pages[self.page]) or text != "") then
+		self.pages[self.page] = text
+	end
+end
+
+function PANEL:ShowPage()
+	local page = self.pages[self.page]
+
+	self.text:SetValue(isstring(page) and page or "")
+	self.pageEntry:SetText(tostring(self.page))
+end
+
+function PANEL:SetPage(page)
+	page = math.Clamp(math.floor(page), 1, self.maxPages)
+
+	if (page != self.page) then
+		self:SavePage()
+		self.page = page
+		surface.PlaySound(turnPageSound)
+	end
+
+	self:ShowPage()
+end
+
 function PANEL:SetText(text)
 	self.text:SetValue(text)
 	self.pages[self.page] = text
@@ -154,7 +217,7 @@ end
 
 function PANEL:SetPages(pages)
 	self.pages = pages
-	self.text:SetValue(pages[self.page] or "")
+	self:ShowPage()
 end
 
 function PANEL:OnRemove()

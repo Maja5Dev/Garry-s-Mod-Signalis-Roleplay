@@ -1,12 +1,14 @@
 
+local PLUGIN = PLUGIN
+
 netstream.Hook("ixViewPaper", function(maxPages, startFromPage0, backgroundPhoto, itemID, pages, bEditable)
 	bEditable = tobool(bEditable)
 
 	if bEditable then
 		local panel = vgui.Create("ixPaperEdit")
-		panel:SetPages(pages)
-		panel.maxPages = maxPages
+		panel.maxPages = math.max(maxPages, table.maxn(pages)) -- pre-written books can have more pages than maxPages
 		panel.startFromPage0 = startFromPage0
+		panel:SetPages(pages)
 		panel:SetEditable(bEditable)
 		panel:SetItemID(itemID)
 	else
@@ -33,4 +35,10 @@ netstream.Hook("ixGenericItemEdit", function(itemID, dataType, maxLength)
 	panel.dataType = dataType
 	panel.maxLength = maxLength
 	panel:AfterInit()
+end)
+
+netstream.Hook("ixWritingOpenPhotocopier", function(copier)
+	if (IsValid(copier)) then
+		vgui.Create("ixPhotocopier"):SetCopier(copier)
+	end
 end)

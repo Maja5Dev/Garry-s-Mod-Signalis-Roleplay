@@ -75,8 +75,25 @@ function PANEL:Init()
 		end
 	end
 
+	-- The last page that has anything on it.
+	local function getLastPage()
+		return math.max(table.maxn(self.pages), 1)
+	end
+
+	local function formatPage(page)
+		if self.startFromPage0 then
+			page = page - 1
+		end
+
+		if page < 10 then
+			return "0" .. tostring(page)
+		end
+
+		return tostring(page)
+	end
+
 	surface.SetFont("SignalisDocumentsFontBig")
-	local fW, fH = surface.GetTextSize("< 00 / 00 >")
+	local fW, fH = surface.GetTextSize("< 000 / 000 >")
 
 	local pW = fW * 1.1
 	local pH = fH * 1.1
@@ -96,39 +113,43 @@ function PANEL:Init()
 	pagePanel:SetPos(ScrW() / 2 - (pW / 2), ScrH() - (ScrH() / 6) - pH + 4)
 	pagePanel.Paint = function(this, w, h)
 		if self.page > 0 then
-			local page = self.page
-
-			local maxPages = #self.pages
-			if self.startFromPage0 then
-				page = page - 1
-				maxPages = maxPages - 1
-			end
-
-			if page < 10 then
-				page = "0" .. tostring(page)
-			end
-
-			if maxPages < 10 then
-				maxPages = "0" .. tostring(maxPages)
-			end
-
 			draw.TextShadow({
-				text = page .. " / " .. maxPages,
+				text = "/ " .. formatPage(getLastPage()),
 				font = "SignalisDocumentsFontBig",
 				pos = {w / 2, h / 2},
-				xalign = TEXT_ALIGN_CENTER,
+				xalign = TEXT_ALIGN_LEFT,
 				yalign = TEXT_ALIGN_CENTER,
 				color = color_white
 			}, 1, 255)
 		end
 	end
+	pagePanel.Think = function(this)
+		self.pageEntry:SetVisible(self.page > 0)
+	end
+	pagePanel.PerformLayout = function(this, w, h)
+		-- Wide enough for the longest page number, ending just before the "/".
+		surface.SetFont("SignalisDocumentsFontBig")
+		local entryW = surface.GetTextSize(string.rep("0", #formatPage(getLastPage()))) + 12
+
+		self.pageEntry:SetSize(entryW, h)
+		self.pageEntry:SetPos(w / 2 - entryW - 4, 0)
+	end
+
+	-- The current page number, type another one and press enter to jump to it.
+	self.pageEntry = pagePanel:Add("DTextEntry")
+	self.pageEntry:SetFont("SignalisDocumentsFontBig")
+	self.pageEntry:SetNumeric(true)
+	self.pageEntry:SetPaintBackground(false)
+	self.pageEntry:SetTextColor(color_white)
+	self.pageEntry:SetCursorColor(color_white)
+	self.pageEntry:SetVisible(false)
 
 	local buttonPageLeft = pagePanel:Add("DButton")
 	buttonPageLeft:SetText("")
 	buttonPageLeft:SetSize(pH, pH)
 	buttonPageLeft:Dock(LEFT)
 	buttonPageLeft.Paint = function(this, w, h)
-		if self.page > 0 then
+		if self.page > 1 then
 			draw.TextShadow({
 				text = "<",
 				font = "SignalisDocumentsFontBig",
@@ -145,14 +166,16 @@ function PANEL:Init()
 	buttonPageRight:SetSize(pH, pH)
 	buttonPageRight:Dock(RIGHT)
 	buttonPageRight.Paint = function(this, w, h)
-		draw.TextShadow({
-			text = ">",
-			font = "SignalisDocumentsFontBig",
-			pos = {w / 2, h / 2},
-			xalign = TEXT_ALIGN_CENTER,
-			yalign = TEXT_ALIGN_CENTER,
-			color = color_white
-		}, 1, 255)
+		if self.page > -1 and self.page < getLastPage() then
+			draw.TextShadow({
+				text = ">",
+				font = "SignalisDocumentsFontBig",
+				pos = {w / 2, h / 2},
+				xalign = TEXT_ALIGN_CENTER,
+				yalign = TEXT_ALIGN_CENTER,
+				color = color_white
+			}, 1, 255)
+		end
 	end
 
 	local tW = ScrW() * 0.65
@@ -249,22 +272,40 @@ function PANEL:Init()
 		end
 	end
 
-	buttonPageLeft.DoClick = function()
-		if nextPageTurn < CurTime() and self.page > 1 then
-			self.page = self.page - 1
+	local function goToPage(page)
+		page = math.Clamp(math.floor(page), 1, getLastPage())
+
+		if page != self.page then
+			self.page = page
 			surface.PlaySound(turnPageSound)
 			nextPageTurn = CurTime() + 0.3
 			populatePages()
+		end
+
+		self.pageEntry:SetText(formatPage(self.page))
+		pagePanel:InvalidateLayout()
+	end
+
+	buttonPageLeft.DoClick = function()
+		if nextPageTurn < CurTime() and self.page > 1 then
+			goToPage(self.page - 1)
 		end
 	end
 
 	buttonPageRight.DoClick = function()
-		if nextPageTurn < CurTime() and self.page > -1 and self.page < #self.pages then
-			self.page = self.page + 1
-			surface.PlaySound(turnPageSound)
-			nextPageTurn = CurTime() + 0.3
-			populatePages()
+		if nextPageTurn < CurTime() and self.page > -1 and self.page < getLastPage() then
+			goToPage(self.page + 1)
 		end
+	end
+
+	self.pageEntry.OnEnter = function(this)
+		local page = tonumber(this:GetValue())
+
+		if page and self.startFromPage0 then
+			page = page + 1
+		end
+
+		goToPage(page or self.page)
 	end
 
 	populatePages()
