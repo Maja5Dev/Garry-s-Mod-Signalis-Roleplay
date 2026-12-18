@@ -25,7 +25,7 @@ if SERVER then
 
 	local function OnTalk(client, chatType, message, anonymous)
 		if ix.config.Get("SignalisTalkSoundsEnabled", true) and
-		(chatType == "ic" or chatType == "w" or chatType == "y") then
+		(chatType == "ic" or chatType == "w" or chatType == "y" or chatType == "scream") then
 			-- split the message into a table of words
 			local words = string.Explode(" ", message)
 			-- then split words that are longer than 6 chars into separate table entries by 5 chars
@@ -66,6 +66,11 @@ if SERVER then
 					if client.sTalkInfo.chatType == "y" then
 						sndLevel = 75
 						volume = 1.2
+
+					elseif client.sTalkInfo.chatType == "scream" then
+						-- Carries further and is louder than a yell.
+						sndLevel = 85
+						volume = 1.5
 
 					elseif client.sTalkInfo.chatType == "w" then
 						sndLevel = 45

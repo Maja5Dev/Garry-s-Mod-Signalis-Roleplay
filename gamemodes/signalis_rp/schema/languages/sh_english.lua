@@ -38,6 +38,7 @@ LANGUAGE = {
     cmdThink = "Think something to yourself. Nearby bioresonant people can hear it.",
         
 	cmdMec = "Perform a physical action in whisper range.",
+	cmdScream = "Scream something. It can be heard twice as far as a yell.",
 	SetTitle = "Set Title",
 
 	addBioresonance = "%s added bioresonance for character %s.",

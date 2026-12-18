@@ -48,6 +48,23 @@ hook.Add("InitializedConfig", "BioresonanceTelepathy", function()
         deadCanChat = true
     })
 
+    -- Screaming, carries twice as far as a yell.
+    ix.chat.Register("scream", {
+        format = "%s screams \"%s\"",
+        GetColor = function(self, speaker, text)
+            -- Brighter when looking at the screamer, like the green of normal IC.
+            if (LocalPlayer():GetEyeTrace().Entity == speaker) then
+                return Color(255, 100, 100)
+            end
+
+            return Color(220, 40, 40)
+        end,
+        CanHear = ix.config.Get("chatRange", 280) * 4,
+        prefix = {"/S", "/Scream"},
+        description = "@cmdScream",
+        indicator = "chatYelling"
+    })
+
     -- Telepathy around chat.
     ix.chat.Register("t", {
         format = "%s says telepathically \"%s\"",

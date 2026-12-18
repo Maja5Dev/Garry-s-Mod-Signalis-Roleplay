@@ -107,8 +107,15 @@ function Schema:OnNPCKilled(npc, attacker, inflictor)
 	end
 end
 
+-- Helix only formats ic, whispers and yells by itself.
+function Schema:CanAutoFormatMessage(client, chatType, message)
+	if (chatType == "scream") then
+		return true
+	end
+end
+
 function Schema:PlayerMessageSend(speaker, chatType, text, anonymous, receivers, rawText)
-	if (chatType == "ic" or chatType == "w" or chatType == "y" or chatType == "dispatch") then
+	if (chatType == "ic" or chatType == "w" or chatType == "y" or chatType == "scream" or chatType == "dispatch") then
 		local class = self.voices.GetClass(speaker)
 
 		for k, v in ipairs(class) do
@@ -119,7 +126,7 @@ function Schema:PlayerMessageSend(speaker, chatType, text, anonymous, receivers,
 
 				if (chatType == "w") then
 					volume = 60
-				elseif (chatType == "y") then
+				elseif (chatType == "y" or chatType == "scream") then
 					volume = 150
 				end
 
