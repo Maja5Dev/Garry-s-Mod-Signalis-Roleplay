@@ -18,6 +18,10 @@ end
 
 
 function ix.weight.Update(character) -- Updates the specified character's current carry weight.
+	if (!character) then -- The owner of the inventory isn't loaded, nothing to update.
+		return
+	end
+
 	character:SetData("carry", ix.weight.CalculateWeight(character))
 end
 
@@ -29,7 +33,7 @@ function PLUGIN:CanTransferItem(item, old, inv) -- When a player attempts to tak
 	if (inv.owner and item:GetWeight() and (old and old.owner != inv.owner)) then
 		local character = ix.char.loaded[inv.owner]
 
-		if (!character:CanCarry(item)) then
+		if (character and !character:CanCarry(item)) then
 			character:GetPlayer():NotifyLocalized("You are carrying too much weight to take that.")
 			return false
 		end
@@ -37,10 +41,12 @@ function PLUGIN:CanTransferItem(item, old, inv) -- When a player attempts to tak
 end
 
 function PLUGIN:OnItemTransferred(item, old, new)
-	if (item:GetWeight()) then
-		if (old.owner and !new.owner) then -- Removing item from inventory.
+	if (item:GetWeight() and old.owner != new.owner) then -- Both sides need updating, the item can go straight from one character to another.
+		if (old.owner) then -- Removing item from inventory.
 			ix.weight.Update(ix.char.loaded[old.owner])
-		elseif (!old.owner and new.owner) then -- Adding item to inventory.
+		end
+
+		if (new.owner) then -- Adding item to inventory.
 			ix.weight.Update(ix.char.loaded[new.owner])
 		end
 	end
