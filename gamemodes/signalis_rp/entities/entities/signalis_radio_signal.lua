@@ -4,7 +4,7 @@ AddCSLuaFile()
 ENT.Type      = "anim"
 ENT.Base      = "base_anim"
 ENT.PrintName = "Radio Signal"
-ENT.Category  = "Radio"
+ENT.Category  = "Helix"
 ENT.Spawnable = true
 ENT.Editable  = true
 
