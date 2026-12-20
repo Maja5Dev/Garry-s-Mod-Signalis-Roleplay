@@ -46,13 +46,28 @@ if CLIENT then
 			end
 		end
 
-		if info.chatType == "ic" or info.chatType == "y" or info.chatType == "w" or info.chatType == "radio_eavesdrop" or info.chatType == "radio" then
+		-- Language lines are drawn like the plain chat type they were spoken as, so they get its color and range.
+		local languages = ix.plugin.Get("kanade_languages")
+		local languageMode = languages and languages.chatModes[info.chatType]
+		local chatType = languageMode or info.chatType
+
+		if chatType == "ic" or chatType == "y" or chatType == "w" or chatType == "scream" or chatType == "radio_eavesdrop" or chatType == "radio" then
 			--if client == LocalPlayer() or !(ix.option.Get("chatHeadsEnabled", true)) or client:GetNoDraw() then return end
 			if !(ix.option.Get("chatHeadsEnabled", true)) or client:GetNoDraw() then return end
 
-			local typeClass = ix.chat.classes[info.chatType]
+			local typeClass = ix.chat.classes[chatType]
 			local font = typeClass.font or "prChatFont"
-			local lines = ix.util.WrapText(info.text, 500, font)
+			local text = info.text
+
+			-- The server sends no text when the listener doesn't understand any of it, so show the language if they
+			-- recognize it instead.
+			if (languageMode and text == "") then
+				local language = languages.languages[info.data.language]
+
+				text = (info.data.understanding == "recognized" and language) and ("(" .. language.name .. ")") or "..."
+			end
+
+			local lines = ix.util.WrapText(text, 500, font)
 
 			client.TotalMsgLines = lines
 			client.LastMessageTime = CurTime()
@@ -72,7 +87,8 @@ if CLIENT then
 			client.CurrentMsgLines = {}
 
 
-			client.CurrentMsgDistance = type(typeClass.CanHear) != "function" and typeClass.CanHear or ix.config.Get("chatRange") 
+			-- ix.chat.Register turns a number CanHear into a function and keeps the squared range in .range.
+			client.CurrentMsgDistance = typeClass.range and math.sqrt(typeClass.range) or ix.config.Get("chatRange")
 
 			local time = client.LastMessageTime
 		
