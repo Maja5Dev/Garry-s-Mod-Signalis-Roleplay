@@ -4,7 +4,7 @@ PLUGIN.author = "Kanade"
 PLUGIN.description = "Adds sleeping."
 PLUGIN.license = [[meow]]
 
-ix.config.Add("sleepSystemEnabled", true, "Enable the sleep system", nil, {
+ix.config.Add("sleepSystemEnabled", false, "Enable the sleep system", nil, {
 	category = "Sleeping System"
 })
 
@@ -28,8 +28,8 @@ ix.config.Add("sleepSystemTooSleepy", 75, "Amount of minutes of not sleeping tha
 	category = "Sleeping System"
 })
 
-ix.config.Add("sleepSystemFrequency", 1, "How frequently sleepiness is increased in seconds", nil, {
-	data = {min = 1, max = 100},
+ix.config.Add("sleepSystemFrequency", 1, "How frequently sleepiness increases in seconds (higher means SLOWER sleepiness gain)", nil, {
+	data = {min = 0.1, max = 10, decimals = 1},
 	category = "Sleeping System"
 })
 
@@ -56,7 +56,7 @@ if SERVER then
 
         for k,v in pairs(player.GetAll()) do
             if IsValid(v) and v:Alive() and v:Team() != TEAM_SPECTATOR and v:Team() != FACTION_STAFF and v:Team() != FACTION_ADMIN then
-                if v.sleepiness == nil then continue end
+                v.sleepiness = v.sleepiness or 0
 
                 if v.nextSleepinessCheck == nil then
                     v.nextSleepinessCheck = CurTime() + math.random(16, 38)
@@ -66,15 +66,15 @@ if SERVER then
                 if v.nextSleepinessCheck < CurTime() then
                     v.nextSleepinessCheck = CurTime() + ix.config.Get("sleepSystemFrequency", 1)
 
-                    v.sleepiness = v.sleepiness + 1
+                    v.sleepiness = math.Clamp(v.sleepiness + 1, 0, v:GetMaxSleepiness())
 
                     if v.sleepiness == ix.config.Get("sleepSystemSleepy", 30) * 60 then
                         v:PrintMessage(HUD_PRINTTALK, "You are getting sleepy...")
 
-                    elseif v.sleepiness == v.sleepiness == ix.config.Get("sleepSystemVerySleepy", 45) * 60 then
+                    elseif v.sleepiness == ix.config.Get("sleepSystemVerySleepy", 45) * 60 then
                         v:PrintMessage(HUD_PRINTTALK, "You are getting very sleepy...")
 
-                    elseif v.sleepiness == v.sleepiness == ix.config.Get("sleepSystemTooSleepy", 60) * 60 then
+                    elseif v.sleepiness == ix.config.Get("sleepSystemTooSleepy", 60) * 60 then
                         v:PrintMessage(HUD_PRINTTALK, "You are too sleepy to stay awake...")
                     end
                 end
