@@ -146,25 +146,6 @@ PLUGIN:RegisterLanguage("jyutjyu", {
 	}
 })
 
--- Esoteric
-PLUGIN:RegisterLanguage("god_song", {
-	name = "God-Song",
-	formalName = "Song of the Gods",
-	category = "Esoteric Languages",
-	bHidden = true,
-	-- The combining characters make the words look corrupted.
-	description = "The language of the " .. utf8.char(0x63, 0x35e, 0x35f, 0x33f, 0x333, 0x6f, 0x35e, 0x35f, 0x33f, 0x333, 0x73,
-		0x35e, 0x35f, 0x33f, 0x333, 0x6d, 0x35e, 0x35f, 0x33f, 0x333, 0x6f, 0x35e, 0x35f, 0x33f, 0x333, 0x73, 0x35e, 0x35f,
-		0x33f, 0x333) .. ". The word of " .. utf8.char(0x332, 0x62, 0x332, 0x332, 0x65, 0x332, 0x332, 0x69, 0x332, 0x332,
-		0x6e, 0x332, 0x332, 0x67, 0x332) .. ".",
-	unknown = {
-		ic = "%s speaks in distorted esoteric sounds that send shivers up your spine.",
-		w = "%s whispers in arcane syllables you cannot fathom.",
-		y = "%s yells warped words that break apart in your mind to mean nothing.",
-		scream = "%s screams in an impossible way. You do not even understand this scream to contain words."
-	}
-})
-
 -- Minor, old Earth languages. Hidden on the help tab until the character knows them.
 local MINOR_LANGUAGES = {
 	"Welsh", "Bulgarian", "Arabic", "Hindi", "Bengali", "Italian", "Portuguese", "Spanish", "Farsi", "Malay",
