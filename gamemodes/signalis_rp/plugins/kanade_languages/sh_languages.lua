@@ -107,6 +107,7 @@ PLUGIN:RegisterLanguage("kaimal", {
 	}
 })
 
+/*
 -- Rare
 PLUGIN:RegisterLanguage("binary", {
 	name = "Binary",
@@ -119,6 +120,7 @@ PLUGIN:RegisterLanguage("binary", {
 		scream = "%s screams in harsh bursts that sound like code."
 	}
 })
+*/
 
 PLUGIN:RegisterLanguage("urimal", {
 	name = "Urimal",
