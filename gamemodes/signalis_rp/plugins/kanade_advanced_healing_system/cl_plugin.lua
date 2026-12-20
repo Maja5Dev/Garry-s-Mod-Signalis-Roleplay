@@ -1,6 +1,7 @@
 ﻿
 include("sh_config.lua")
 include("cl_health_view.lua")
+include("cl_effects.lua")
 
 -- healing finihsed
 net.Receive("kahs_heal", function(len)
@@ -9,15 +10,16 @@ net.Receive("kahs_heal", function(len)
 	end
 end)
 
-net.Receive("kahs_viewHealthMenu", function(ply)
+net.Receive("kahs_viewHealthMenu", function(len)
     local htab = net.ReadTable()
     local target = net.ReadEntity()
 
-    if !IsValid(target) then
-	    OpenHealthStatusView(htab)
-    end
-
 	OpenHealthStatusView(htab, target)
+end)
+
+-- server sends our statuses whenever they change, keeps the hud icons up to date
+net.Receive("kahs_sync", function(len)
+    KAHS_SetLocalStatuses(net.ReadTable())
 end)
 
 local percentUse = 0
@@ -44,11 +46,12 @@ hook.Add("HUDDrawTargetID", "AdvancedHealingSystem_HUDDrawTargetID", function()
             clr.a = 220
         end
 
-        draw.SimpleText("Hold use to examine", "ix3D2DMediumFont", ScrW() / 2, ScrH() - 60, clr, TEXT_ALIGN_CENTER, TEXT_ALIGN_BOTTOM)
+        draw.SimpleText(L("kahsHoldToExamine"), "ix3D2DMediumFont", ScrW() / 2, ScrH() - 60, clr, TEXT_ALIGN_CENTER, TEXT_ALIGN_BOTTOM)
 
         if percentDelay < CurTime() then
             if client:KeyDown(IN_USE) then
-                percentUse = math.Clamp(percentUse + 0.25, 1, 100)
+                -- ~2 seconds no matter the fps
+                percentUse = math.Clamp(percentUse + FrameTime() * 50, 1, 100)
                 draw.SimpleText(tostring(math.Round(percentUse)), "ix3D2DMediumFont", ScrW() / 2, ScrH() - 24, clr, TEXT_ALIGN_CENTER, TEXT_ALIGN_BOTTOM)
 
                 if percentUse == 100 then
@@ -61,7 +64,7 @@ hook.Add("HUDDrawTargetID", "AdvancedHealingSystem_HUDDrawTargetID", function()
                     percentDelay = CurTime() + 3
                 end
             else
-                percentUse = math.Clamp(percentUse -1, 1, 100)
+                percentUse = math.Clamp(percentUse - FrameTime() * 200, 1, 100)
             end
         end
     end

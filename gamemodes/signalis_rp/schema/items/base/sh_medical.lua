@@ -70,50 +70,50 @@ ITEM.functions.Apply = {
 			end
 		end
 
+		-- the advanced healing system plugin can be turned off
+		local medication_parentclass = KAHS_GetMedicament and ix.config.Get("AdvancedHealingSystemEnabled", true) and KAHS_GetMedicament(itemTable.uniqueID)
+
+		-- wounds can still be treated at high health
 		local healthPercentage = client:Health() / client:GetMaxHealth()
-		if healthPercentage >= 0.9 then
+		if healthPercentage >= 0.9 and !(medication_parentclass and client:KAHS_CanUseHealingItem(medication_parentclass)) then
 			client:NotifyLocalized("healthTooHigh")
 			client:SendErrorSound()
 			return false
 		end
 
-		local addHealth = itemTable:GetData("addHealth", itemTable.addHealth)
-		local applySound = itemTable:GetData("applySound", itemTable.applySound)
+		local function apply()
+			-- treat a health status too, if there's one this medicine works on
+			if medication_parentclass and client:KAHS_CanUseHealingItem(medication_parentclass) then
+				client:KAHS_UseHealingItem(client, itemTable.uniqueID, medication_parentclass)
+			end
 
-		if applySound then
-			client:EmitSound(applySound)
+			local addHealth = itemTable:GetData("addHealth", itemTable.addHealth)
+			local applySound = itemTable:GetData("applySound", itemTable.applySound)
+
+			if applySound then
+				client:EmitSound(applySound)
+			end
+
+			SendHealingEffect(client)
+
+			client:SetHealth(math.Clamp(client:Health() + addHealth, 0, client:GetMaxHealth()))
 		end
 
-		SendHealingEffect(client)
+		-- with the healing system it takes a moment, the item only gets used up once it's done
+		if medication_parentclass then
+			local inventoryID = itemTable.invID
 
-		client:SetHealth(math.Clamp(client:Health() + addHealth, 0, client:GetMaxHealth()))
+			KAHS_StartTreatment(client, client, medication_parentclass, function()
+				-- they could have dropped it while treating
+				if !ix.item.instances[itemTable.id] or itemTable.invID != inventoryID then return end
 
+				apply()
+				itemTable:Remove()
+			end)
 
-        local character = client:GetCharacter()
+			return false
+		end
 
-        if character then
-            local inventory = character:GetInventory()
-
-            if inventory then
-                for medication_parentclass,v in pairs(SH_KAHS_MEDICAMENTS) do
-                    if v.items then
-                        -- go thru all the items that could be the specified medication
-                        for k2, item_name in pairs(v.items) do
-                            if medication == item_name and inventory:HasItem(item_name) then
-                                print("medicine found " .. item_name)
-
-                                client:KAHS_UseHealingItem(client, item_name, medication_parentclass)
-
-                                -- finished
-                                --net.Start("kahs_heal")
-                                --net.Send(ply)
-                                return
-                            end
-                        end
-                    end
-                end
-            end
-        end
-
+		apply()
 	end
 }

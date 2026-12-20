@@ -46,6 +46,11 @@ if SERVER then
 		self.sleepiness = math.Clamp(self.sleepiness - amount, 0, self:GetMaxSleepiness())
 	end
 
+	-- lying down with /CharFallOver (or being knocked out) counts as sleeping, used by the healing system
+	function player_meta:IsSleeping()
+		return IsValid(self.ixRagdoll)
+	end
+
     function HandleSleepiness()
         if !ix.config.Get("sleepSystemEnabled", true) then return end
 

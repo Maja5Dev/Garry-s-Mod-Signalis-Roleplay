@@ -35,31 +35,17 @@ local cyanColor = Color(30,170,215)
 local whiteColor = Color(225,228,220)
 local lineColor = Color(105,98,98)
 
-local healthStatusMaterials = {
-    injury = Material("kahs/injury.png", "smooth mips"),
-    bleeding = Material("kahs/bleeding.png", "smooth mips"),
-    infected = Material("kahs/infected.png", "smooth mips"),
-    mood = Material("kahs/mood.png", "smooth mips"),
-    other = Material("kahs/other.png", "smooth mips")
-}
+local bleedingColor = Color(235, 50, 55)
+local infectedColor = Color(110, 200, 90)
 
-local healthStatusIcons = {
-    slash_wounds = "injury",
-    lacerations = "injury",
-    gunshot_wounds = "injury",
-    bruises = "injury",
-    internal_wounds = "injury",
-    organ_damage = "injury",
-    retained_bullet = "injury",
-    broken_limb = "injury",
-    burn = "injury",
-    bloodloss = "bleeding",
-    infection = "infected",
-    depression = "mood",
-    sadness = "mood",
-    psychosis = "mood",
-    shock = "mood"
-}
+-- every icon from KAHS_ICONS in sh_plugin.lua
+local healthStatusMaterials = {}
+for _, name in ipairs(KAHS_ICONS) do
+    healthStatusMaterials[name] = Material("kahs/" .. name .. ".png", "smooth mips")
+end
+
+-- mind related icons get the calmer colour
+local mindIcons = {mood = true, eye = true}
 
 local roleplayStatuses = {"depression", "sadness"}
 
@@ -69,14 +55,16 @@ local function IsHealthStatusActive(v)
     return not v.stopsIn or v.stopsIn > CurTime()
 end
 
+-- the icon comes from the status, the colour says if it's bleeding or infected
 local function GetHealthStatusIcon(v)
-    local icon = healthStatusIcons[v.name] or "other"
+    local status = SH_KAHS_HEALTH_STATUSES[v.name]
+    local icon = status and healthStatusMaterials[status.icon] and status.icon or "other"
 
     if v.bleeding or icon == "bleeding" then
-        return "bleeding", Color(235, 50, 55)
+        return icon, bleedingColor
     elseif v.infected or icon == "infected" then
-        return "infected", Color(110, 200, 90)
-    elseif icon == "mood" then
+        return icon, infectedColor
+    elseif mindIcons[icon] then
         return icon, cyanColor
     end
 
@@ -144,24 +132,24 @@ end
 
 -- condition monitor with a heartbeat line
 local function PaintHealthStatusMonitor(w, h, healthStatuses)
-    local condition, color = "NOMINAL", cyanColor
+    local condition, color = "kahsNominal", cyanColor
 
     for k,v in pairs(healthStatuses) do
         local status = SH_KAHS_HEALTH_STATUSES[v.name]
 
         if status and IsHealthStatusActive(v) then
             if v.bleeding or status.can_kill then
-                condition, color = "CRITICAL", redColor
+                condition, color = "kahsCritical", redColor
                 break
             end
 
-            condition, color = "IMPAIRED", orangeColor
+            condition, color = "kahsImpaired", orangeColor
         end
     end
 
     DrawHealthStatusBox(0, 0, w, h, color, whiteColor)
 
-    local speed = condition == "CRITICAL" and 110 or 55
+    local speed = condition == "kahsCritical" and 110 or 55
     local lastX, lastY = 0, h / 2
     surface.SetDrawColor(255, 255, 255, 120)
 
@@ -178,13 +166,14 @@ local function PaintHealthStatusMonitor(w, h, healthStatuses)
         lastX, lastY = x, y
     end
 
-    DrawHealthStatusTag(condition, w - 130, 8, 122, whiteColor)
+    DrawHealthStatusTag(string.upper(L(condition)), w - 130, 8, 122, whiteColor)
 end
 
-local function OpenHealthStatusAddMenu(target)
+-- mode 1 = roleplay statuses only, mode 2 = every status (staff)
+local function OpenHealthStatusAddMenu(target, mode, healthStatuses)
     local ownedStatuses = {}
 
-    for k,v in pairs(LocalHealthStatuses) do
+    for k,v in pairs(healthStatuses) do
         if IsHealthStatusActive(v) then
             ownedStatuses[v.name] = true
         end
@@ -195,7 +184,13 @@ local function OpenHealthStatusAddMenu(target)
         DrawHealthStatusBox(0, 0, w, h, bgFrameColor, orangeColor)
     end
 
-    for k,v in pairs(roleplayStatuses) do
+    local statusList = roleplayStatuses
+    if mode == 2 then
+        statusList = table.GetKeys(SH_KAHS_HEALTH_STATUSES)
+        table.sort(statusList)
+    end
+
+    for k,v in pairs(statusList) do
         local status = SH_KAHS_HEALTH_STATUSES[v]
 
         if status and not ownedStatuses[v] then
@@ -210,7 +205,7 @@ local function OpenHealthStatusAddMenu(target)
     end
 
     if menu:ChildCount() == 0 then
-        StyleHealthStatusButton(menu:AddOption("NOTHING TO ADD"), lineColor)
+        StyleHealthStatusButton(menu:AddOption(string.upper(L("kahsNothingToAdd"))), lineColor)
     end
 
     menu:Open()
@@ -249,7 +244,7 @@ function OpenHealthStatusView(healthStatuses, target, silent)
         surface.DrawRect(w - 12, 46, 6, h - 62)
         surface.DrawRect(20, 17, w - 40, 14)
 
-        DrawHealthStatusTag(isSelf and "DIAGNOSTICS" or "PATIENT", w / 2 - 80, 14, 160, whiteColor)
+        DrawHealthStatusTag(string.upper(L(isSelf and "kahsDiagnostics" or "kahsPatient")), w / 2 - 80, 14, 160, whiteColor)
     end
 
     -- scanlines on top of everything
@@ -282,10 +277,10 @@ function OpenHealthStatusView(healthStatuses, target, silent)
             addButton:Dock(RIGHT)
             addButton:DockMargin(0, 8, 0, 0)
             addButton:SetTall(30)
-            addButton:SetText("ADD STATUS")
+            addButton:SetText(string.upper(L("kahsAddStatus")))
             StyleHealthStatusButton(addButton, cyanColor)
             addButton.DoClick = function()
-                OpenHealthStatusAddMenu(target, 2)
+                OpenHealthStatusAddMenu(target, 2, healthStatuses)
             end
 
             bottomButtonsPanel.PerformLayout = function(self, w, h)
@@ -293,13 +288,13 @@ function OpenHealthStatusView(healthStatuses, target, silent)
             end
         end
 
-        if ix.config.Get("AdvancedHealingSystemPlayersControl", false) then
+        if isSelf and ix.config.Get("AdvancedHealingSystemPlayersControl", false) then
             local addRPButton = bottomButtonsPanel:Add("DButton")
             addRPButton:Dock(FILL)
-            addRPButton:SetText("ADD ROLEPLAY STATUS")
+            addRPButton:SetText(string.upper(L("kahsAddRPStatus")))
             StyleHealthStatusButton(addRPButton, cyanColor)
             addRPButton.DoClick = function()
-                OpenHealthStatusAddMenu(target, 1)
+                OpenHealthStatusAddMenu(target, 1, healthStatuses)
             end
         end
     end
@@ -355,18 +350,18 @@ function OpenHealthStatusView(healthStatuses, target, silent)
                     yalign = TEXT_ALIGN_TOP
                 })
 
-                local timeLeft = "indefinite"
+                local timeLeft = L("kahsIndefinite")
 
                 if v.stopsIn then
                     timeLeft = string.FormattedTime(math.max(0, math.Round(v.stopsIn - CurTime())), "%02i:%02i")
                 end
 
                 if v.bleeding then
-                    timeLeft = timeLeft .. ", bleeding"
+                    timeLeft = timeLeft .. ", " .. L("kahsBleeding")
                 end
 
                 if v.infected then
-                    timeLeft = timeLeft .. ", infected"
+                    timeLeft = timeLeft .. ", " .. L("kahsInfected")
                 end
 
                 draw.Text({
@@ -379,12 +374,12 @@ function OpenHealthStatusView(healthStatuses, target, silent)
                 })
             end
 
-            if isSelf and not status.noSelfRemove then
+            if LocalPlayer():IsStaff() or (isSelf and ix.config.Get("AdvancedHealingSystemPlayersControl", false) and not status.noSelfRemove) then
                 local removeButton = vgui.Create("DButton", healthStatusPanel)
                 removeButton:Dock(RIGHT)
                 removeButton:DockMargin(0, 17, 10, 17)
                 removeButton:SetWide(80)
-                removeButton:SetText("REMOVE")
+                removeButton:SetText(string.upper(L("kahsRemove")))
                 StyleHealthStatusButton(removeButton, redColor, "remove")
                 removeButton.DoClick = function(self)
                     net.Start("kahs_remove_status")
@@ -407,7 +402,7 @@ function OpenHealthStatusView(healthStatuses, target, silent)
             DrawHealthStatusBox(0, 0, w, h, bgRowColor, cyanColor)
 
             draw.Text({
-                text = "NO CONDITIONS",
+                text = string.upper(L("kahsNoConditions")),
                 font = "HealthStatusView1",
                 pos = {w / 2, h / 2},
                 color = cyanColor,
@@ -461,7 +456,7 @@ function OpenHealthStatusView(healthStatuses, target, silent)
         treatButton:Dock(RIGHT)
         treatButton:DockMargin(0, 8, 8, 8)
         treatButton:SetWide(70)
-        treatButton:SetText("USE")
+        treatButton:SetText(string.upper(L("kahsUse")))
         StyleHealthStatusButton(treatButton, orangeColor, "use")
         treatButton.DoClick = function(self)
             net.Start("kahs_heal")
@@ -469,7 +464,7 @@ function OpenHealthStatusView(healthStatuses, target, silent)
                 net.WriteEntity(target)
             net.SendToServer()
 
-            treatButton:SetText("no use")
+            treatButton:SetText("...")
             treatButton:SetDisabled(true)
         end
     end
@@ -506,8 +501,13 @@ hook.Add("HUDPaint", "kahs_status_hud", function()
             DrawHealthStatusBox(x, y, 48, 48, bgFrameColor, color)
             DrawHealthStatusIcon(icon, x + 9, y + 9, 30, color)
 
-            if v.bleeding and v.infected then
-                DrawHealthStatusIcon("infected", x - 4, y + 30, 20, Color(92, 184, 92))
+            -- small badges so you still see what kind of wound it is
+            if v.bleeding and icon != "bleeding" then
+                DrawHealthStatusIcon("bleeding", x + 32, y + 30, 16, bleedingColor)
+            end
+
+            if v.infected and icon != "infected" then
+                DrawHealthStatusIcon("infected", x + 32, y + 2, 16, infectedColor)
             end
 
             local label = string.upper(status.name)
