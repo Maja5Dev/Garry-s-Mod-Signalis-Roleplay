@@ -1,5 +1,5 @@
 SWEP.Base = "tfa_bash_base"
-SWEP.Category = "Kanade's TFA Signalis"
+SWEP.Category = "Maya's TFA Signalis"
 SWEP.Spawnable = TFA_BASE_VERSION and TFA_BASE_VERSION >= 4.7
 SWEP.AdminSpawnable = true
 SWEP.UseHands = true

@@ -1,11 +1,11 @@
 SWEP.Base 			= "kanade_tfa_signalis_melee_base"
 DEFINE_BASECLASS(SWEP.Base)
 
-SWEP.Author 		= "Kanade"
+SWEP.Author 		= "Maya"
 SWEP.PrintName 		= "Small kitchen chopper"
 SWEP.Spawnable 		= true
 SWEP.AdminSpawnable = true
-SWEP.Category 		= "Kanade's TFA Signalis"
+SWEP.Category 		= "Maya's TFA Signalis"
 SWEP.Pickupable 	= true
 
 SWEP.Model = "models/eternalis/items/weapons/kitchen/chopper_smaller.mdl"

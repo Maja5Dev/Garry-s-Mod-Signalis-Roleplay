@@ -1,11 +1,11 @@
 SWEP.Base 			= "tfa_melee_base"
 DEFINE_BASECLASS(SWEP.Base)
 
-SWEP.Author 		= "Kanade"
+SWEP.Author 		= "Maya"
 SWEP.PrintName 		= "Golden sword"
 SWEP.Spawnable 		= true
 SWEP.AdminSpawnable = true
-SWEP.Category 		= "Kanade's TFA Signalis"
+SWEP.Category 		= "Maya's TFA Signalis"
 SWEP.Pickupable 	= true
 
 SWEP.ViewModel 		= "models/weapons/c_stunstick.mdl"

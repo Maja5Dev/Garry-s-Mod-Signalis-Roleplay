@@ -52,3 +52,6 @@ ITEM.functions.Drink = {
 	end,
 }
 ]]
+
+-- numbs pain and low moods, see the advanced healing system
+ITEM.alcoholic = true

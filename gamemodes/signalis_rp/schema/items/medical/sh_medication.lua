@@ -9,3 +9,4 @@ ITEM.weight = 0.2
 
 ITEM.addHealth = 10
 ITEM.applySound = "items/medshot4.wav"
+ITEM.labelable = true

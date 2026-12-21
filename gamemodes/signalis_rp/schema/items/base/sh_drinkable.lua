@@ -39,6 +39,12 @@ ITEM.functions.Drink = {
 
 		client:SetHealth(math.min(client:Health() + itemTable.addHealth, client:GetMaxHealth()))
 
+		-- alcohol works as the "alcohol" medicine of the advanced healing system, if that plugin is on
+		if itemTable.alcoholic and client.KAHS_CanUseHealingItem and ix.config.Get("AdvancedHealingSystemEnabled", true)
+		and client:KAHS_CanUseHealingItem("alcohol") then
+			client:KAHS_UseHealingItem(client, itemTable.uniqueID, "alcohol")
+		end
+
 		return true
 	end,
 }

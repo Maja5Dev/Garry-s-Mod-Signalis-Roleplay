@@ -1,5 +1,5 @@
 SWEP.Base				= "tfa_gun_base"
-SWEP.Category				= "Kanade's TFA Signalis" --The category.  Please, just choose something generic or something I've already done if you plan on only doing like one swep..
+SWEP.Category				= "Maya's TFA Signalis" --The category.  Please, just choose something generic or something I've already done if you plan on only doing like one swep..
 --SWEP.Manufacturer = "N/A" --Gun Manufactrer (e.g. Hoeckler and Koch)
 SWEP.Author				= "Zacks & 1nazuma" --Author Tooltip
 --SWEP.Contact				= "http://steamcommunity.com/profiles/76561198161775645" --Contact Info Tooltip

@@ -1,6 +1,6 @@
 
 Schema.name = "Signalis RP"
-Schema.author = "Kanade"
+Schema.author = "Maya"
 Schema.description = "Roleplay based on the universe of Signalis."
 
 -- Include netstream

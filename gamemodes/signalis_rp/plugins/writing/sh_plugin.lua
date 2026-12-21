@@ -2,7 +2,7 @@ local PLUGIN = PLUGIN
 
 PLUGIN.name = "Writing"
 PLUGIN.description = "Adds purchasable items which players can write/edit."
-PLUGIN.author = "`impulse, Maya (Kanade)"
+PLUGIN.author = "`impulse, Maya"
 PLUGIN.maxLength = 1024 -- characters per page
 PLUGIN.maxTitleLength = 32
 

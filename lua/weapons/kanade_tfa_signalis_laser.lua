@@ -9,7 +9,7 @@
 -- work.  If not, see <http://creativecommons.org/publicdomain/zero/1.0/>.
 
 SWEP.Base               = "tfa_bash_base"
-SWEP.Category               = "Kanade's TFA Signalis" -- The category.  Please, just choose something generic or something I've already done if you plan on only doing like one swep..
+SWEP.Category               = "Maya's TFA Signalis" -- The category.  Please, just choose something generic or something I've already done if you plan on only doing like one swep..
 SWEP.Manufacturer = nil -- Gun Manufactrer (e.g. Hoeckler and Koch)
 SWEP.IconOverride                   = ""
 SWEP.Type							= "High precision laser equipment"

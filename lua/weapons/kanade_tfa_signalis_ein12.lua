@@ -1,5 +1,5 @@
 SWEP.Base					= "tfa_bash_base"
-SWEP.Category				= "Kanade's TFA Signalis" --Category where you will find your weapons
+SWEP.Category				= "Maya's TFA Signalis" --Category where you will find your weapons
 SWEP.PrintName				= "EIN-12 flechette Shotgun"		-- Weapon name (Shown on HUD)	
 SWEP.Purpose = "EIN-12 flechette Shotgun. Can hit multiple targets at once. Low damage, but high chance to stagger enemies at close range."
 SWEP.Slot					= 3			-- Slot in the weapon selection menu

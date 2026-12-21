@@ -47,7 +47,7 @@ if CLIENT then
 		end
 
 		-- Language lines are drawn like the plain chat type they were spoken as, so they get its color and range.
-		local languages = ix.plugin.Get("kanade_languages")
+		local languages = ix.plugin.Get("maya_languages")
 		local languageMode = languages and languages.chatModes[info.chatType]
 		local chatType = languageMode or info.chatType
 

@@ -4,7 +4,7 @@ SWEP.Base = "aoc_basethrown"
 SWEP.Spawnable = true
 
 SWEP.PrintName = "Golden Spear"
-SWEP.Category = "Kanade's TFA Signalis"
+SWEP.Category = "Maya's TFA Signalis"
 
 SWEP.Slot = 1
 
