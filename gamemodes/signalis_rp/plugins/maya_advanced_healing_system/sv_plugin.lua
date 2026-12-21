@@ -1,0 +1,1073 @@
+﻿util.AddNetworkString("kahs_viewHealthMenu")
+util.AddNetworkString("kahs_heal")
+util.AddNetworkString("kahs_add_status")
+util.AddNetworkString("kahs_remove_status")
+util.AddNetworkString("kahs_sync")
+util.AddNetworkString("kahs_reasons")
+util.AddNetworkString("kahs_diagnose")
+
+local plymeta = FindMetaTable("Player")
+
+-- how close you need to be to examine/treat someone
+local KAHS_REACH = 100 * 100
+-- how far you can move before a treatment gets interrupted
+local KAHS_TREAT_MOVE = 32 * 32
+
+ix.log.AddType("kahs", function(client, logText)
+    return logText
+end, FLAG_NORMAL)
+
+local function canChangeStatuses(ply, target)
+    if !ix.config.Get("AdvancedHealingSystemEnabled", true) then return false end
+    if !IsValid(target) or !target:IsPlayer() then return false end
+    if ply:IsStaff() then return true end
+
+    -- players can only touch their own statuses
+    return ix.config.Get("AdvancedHealingSystemPlayersControl", false) and ply == target
+end
+
+local function canReach(ply, target)
+    if !IsValid(target) or !target:IsPlayer() or !target:Alive() then return false end
+
+    return ply == target or ply:GetPos():DistToSqr(target:GetPos()) < KAHS_REACH
+end
+
+local function actionDelay(ply)
+    if ply:IsStaff() then return false end
+
+    if isnumber(ply.kahsActionDelay) and ply.kahsActionDelay > CurTime() then
+        ply:NotifyLocalized("kahsActionDelay")
+        return true
+    end
+
+    ply.kahsActionDelay = CurTime() + 2
+    return false
+end
+
+-- lying down with /CharFallOver, from the sleep plugin
+local function isSleeping(ply)
+    return ply.IsSleeping and ply:IsSleeping()
+end
+
+-- whether viewer can tell what this status on target really is
+function plymeta:KAHS_CanIdentify(target, hStatus)
+    if hStatus.diagnosed then return true end
+
+    -- your own body you know from experience or training, others only show what everyone knows
+    if self == target then
+        return KAHS_KnowsStatus(self, hStatus.name)
+    end
+
+    return SH_KAHS_HEALTH_STATUSES[hStatus.name].known == true or !ix.config.Get("AdvancedHealingSystemHiddenStatuses", true)
+end
+
+-- the name viewer would use for it, the symptom if they can't tell
+function plymeta:KAHS_GetStatusName(target, hStatus)
+    local status = SH_KAHS_HEALTH_STATUSES[hStatus.name]
+
+    if self:KAHS_CanIdentify(target, hStatus) then
+        return status.name
+    end
+
+    return status.symptom or status.name
+end
+
+-- copies of target's statuses marked with what viewer can identify, sent instead of the real ones
+function KAHS_GetStatusesFor(viewer, target)
+    local statuses = {}
+
+    for _, v in ipairs(target:GetHealthStatus()) do
+        local copy = table.Copy(v)
+        copy.identified = viewer:KAHS_CanIdentify(target, v)
+
+        table.insert(statuses, copy)
+    end
+
+    return statuses
+end
+
+-- they know it for good now, also next time they get it
+function plymeta:KAHS_LearnStatus(statusName)
+    local character = self:GetCharacter()
+    if !character or SH_KAHS_HEALTH_STATUSES[statusName].known then return end
+
+    local known = table.Copy(character:GetData("kahsKnown", {}))
+    if known[statusName] then return end
+
+    known[statusName] = true
+    character:SetData("kahsKnown", known)
+end
+
+local function sendHealthMenu(ply, target)
+    net.Start("kahs_viewHealthMenu")
+        net.WriteTable(KAHS_GetStatusesFor(ply, target))
+        net.WriteEntity(target)
+    net.Send(ply)
+end
+
+-- how long a status takes to heal on its own, scaled by the HealTime config
+function KAHS_HealTime(status)
+    return (status.natural_heal_time or 900) * ix.config.Get("AdvancedHealingSystemHealTime", 1)
+end
+
+function KAHS_GetMedicament(item_name)
+    for medication_parentclass, v in pairs(SH_KAHS_MEDICAMENTS) do
+        if v.items and table.HasValue(v.items, item_name) then
+            return medication_parentclass
+        end
+    end
+end
+
+net.Receive("kahs_remove_status", function(len, ply)
+    local statusName = net.ReadString()
+    local target = net.ReadEntity()
+
+    if !canChangeStatuses(ply, target) then
+        ply:NotifyLocalized("cmdHealthStatusError")
+        return
+    end
+
+    local status = SH_KAHS_HEALTH_STATUSES[statusName]
+    if !status or actionDelay(ply) then return end
+
+    local hStatus = target:GetHealthStatusByName(statusName)
+    -- the patient is told what they would call it
+    local targetName = hStatus and target:KAHS_GetStatusName(target, hStatus) or status.name
+
+    target:RemoveHealthStatus(statusName)
+    -- only staff can change other people's statuses, anyone else is the patient
+    ply:NotifyLocalized("kahsStatusRemoved", ply:IsStaff() and status.name or targetName)
+    if ply != target then
+        target:NotifyLocalized("kahsStatusRemoved", targetName)
+    end
+
+    ix.log.Add(ply, "kahs", ply:Nick() .. " removed status " .. statusName .. " from " .. target:Nick())
+
+    sendHealthMenu(ply, target)
+end)
+
+net.Receive("kahs_add_status", function(len, ply)
+    local statusName = net.ReadString()
+    local target = net.ReadEntity()
+
+    if !canChangeStatuses(ply, target) then
+        ply:NotifyLocalized("cmdHealthStatusError")
+        return
+    end
+
+    local status = SH_KAHS_HEALTH_STATUSES[statusName]
+    if !status or actionDelay(ply) then return end
+
+    if !KAHS_IsStatusAllowed(statusName) then
+        ply:NotifyLocalized("kahsStatusDisabled", status.name)
+        return
+    end
+
+    local hStatus = target:GiveHealthStatus(statusName)
+
+    -- they picked it themselves, so they know what it is
+    if hStatus and ply == target then
+        hStatus.diagnosed = true
+    end
+
+    ply:NotifyLocalized("kahsStatusAdded", status.name)
+    if ply != target and hStatus then
+        target:NotifyLocalized("kahsStatusAdded", target:KAHS_GetStatusName(target, hStatus))
+    end
+
+    ix.log.Add(ply, "kahs", ply:Nick() .. " added status " .. statusName .. " to " .. target:Nick())
+
+    sendHealthMenu(ply, target)
+end)
+
+local function worsenCheck(ply, worsens)
+    for _, statusName in ipairs(worsens) do
+        local hStatus = ply:GetHealthStatusByName(statusName)
+
+        if hStatus then
+            -- If they already have the status it worsens, prolong it by 20%
+            if hStatus.stopsIn then
+                hStatus.stopsIn = CurTime() + (hStatus.stopsIn - CurTime()) * 1.2
+            end
+
+            -- second time it gets worse it turns into the next stage
+            local develops_into = SH_KAHS_HEALTH_STATUSES[statusName].develops_into
+            if develops_into and hStatus.worsened_already then
+                -- status keys in reasons get turned into whatever the player calls them, see cl_plugin
+                ply:GiveHealthStatus(develops_into, nil, nil, nil, {"kahsReasonWorsened", statusName})
+            end
+
+            hStatus.worsened_already = true
+        else
+            ply:GiveHealthStatus(statusName, nil, nil, nil, {"kahsReasonMedicine"})
+        end
+    end
+end
+
+-- every status this medicine works on, most serious first, full heals before eases
+function plymeta:KAHS_FindTreatable(medication_parentclass)
+    local found = {}
+
+    for _, hStatus in ipairs(self:GetHealthStatus()) do
+        local statusTab = SH_KAHS_HEALTH_STATUSES[hStatus.name]
+        local heals = statusTab.healed_by and table.HasValue(statusTab.healed_by, medication_parentclass)
+        local reduces = statusTab.reduced_by and table.HasValue(statusTab.reduced_by, medication_parentclass)
+
+        if heals or reduces then
+            table.insert(found, {
+                status = hStatus,
+                heals = heals,
+                rank = (statusTab.serious or 4) + (heals and 0 or 0.5)
+            })
+        end
+    end
+
+    table.sort(found, function(a, b) return a.rank < b.rank end)
+
+    return found
+end
+
+-- whether using it would do anything, wrong body for the item counts too
+function plymeta:KAHS_CanUseHealingItem(medication_parentclass)
+    local medicament = SH_KAHS_MEDICAMENTS[medication_parentclass]
+    local isReplika = self:IsReplika()
+
+    if (isReplika and medicament.replika_can_use == false) or (!isReplika and medicament.replika_only) then
+        return true
+    end
+
+    -- it always does something
+    if medicament.gives then
+        return true
+    end
+
+    return #self:KAHS_FindTreatable(medication_parentclass) > 0
+end
+
+local function giveCheck(ply, gives)
+    for _, statusName in ipairs(gives) do
+        ply:GiveHealthStatus(statusName, nil, nil, nil, {"kahsReasonMedicine"})
+    end
+end
+
+-- returns true if the item got used up
+function plymeta:KAHS_UseHealingItem(activator, item_name, medication_parentclass)
+    local medicament = SH_KAHS_MEDICAMENTS[medication_parentclass]
+    local isReplika = self:IsReplika()
+
+    -- wrong body for this item, it does harm instead of healing
+    if isReplika and medicament.replika_can_use == false then
+        activator:NotifyLocalized("kahsReplikaCantUse")
+        if isfunction(medicament.replika_on_use) then
+            self.kahsReason = {"kahsReasonWrongBody"}
+            medicament.replika_on_use(self, nil, item_name)
+            self.kahsReason = nil
+        end
+        self:KAHS_QueueUpdate()
+        return true
+    end
+
+    if !isReplika and medicament.replika_only then
+        activator:NotifyLocalized("kahsReplikaOnly")
+        if isfunction(medicament.gestalt_on_use) then
+            self.kahsReason = {"kahsReasonWrongBody"}
+            medicament.gestalt_on_use(self, nil, item_name)
+            self.kahsReason = nil
+        end
+        self:KAHS_QueueUpdate()
+        return true
+    end
+
+    local treatable = self:KAHS_FindTreatable(medication_parentclass)
+
+    if #treatable == 0 and !medicament.gives then
+        -- no medicine name here, the label on the bottle might not be what's inside
+        activator:NotifyLocalized("kahsNothingToTreat")
+        return false
+    end
+
+    -- the medicament's own limit first, then the config, 0 means everything it works on
+    local limit = medicament.max_treats or ix.config.Get("AdvancedHealingSystemMaxTreatments", 0)
+    local healed, treated = {}, {}
+
+    -- with nothing to treat it only does what it gives
+    for i, v in ipairs(treatable) do
+        if limit > 0 and i > limit then break end
+
+        local hStatus = v.status
+        local statusTab = SH_KAHS_HEALTH_STATUSES[hStatus.name]
+        -- whoever treats only hears about what they can tell it is
+        local name = activator:KAHS_GetStatusName(self, hStatus)
+
+        if v.heals then
+            self:RemoveHealthStatus(hStatus.name)
+
+            if !table.HasValue(healed, name) then
+                table.insert(healed, name)
+            end
+        else
+            -- shorten what's left by 30%, but by 60 seconds at most
+            if hStatus.stopsIn then
+                local remaining = hStatus.stopsIn - CurTime()
+                hStatus.stopsIn = CurTime() + math.max(remaining * 0.7, remaining - 60)
+            else
+                -- treated, so it can start healing on its own now
+                hStatus.stopsIn = CurTime() + KAHS_HealTime(statusTab)
+            end
+
+            -- treating a wound stops it from bleeding
+            hStatus.bleeding = false
+
+            -- two unknown statuses can share a symptom, name it once
+            if !table.HasValue(treated, name) then
+                table.insert(treated, name)
+            end
+        end
+    end
+
+    if #healed > 0 then
+        activator:NotifyLocalized("kahsHealed", table.concat(healed, ", "))
+    end
+
+    if #treated > 0 then
+        activator:NotifyLocalized("kahsTreated", table.concat(treated, ", "))
+    end
+
+    if medicament.gives then
+        giveCheck(self, medicament.gives)
+    end
+
+    if medicament.worsens and ix.config.Get("AdvancedHealingSystemSideEffects", true) then
+        worsenCheck(self, medicament.worsens)
+    end
+
+    self:KAHS_QueueUpdate()
+    return true
+end
+
+-- treatments take a moment and both people have to hold still, onDone runs when it finishes
+function KAHS_StartTreatment(ply, target, medication_parentclass, onDone)
+    local medicament = SH_KAHS_MEDICAMENTS[medication_parentclass]
+    local time = (medicament.use_time or 4) * ix.config.Get("AdvancedHealingSystemTreatmentTime", 1)
+
+    return KAHS_StartAction(ply, target, time, "@kahsTreating", "@kahsBeingTreated", onDone)
+end
+
+function KAHS_StartAction(ply, target, time, text, targetText, onDone)
+    if ply.kahsTreating then
+        ply:NotifyLocalized("kahsAlreadyTreating")
+        return false
+    end
+
+    if time <= 0 then
+        onDone()
+        return true
+    end
+
+    local plyPos, targetPos = ply:GetPos(), target:GetPos()
+    local finish = CurTime() + time
+    local timerName = "kahs_treat_" .. ply:EntIndex()
+
+    ply.kahsTreating = true
+    ply:SetAction(text, time)
+    if target != ply then
+        target:SetAction(targetText, time)
+    end
+
+    local function stop(cancelled)
+        timer.Remove(timerName)
+
+        if IsValid(ply) then
+            ply.kahsTreating = nil
+
+            if cancelled then
+                ply:SetAction()
+                ply:NotifyLocalized("kahsTreatmentCancelled")
+            end
+        end
+
+        if cancelled and IsValid(target) and target != ply then
+            target:SetAction()
+        end
+    end
+
+    timer.Create(timerName, 0.1, 0, function()
+        if !IsValid(ply) or !IsValid(target) or !ply:Alive() or !target:Alive()
+        or ply:GetPos():DistToSqr(plyPos) > KAHS_TREAT_MOVE or target:GetPos():DistToSqr(targetPos) > KAHS_TREAT_MOVE then
+            stop(true)
+            return
+        end
+
+        if CurTime() >= finish then
+            stop(false)
+            onDone()
+        end
+    end)
+
+    return true
+end
+
+net.Receive("kahs_heal", function(len, ply)
+    -- the exact item, bottles of the same kind can have different labels
+    local itemID = net.ReadUInt(32)
+    local target = net.ReadEntity()
+
+    if !ix.config.Get("AdvancedHealingSystemEnabled", true) then return end
+    if !canReach(ply, target) or actionDelay(ply) then return end
+
+    local character = ply:GetCharacter()
+    if !character then return end
+
+    local inventory = character:GetInventory()
+    local item = ix.item.instances[itemID]
+    if !item or item.invID != inventory:GetID() or item:GetData("empty") then return end
+
+    local medication = item.uniqueID
+    local medication_parentclass = KAHS_GetMedicament(medication)
+
+    if medication_parentclass then
+        KAHS_StartTreatment(ply, target, medication_parentclass, function()
+            -- they could have dropped it while treating
+            if !ix.item.instances[item.id] or item.invID != inventory:GetID() then return end
+
+            if target:KAHS_UseHealingItem(ply, medication, medication_parentclass) then
+                ix.log.Add(ply, "kahs", ply:Nick() .. " used " .. medication .. " (labeled " .. item:GetName() .. ") on " .. target:Nick())
+
+                -- bottles stay behind empty
+                if item.UseUp then
+                    item:UseUp()
+                else
+                    item:Remove()
+                end
+            end
+        end)
+    end
+
+    -- closes the menu
+    net.Start("kahs_heal")
+    net.Send(ply)
+end)
+
+-- works out every status on target that's within ply's knowledge, the patient learns them for good
+function plymeta:KAHS_Diagnose(target, bonus)
+    local skill = KAHS_GetMedicalKnowledge(self) + bonus
+    local found, missed = {}, 0
+
+    for _, hStatus in ipairs(target:GetHealthStatus()) do
+        local status = SH_KAHS_HEALTH_STATUSES[hStatus.name]
+
+        if (!hStatus.stopsIn or hStatus.stopsIn > CurTime()) and !hStatus.diagnosed and !status.known then
+            if skill >= (status.diagnose_level or 1) then
+                hStatus.diagnosed = true
+                target:KAHS_LearnStatus(hStatus.name)
+
+                table.insert(found, status.name)
+            else
+                missed = missed + 1
+            end
+        end
+    end
+
+    if #found > 0 then
+        self:NotifyLocalized("kahsDiagnosisResult", table.concat(found, ", "))
+
+        if self != target then
+            target:NotifyLocalized("kahsDiagnosedWith", table.concat(found, ", "))
+        end
+    end
+
+    if missed > 0 then
+        self:NotifyLocalized("kahsDiagnosisMissed", missed)
+    elseif #found == 0 then
+        self:NotifyLocalized("kahsDiagnosisNothing")
+    end
+
+    ix.log.Add(self, "kahs", self:Nick() .. " diagnosed " .. target:Nick() .. " (" .. (#found > 0 and table.concat(found, ", ") or "nothing") .. ", " .. missed .. " missed)")
+
+    target:KAHS_QueueUpdate()
+end
+
+net.Receive("kahs_diagnose", function(len, ply)
+    local target = net.ReadEntity()
+
+    if !ix.config.Get("AdvancedHealingSystemEnabled", true) then return end
+    if !canReach(ply, target) or actionDelay(ply) then return end
+
+    if !KAHS_CanDiagnose(ply) then
+        ply:NotifyLocalized("kahsNoMedicalKnowledge")
+        return
+    end
+
+    if !KAHS_GetDiagnosticBonus(ply) then
+        ply:NotifyLocalized("kahsNeedDiagnosticTool")
+        return
+    end
+
+    local time = ix.config.Get("AdvancedHealingSystemDiagnoseTime", 5)
+
+    KAHS_StartAction(ply, target, time, "@kahsDiagnosing", "@kahsBeingDiagnosed", function()
+        -- they could have dropped the tool while at it
+        local bonus = KAHS_GetDiagnosticBonus(ply)
+        if !bonus then
+            ply:NotifyLocalized("kahsNeedDiagnosticTool")
+            return
+        end
+
+        ply:KAHS_Diagnose(target, bonus)
+        sendHealthMenu(ply, target)
+    end)
+
+    -- closes the menu, it opens again with the results
+    net.Start("kahs_heal")
+    net.Send(ply)
+end)
+
+net.Receive("kahs_viewHealthMenu", function(len, ply)
+    local ent = net.ReadEntity()
+
+    if !ix.config.Get("AdvancedHealingSystemEnabled", true) then return end
+
+    if canReach(ply, ent) then
+        sendHealthMenu(ply, ent)
+    end
+end)
+
+-- lua_run Entity(1):GiveHealthStatus("bruises", 100)
+
+-- reason is why they got it, shown in their chat when it's new: {phrase, args...}
+-- without one it uses self.kahsReason, set while a hit or medicine is being handled
+function plymeta:GiveHealthStatus(statusName, time, bleeding, infected, reason)
+    self.healthStatuses = self.healthStatuses or {}
+
+    local status = SH_KAHS_HEALTH_STATUSES[statusName]
+
+    if !status then
+        ErrorNoHalt("KAHS HEALTH STATUS " .. tostring(statusName) .. " NOT FOUND\n")
+        return
+    end
+
+    -- turned off in the config, nothing can give it
+    if !KAHS_IsStatusAllowed(statusName) then return end
+
+    local stopsIn
+    if time then
+        stopsIn = CurTime() + time
+    elseif (status.reduced_by and table.HasValue(status.reduced_by, "time")) or (status.healed_by and table.HasValue(status.healed_by, "time")) then
+        stopsIn = CurTime() + KAHS_HealTime(status) * math.Rand(0.8, 1.2)
+    end
+
+    -- already has it, refresh instead of stacking a copy
+    local existing = self:GetHealthStatusByName(statusName)
+    if existing then
+        if existing.stopsIn and stopsIn then
+            existing.stopsIn = math.max(existing.stopsIn, stopsIn)
+        elseif !stopsIn then
+            existing.stopsIn = nil
+        end
+
+        existing.bleeding = existing.bleeding or (bleeding or status.bleeds == true)
+        existing.infected = existing.infected or infected == true
+
+        self:KAHS_QueueUpdate()
+        return existing
+    end
+
+    local statusTab = {
+        name = statusName,
+        nextDecay = CurTime() + 1,
+        bleeding = status.bleeds == true,
+        infected = false,
+        stopsIn = stopsIn
+    }
+
+    if bleeding != nil then
+        statusTab.bleeding = bleeding
+    end
+
+    if infected then
+        statusTab.infected = infected
+    end
+
+    table.insert(self.healthStatuses, statusTab)
+
+    reason = reason or self.kahsReason
+    if reason then
+        self:KAHS_AddReason(reason, statusName)
+    end
+
+    self:KAHS_QueueUpdate()
+
+    return statusTab
+end
+
+-- statuses with the same reason get grouped into one chat line, sent with the next update
+function plymeta:KAHS_AddReason(reason, statusName)
+    self.kahsPendingReasons = self.kahsPendingReasons or {}
+
+    local key = table.concat(reason, "|")
+
+    for _, v in ipairs(self.kahsPendingReasons) do
+        if v.key == key then
+            table.insert(v.statuses, statusName)
+            return
+        end
+    end
+
+    table.insert(self.kahsPendingReasons, {key = key, reason = reason, statuses = {statusName}})
+end
+
+function plymeta:GetHealthStatus()
+    return self.healthStatuses or {}
+end
+
+function plymeta:GetHealthStatusByName(statusName)
+    for _, v in ipairs(self:GetHealthStatus()) do
+        if v.name == statusName then
+            return v
+        end
+    end
+end
+
+function plymeta:RemoveHealthStatus(statusName)
+    local statuses = self:GetHealthStatus()
+
+    for i = #statuses, 1, -1 do
+        if statuses[i].name == statusName then
+            table.remove(statuses, i)
+        end
+    end
+
+    self:KAHS_QueueUpdate()
+end
+
+function plymeta:RemoveAllHealthStatuses()
+    self.healthStatuses = {}
+    self:KAHS_QueueUpdate()
+end
+
+-- recalculates the movement/stamina effects and sends the statuses to the owner
+function plymeta:KAHS_UpdateEffects()
+    local speedMul, staminaMul = 1, 1
+    local noSprint, noJump = false, false
+
+    if ix.config.Get("AdvancedHealingSystemEnabled", true) then
+        for _, hStatus in ipairs(self:GetHealthStatus()) do
+            local stat = SH_KAHS_HEALTH_STATUSES[hStatus.name]
+
+            if !hStatus.stopsIn or hStatus.stopsIn > CurTime() then
+                speedMul = speedMul * (stat.speed_mul or 1)
+                staminaMul = staminaMul * (stat.stamina_mul or 1)
+                noSprint = noSprint or stat.no_sprint == true
+                noJump = noJump or stat.no_jump == true
+            end
+        end
+    end
+
+    -- so a pile of small injuries never makes you fully stuck
+    local minMul = ix.config.Get("AdvancedHealingSystemMinSpeed", 0.3)
+    speedMul = math.max(speedMul, minMul)
+    staminaMul = math.max(staminaMul, minMul)
+
+    if self:GetNetVar("kahsSpeed", 1) != speedMul then
+        self:SetNetVar("kahsSpeed", speedMul != 1 and speedMul or nil)
+    end
+
+    if self:GetNetVar("kahsStamina", 1) != staminaMul then
+        self:SetNetVar("kahsStamina", staminaMul != 1 and staminaMul or nil)
+    end
+
+    if self:GetNetVar("kahsNoSprint", false) != noSprint then
+        self:SetNetVar("kahsNoSprint", noSprint or nil)
+    end
+
+    if self:GetNetVar("kahsNoJump", false) != noJump then
+        self:SetNetVar("kahsNoJump", noJump or nil)
+    end
+
+    net.Start("kahs_sync")
+        net.WriteTable(KAHS_GetStatusesFor(self, self))
+    net.Send(self)
+
+    if self.kahsPendingReasons then
+        net.Start("kahs_reasons")
+            net.WriteTable(self.kahsPendingReasons)
+        net.Send(self)
+
+        self.kahsPendingReasons = nil
+    end
+end
+
+-- one damage event gives a bunch of statuses at once, update only once for all of them
+function plymeta:KAHS_QueueUpdate()
+    timer.Create("kahs_update_" .. self:EntIndex(), 0, 1, function()
+        if IsValid(self) then
+            self:KAHS_UpdateEffects()
+        end
+    end)
+end
+
+-- statuses are saved on the character, timers keep the time that was left
+hook.Add("CharacterPreSave", "KAHS_CharacterPreSave", function(character)
+    local client = character:GetPlayer()
+    if !IsValid(client) or client:GetCharacter() != character then return end
+
+    local saved = {}
+
+    for _, v in ipairs(client:GetHealthStatus()) do
+        if !v.stopsIn or v.stopsIn > CurTime() then
+            table.insert(saved, {
+                name = v.name,
+                remaining = v.stopsIn and math.Round(v.stopsIn - CurTime()),
+                bleeding = v.bleeding or nil,
+                infected = v.infected or nil,
+                worsened = v.worsened_already,
+                diagnosed = v.diagnosed
+            })
+        end
+    end
+
+    character:SetData("kahsStatuses", #saved > 0 and saved or nil, true)
+end)
+
+hook.Add("PlayerLoadedCharacter", "KAHS_PlayerLoadedCharacter", function(ply, character)
+    ply.healthStatuses = {}
+
+    for _, v in ipairs(character:GetData("kahsStatuses", {})) do
+        -- skip statuses that got removed from the config since
+        if SH_KAHS_HEALTH_STATUSES[v.name] then
+            table.insert(ply.healthStatuses, {
+                name = v.name,
+                nextDecay = CurTime() + 1,
+                bleeding = v.bleeding == true,
+                infected = v.infected == true,
+                worsened_already = v.worsened,
+                diagnosed = v.diagnosed,
+                stopsIn = v.remaining and CurTime() + v.remaining
+            })
+        end
+    end
+
+    ply:KAHS_QueueUpdate()
+end)
+
+hook.Add("PlayerDeath", "KAHS_PlayerDeath", function(ply)
+    ply:RemoveAllHealthStatuses()
+end)
+
+-- remember which body part trace attacks hit, PostEntityTakeDamage doesn't get it
+hook.Add("ScalePlayerDamage", "KAHS_ScalePlayerDamage", function(ply, hitgroup, dmginfo)
+    ply.kahsHitGroup = hitgroup
+    ply.kahsHitGroupTime = CurTime()
+end)
+
+local function chance(percent)
+    return math.random(1, 100) <= percent
+end
+
+local bodyParts = {
+    [HITGROUP_HEAD] = "kahsBodyHead",
+    [HITGROUP_CHEST] = "kahsBodyChest",
+    [HITGROUP_STOMACH] = "kahsBodyStomach",
+    [HITGROUP_LEFTARM] = "kahsBodyArm",
+    [HITGROUP_RIGHTARM] = "kahsBodyArm",
+    [HITGROUP_LEFTLEG] = "kahsBodyLeg",
+    [HITGROUP_RIGHTLEG] = "kahsBodyLeg"
+}
+
+-- the chat reason for a hit, the first matching damage type wins
+local damageReasons = {
+    {{DMG_BULLET, DMG_BUCKSHOT, DMG_SNIPER}, "kahsReasonShot", true},
+    {{DMG_BLAST}, "kahsReasonExplosion"},
+    {{DMG_SLASH}, "kahsReasonCut", true},
+    {{DMG_CLUB, DMG_CRUSH}, "kahsReasonHit", true},
+    {{DMG_FALL}, "kahsReasonFall"},
+    {{DMG_BURN, DMG_SLOWBURN, DMG_PLASMA, DMG_ACID}, "kahsReasonBurned"},
+    {{DMG_RADIATION}, "kahsReasonRadiation"},
+    {{DMG_NERVEGAS, DMG_POISON}, "kahsReasonPoisoned"},
+    {{DMG_PARALYZE}, "kahsReasonParalyzed"},
+    {{DMG_DROWN}, "kahsReasonDrowning"}
+}
+
+local function getDamageReason(dmginfo, hitgroup)
+    for _, v in ipairs(damageReasons) do
+        for _, dmgType in ipairs(v[1]) do
+            if dmginfo:IsDamageType(dmgType) then
+                -- "you were shot in the leg" when we know where it hit
+                if v[3] and bodyParts[hitgroup] then
+                    return {v[2] .. "In", bodyParts[hitgroup]}
+                end
+
+                return {v[2]}
+            end
+        end
+    end
+
+    return {"kahsReasonHurt"}
+end
+
+hook.Add("PostEntityTakeDamage", "KAHS_PostEntityTakeDamage", function(ply, dmginfo, took)
+    if !took or !ply:IsPlayer() or !ply:Alive() then return end
+    if !ix.config.Get("AdvancedHealingSystemEnabled", true) or !ix.config.Get("AdvancedHealingSystemDamageStatuses", true) then return end
+
+    -- damage from the statuses themselves shouldn't make new statuses
+    if ply.kahsStatusDamage then return end
+
+    -- only trust the hitgroup if it came from this same hit
+    local hitgroup = ply.kahsHitGroupTime == CurTime() and ply.kahsHitGroup or HITGROUP_GENERIC
+    local head = hitgroup == HITGROUP_HEAD
+    local leg = hitgroup == HITGROUP_LEFTLEG or hitgroup == HITGROUP_RIGHTLEG
+    local arm = hitgroup == HITGROUP_LEFTARM or hitgroup == HITGROUP_RIGHTARM
+    local limb = leg or arm
+
+    -- every new status from this hit gets this reason in chat
+    ply.kahsReason = getDamageReason(dmginfo, hitgroup)
+
+    local get_internal_wounds = false
+    local get_organ_damage = false
+    local get_bruises = false
+    local get_lacerations = false
+
+    if dmginfo:GetDamage() > 2 then
+        ply:GiveHealthStatus("shock")
+    end
+
+    ply:GiveHealthStatus("pain")
+
+    -- fall
+    if dmginfo:IsDamageType(DMG_FALL) then
+        if math.random(1, 11) < 6 then
+            get_bruises = true
+        end
+
+        if math.random(1, 10) < 3 then
+            get_lacerations = true
+        end
+
+        if dmginfo:GetDamage() > 20 and math.random(1, 10) < 4 then
+            ply:GiveHealthStatus("broken_leg")
+        end
+    end
+
+    -- slash
+    if dmginfo:IsDamageType(DMG_SLASH) then
+        ply:GiveHealthStatus("slash_wounds")
+
+        if math.random(1, 11) < 3 then
+            get_bruises = true
+        end
+
+        if math.random(1, 10) < 6 then
+            get_lacerations = true
+        end
+
+        if head and chance(20) then
+            ply:GiveHealthStatus("concussion")
+        end
+    end
+
+    -- blunt damage
+    if dmginfo:IsDamageType(DMG_CLUB) or dmginfo:IsDamageType(DMG_BLAST) or dmginfo:IsDamageType(DMG_CRUSH) then
+        get_bruises = true
+
+        if !limb and math.random(1, 11) < 3 then
+            get_organ_damage = true
+        end
+
+        if !limb and math.random(1, 10) < 5 then
+            get_internal_wounds = true
+        end
+
+        if math.random(1, 10) < 4 then
+            get_lacerations = true
+        end
+
+        if (head and chance(70)) or (dmginfo:IsDamageType(DMG_BLAST) and chance(30)) then
+            ply:GiveHealthStatus("concussion")
+        end
+
+        if leg and chance(25) then
+            ply:GiveHealthStatus("broken_leg")
+        elseif arm and chance(25) then
+            ply:GiveHealthStatus("broken_arm")
+        end
+    end
+
+    -- gun damage
+    if dmginfo:IsDamageType(DMG_BULLET) or dmginfo:IsDamageType(DMG_BUCKSHOT) or dmginfo:IsDamageType(DMG_SNIPER) then
+        ply:GiveHealthStatus("gunshot_wounds")
+
+        -- limb shots don't reach the organs
+        if !limb and math.random(1, 10) < 5 then
+            get_organ_damage = true
+        end
+
+        if !limb and math.random(1, 10) < 6 then
+            get_internal_wounds = true
+        end
+
+        if math.random(1, 10) < 5 then
+            get_lacerations = true
+        end
+
+        if math.random(1, 10) < 3 then
+            ply:GiveHealthStatus("retained_bullet")
+        end
+
+        if head and chance(50) then
+            ply:GiveHealthStatus("concussion")
+        elseif leg and chance(30) then
+            ply:GiveHealthStatus("broken_leg")
+        elseif arm and chance(30) then
+            ply:GiveHealthStatus("broken_arm")
+        end
+    end
+
+    -- burn damage
+    if dmginfo:IsDamageType(DMG_ACID) or dmginfo:IsDamageType(DMG_SLOWBURN) or dmginfo:IsDamageType(DMG_PLASMA) or dmginfo:IsDamageType(DMG_BURN) then
+        ply:GiveHealthStatus("burn", math.random(100,300))
+    end
+
+    -- radiation
+    if dmginfo:IsDamageType(DMG_RADIATION) then
+        ply:GiveHealthStatus("radiation", math.random(50,200))
+    end
+    -- nervegas / paralysis
+    if dmginfo:IsDamageType(DMG_NERVEGAS) or dmginfo:IsDamageType(DMG_POISON) then
+        ply:GiveHealthStatus("nerve_damage", math.random(10,30))
+    end
+    if dmginfo:IsDamageType(DMG_PARALYZE) then
+        ply:GiveHealthStatus("paralysis", math.random(10,30))
+    end
+    --drown
+    if dmginfo:IsDamageType(DMG_DROWN) then
+        ply:GiveHealthStatus("oxygen_low", 10)
+    end
+
+    -- apply effects
+    if get_internal_wounds then
+        ply:GiveHealthStatus("internal_wounds")
+    end
+    if get_organ_damage then
+        ply:GiveHealthStatus("organ_damage")
+    end
+    if get_bruises then
+        ply:GiveHealthStatus("bruises")
+    end
+    if get_lacerations then
+        ply:GiveHealthStatus("lacerations")
+    end
+
+    ply.kahsReason = nil
+end)
+
+local coughSounds = {
+    "ambient/voices/cough1.wav",
+    "ambient/voices/cough2.wav",
+    "ambient/voices/cough3.wav",
+    "ambient/voices/cough4.wav"
+}
+
+-- loud enough that people nearby hear it, so hiding while sick is harder
+function KAHS_Cough(ply)
+    ply:EmitSound(coughSounds[math.random(#coughSounds)], 70, math.random(95, 105))
+    ply:ViewPunch(Angle(math.Rand(2, 4), math.Rand(-1, 1), 0))
+end
+
+local next_health_check = 0
+hook.Add("Tick", "KAHS_Tick", function()
+    if next_health_check > CurTime() then return end
+    next_health_check = CurTime() + 0.1
+
+    if !ix.config.Get("AdvancedHealingSystemEnabled", true) then return end
+
+    local lethal = ix.config.Get("AdvancedHealingSystemLethal", false)
+    local damageSpeed = ix.config.Get("AdvancedHealingSystemDamageSpeed", 1)
+    -- extra seconds taken off each check while sleeping
+    local sleepBonus = 0.1 * (ix.config.Get("AdvancedHealingSystemSleepHealRate", 4) - 1)
+
+    for _, v in ipairs(player.GetAll()) do
+        if !v:Alive() then continue end
+
+        local statuses = v:GetHealthStatus()
+        local sleeping = isSleeping(v)
+
+        -- backwards so removing doesn't skip anything
+        for i = #statuses, 1, -1 do
+            local hStatus = statuses[i]
+            local stat = SH_KAHS_HEALTH_STATUSES[hStatus.name]
+
+            if sleeping and ((stat.reduced_by and table.HasValue(stat.reduced_by, "sleeping")) or (stat.healed_by and table.HasValue(stat.healed_by, "sleeping"))) then
+                if hStatus.stopsIn then
+                    hStatus.stopsIn = hStatus.stopsIn - sleepBonus
+                else
+                    hStatus.stopsIn = CurTime() + KAHS_HealTime(stat)
+                end
+            end
+
+            -- also clears statuses that got turned off in the config while someone had them
+            if (hStatus.stopsIn and hStatus.stopsIn < CurTime()) or !KAHS_IsStatusAllowed(hStatus.name) then
+                table.remove(statuses, i)
+                v:KAHS_QueueUpdate()
+                continue
+            end
+
+            -- an untreated bleeding wound makes you lose blood (~5s on average)
+            if hStatus.bleeding and math.random(1, 50) == 1 and !v:GetHealthStatusByName("bloodloss") then
+                v:GiveHealthStatus("bloodloss", nil, nil, nil, {"kahsReasonBleeding", hStatus.name})
+            end
+
+            -- untreated wounds can get infected (~2min on average)
+            if stat.can_get_infected and !hStatus.infected and KAHS_IsStatusAllowed("infection") and math.random(1, 1200) == 1 then
+                hStatus.infected = true
+                v:GiveHealthStatus("infection", nil, nil, nil, {"kahsReasonInfected", hStatus.name})
+            end
+
+            if stat.causes then
+                for causedName, chance in pairs(stat.causes) do
+                    if math.random(1, chance) == 1 and !v:GetHealthStatusByName(causedName) then
+                        v:GiveHealthStatus(causedName, nil, nil, nil, {"kahsReasonCausedBy", hStatus.name})
+                    end
+                end
+            end
+
+            if stat.coughs then
+                -- the first one comes a bit after getting it, not instantly
+                if !hStatus.nextCough then
+                    hStatus.nextCough = CurTime() + math.Rand(5, 15)
+                elseif hStatus.nextCough < CurTime() then
+                    hStatus.nextCough = CurTime() + math.Rand(15, 40)
+                    KAHS_Cough(v)
+                end
+            end
+
+            if stat.health_drop_by and hStatus.nextDecay < CurTime() then
+                hStatus.nextDecay = CurTime() + (stat.health_drop_delay / damageSpeed)
+
+                local health = v:Health() - stat.health_drop_by
+
+                if health < 1 and lethal and stat.can_kill then
+                    local dmg = DamageInfo()
+                    dmg:SetDamage(v:Health())
+                    dmg:SetAttacker(v)
+                    dmg:SetInflictor(v)
+                    dmg:SetDamageType(stat.dmg_type or DMG_GENERIC)
+
+                    v.kahsStatusDamage = true
+                    v:TakeDamageInfo(dmg)
+                    v.kahsStatusDamage = nil
+
+                    break
+                else
+                    -- not lethal, stop draining at 6 hp
+                    v:SetHealth(math.max(health, math.min(v:Health(), 6)))
+                end
+            end
+        end
+
+        -- the timers move faster while sleeping, keep the client's countdown in step
+        if sleeping and (v.kahsNextSleepSync or 0) < CurTime() then
+            v.kahsNextSleepSync = CurTime() + 2
+            v:KAHS_QueueUpdate()
+        end
+    end
+end)

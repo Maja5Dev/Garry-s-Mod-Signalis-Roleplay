@@ -1,0 +1,902 @@
+
+-- use_time: seconds it takes to use the medicine (scaled by the TreatmentTime config), 4 if not set
+SH_KAHS_MEDICAMENTS = {
+    -- pill form
+    ibuprofen = {
+        name = "Ibuprofen",
+        items = {"ibuprofen"},
+        use_time = 2
+    },
+    paracetamol = {
+        name = "Paracetamol",
+        items = {"paracetamol"},
+        use_time = 2
+    },
+    amoxicillin = {
+        name = "Amoxicillin",
+        items = {"amoxicillin"},
+        use_time = 2
+    },
+    haloperidol = {
+        name = "Haloperidol",
+        items = {"haloperidol"},
+        use_time = 2
+    },
+    levetiracetam = {
+        name = "Levetiracetam",
+        items = {"levetiracetam"},
+        use_time = 2
+    },
+    methadone = {
+        name = "Methadone",
+        items = {"methadone"},
+        use_time = 2
+    },
+    alcohol = {
+        name = "Alcohol",
+        -- drinking any item with ITEM.alcoholic = true counts, see the drinkable item base
+        items = {},
+        use_time = 2
+    },
+    morphine = {
+        name = "Morphine",
+        items = {"morphine"}, -- needs to be more specific
+        use_time = 3,
+        worsens = {"opiate_addiction", "opiate_withdrawal"}
+    },
+    aspirin = {
+        name = "Aspirin",
+        items = {"aspirin"},
+        use_time = 2
+    },
+    analgesics = {
+        name = "Amalgetics",
+        items = {"amalgetics"},
+        use_time = 2
+    },
+    cough_syrup = {
+        name = "Cough syrup",
+        items = {"cough_syrup"},
+        use_time = 2
+    },
+    sedative = {
+        name = "Sedative",
+        items = {"sedative", "alprazolam"},
+        use_time = 2,
+        gives = {"sedated"}
+    },
+    adrenaline = {
+        name = "Adrenaline",
+        items = {"adrenaline"},
+        use_time = 2,
+        gives = {"adrenaline_rush"}
+    },
+    heroin = {
+        name = "Heroin",
+        items = {"syringe_heroin"},
+        use_time = 3,
+        gives = {"opiate_high"},
+        worsens = {"opiate_addiction", "opiate_withdrawal"}
+    },
+
+    -- others
+    bandage = {
+        name = "Bandage",
+        items = {"bandage"},
+        use_time = 4
+    },
+    splint = {
+        name = "Splint",
+        items = {"splint", "fracture_splint"},
+        use_time = 6
+    },
+    bloodbag_replika = {
+        name = "Bloodbag Replika",
+        items = {"bloodbag_replika", "ivbag_replika_blood", "syringe_replika_blood"},
+        use_time = 8,
+        replika_only = true,
+        gestalt_on_use = function(ply, statusName, itemName)
+            ply:GiveHealthStatus("chemical_burns")
+            ply:GiveHealthStatus("organ_damage")
+            ply:GiveHealthStatus("shock", 500)
+            ply:GiveHealthStatus("pain", 500)
+            return 2
+        end
+    },
+    bloodbag = {
+        name = "Gestalt Bloodbag",
+        items = {"bloodbag", "ivbag_blood", "syringe_blood"},
+        use_time = 8,
+        replika_can_use = false,
+        replika_on_use = function(ply, statusName, itemName)
+            ply:GiveHealthStatus("paralysis")
+            ply:GiveHealthStatus("shock", 1000)
+            ply:GiveHealthStatus("pain", 1000)
+            return 2
+        end
+    },
+    ivbag = {
+        name = "IV bag",
+        items = {"ivbag", "ivbag_insulin"},
+        use_time = 8,
+        replika_can_use = false,
+        replika_on_use = function(ply, statusName, itemName)
+            ply:GiveHealthStatus("paralysis")
+            ply:GiveHealthStatus("shock", 1000)
+            ply:GiveHealthStatus("pain", 1000)
+            return 2
+        end
+    },
+    medkit = {
+        name = "Medkit",
+        items = {"medkit_big", "medkit_small"},
+        use_time = 6
+    },
+    repair_patch = {
+        name = "Repair Patch",
+        items = {"repair_patch"},
+        use_time = 3,
+        replika_only = true,
+        gestalt_on_use = function(ply, statusName, itemName)
+            ply:GiveHealthStatus("chemical_burns")
+            ply:GiveHealthStatus("shock", 500)
+            ply:GiveHealthStatus("pain", 500)
+            return 2
+        end
+    },
+    repair_spray = {
+        name = "Repair Spray",
+        items = {"repair_spray", "repair_spray_big"},
+        use_time = 3,
+        replika_only = true,
+        gestalt_on_use = function(ply, statusName, itemName)
+            ply:GiveHealthStatus("chemical_burns")
+            ply:GiveHealthStatus("shock", 500)
+            ply:GiveHealthStatus("pain", 500)
+            return 2
+        end
+    },
+}
+
+/*
+Medication types:
+- time
+- sleeping (lying down with /CharFallOver)
+
+- ibuprofen
+- paracetamol
+- bandage
+- medkit
+- repair_spray
+- amoxicillin
+
+- morphine
+- methadone
+- alcohol
+
+- haloperidol
+- levetiracetam
+
+- aspirin
+- analgesics
+- cough_syrup
+- sedative (also alprazolam)
+- adrenaline
+- heroin
+- bloodbag / bloodbag_replika / ivbag (also the IV bags and blood syringes)
+*/
+
+/*
+Medicament fields:
+- items: item uniqueIDs that count as this medicine
+- use_time: see above
+- worsens: statuses it gives, or makes worse if you already have them
+- gives: statuses it always gives, it can be taken even with nothing to treat
+- replika_only / replika_can_use = false: wrong body, gestalt_on_use / replika_on_use runs instead
+- max_treats: how many statuses one use heals or eases, most serious first (overrides the MaxTreatments config, 0 = all)
+*/
+
+/*
+Every status gets its own on/off switch in the config menu (Advanced Healing System Statuses),
+named from its key, so infection is "Allow Infection" and gunshot_wounds is "Allow Gunshot Wounds".
+Turning one off stops anything from giving it and clears it from whoever has it.
+*/
+
+/*
+Status fields:
+- speed_mul: movement speed multiplier while you have the status (stacks, floored by the MinSpeed config)
+- stamina_mul: stamina regen multiplier, drain gets divided by it, above 1 makes you last longer
+- causes: {status = chance}, gives that status now and then while you have this one, 1 in chance every 0.1s
+- coughs: makes you cough every so often
+- no_sprint / no_jump: blocks sprinting / jumping
+- aim_sway: how much your aim drifts while your weapon is raised
+- icon: icon from materials/kahs/
+- category / description: where and how it shows in the help menu (Help -> Health)
+- known: everyone knows it, it always shows by name
+- symptom / symptom_description / symptom_icon: what people who don't know the status see instead
+- diagnose_level: Medical Knowledge needed to know it from training, or to diagnose it (tools add to your knowledge),
+    people below it only learn it by being diagnosed with it
+- effects: screen effects while you have it, the strongest of each one is used
+    desaturate (0-1), vignette (0-1, dark edges), pulse (0-1, red edges in a heartbeat),
+    blur (0-1), sway (view drift in degrees), tint (Color) with tint_amount (0-1)
+*/
+
+-- items that let you diagnose people, the number gets added to your Medical Knowledge for it
+SH_KAHS_DIAGNOSTIC_TOOLS = {
+    diagnostic_kit = 1,
+    medkit_big = 0
+}
+
+-- order of the categories in the help menu, anything else goes after them
+KAHS_CATEGORIES = {
+    "kahsCategoryInjuries",
+    "kahsCategoryComplications",
+    "kahsCategorySubstances",
+    "kahsCategoryEnvironment",
+    "kahsCategoryMind"
+}
+
+KAHS_SERIOUS = 1
+KAHS_SEMI_SERIOUS = 2
+KAHS_MILD = 3
+
+SH_KAHS_HEALTH_STATUSES = {
+-- Main statuses gained from external sources
+    bruises = {
+        name = "Bruises",
+        category = "kahsCategoryInjuries",
+        description = "Discoloured, tender skin from blunt hits. Harmless and fades on its own.",
+        symptom = "Tender Skin",
+        symptom_description = "Sore, discoloured patches. Probably nothing serious.",
+        symptom_icon = "bruise",
+        diagnose_level = 1,
+        icon = "bruise",
+        health_drop_by = false,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = false,
+        stamina_mul = 0.97,
+        reduced_by = {"time", "sleeping"},
+        healed_by = {"bandage", "morphine", "medkit", "repair_spray", "repair_patch"},
+        natural_heal_time = 900,
+        serious = false
+    },
+
+    organ_damage = {
+        name = "Organ Damage",
+        category = "kahsCategoryInjuries",
+        description = "Something inside is badly hurt. Slowly drains your health until properly treated.",
+        symptom = "Deep Ache",
+        symptom_description = "A heavy pain deep inside that won't go away.",
+        symptom_icon = "pain",
+        diagnose_level = 4,
+        icon = "heart",
+        speed_mul = 0.85,
+        health_drop_by = 1,
+        health_drop_delay = 9,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = true,
+        dmg_type = DMG_BULLET,
+        stamina_mul = 0.97,
+        healed_by = {"medkit", "repair_spray"},
+        effects = {pulse = 0.2},
+        serious = KAHS_SERIOUS
+    },
+
+    slash_wounds = {
+        name = "Slash Wounds",
+        category = "kahsCategoryInjuries",
+        description = "Deep cuts from a blade or claws. They bleed until bandaged.",
+        symptom = "Bleeding Cut",
+        symptom_description = "A deep cut that keeps bleeding.",
+        symptom_icon = "slash",
+        diagnose_level = 1,
+        icon = "slash",
+        speed_mul = 0.92,
+        health_drop_by = 1,
+        health_drop_delay = 9,
+        can_get_infected = false,
+        bleeds = true,
+        can_kill = true,
+        dmg_type = DMG_SLASH,
+        stamina_mul = 0.97,
+        reduced_by = {"bandage", "morphine"},
+        healed_by = {"medkit", "repair_spray", "repair_patch"},
+        serious = KAHS_SEMI_SERIOUS
+    },
+
+    lacerations = {
+        name = "Lacerations",
+        category = "kahsCategoryInjuries",
+        description = "Torn, ragged skin. Bleeds a little and closes up over time.",
+        symptom = "Torn Skin",
+        symptom_description = "Ragged, stinging scrapes.",
+        symptom_icon = "slash",
+        diagnose_level = 1,
+        icon = "slash",
+        speed_mul = 0.95,
+        health_drop_by = 1,
+        health_drop_delay = 11,
+        can_get_infected = false,
+        bleeds = true,
+        can_kill = true,
+        dmg_type = DMG_SLASH,
+        stamina_mul = 0.97,
+        reduced_by = {"time", "sleeping"},
+        healed_by = {"bandage", "morphine", "medkit", "repair_spray", "repair_patch"},
+        natural_heal_time = 1600,
+        serious = KAHS_SEMI_SERIOUS
+    },
+
+    internal_wounds = {
+        name = "Internal Wounds",
+        category = "kahsCategoryInjuries",
+        description = "Internal bleeding from heavy blows or gunshots. Needs proper medical care.",
+        symptom = "Sharp Inner Pain",
+        symptom_description = "Something inside hurts with every breath and movement.",
+        symptom_icon = "pain",
+        diagnose_level = 3,
+        icon = "heart",
+        speed_mul = 0.85,
+        health_drop_by = 1,
+        health_drop_delay = 7,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = true,
+        dmg_type = DMG_CLUB,
+        stamina_mul = 0.97,
+        reduced_by = {"morphine"},
+        healed_by = {"medkit"},
+        effects = {pulse = 0.15},
+        serious = KAHS_SERIOUS
+    },
+
+    gunshot_wounds = {
+        name = "Gunshot Wounds",
+        category = "kahsCategoryInjuries",
+        description = "A bullet wound. Bleeds, hurts and can get infected if left untreated.",
+        symptom = "Open Wound",
+        symptom_description = "A bloody hole that throbs and burns.",
+        symptom_icon = "injury",
+        diagnose_level = 2,
+        icon = "bullet",
+        speed_mul = 0.8,
+        health_drop_by = 1,
+        health_drop_delay = 7,
+        can_get_infected = true,
+        bleeds = true,
+        can_kill = true,
+        dmg_type = DMG_BULLET,
+        stamina_mul = 0.95,
+        reduced_by = {"morphine"},
+        healed_by = {"medkit", "repair_spray"},
+        effects = {pulse = 0.25},
+        serious = KAHS_SERIOUS
+    },
+
+    retained_bullet = {
+        name = "Retained Bullet",
+        category = "kahsCategoryInjuries",
+        description = "A bullet is still lodged inside you. It keeps hurting until it is removed.",
+        symptom = "Stabbing Pain",
+        symptom_description = "Something hard digs in from the inside when you move.",
+        symptom_icon = "pain",
+        diagnose_level = 3,
+        icon = "bullet",
+        speed_mul = 0.9,
+        health_drop_by = 1,
+        health_drop_delay = 5,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = true,
+        dmg_type = DMG_BULLET,
+        stamina_mul = 0.95,
+        reduced_by = {"morphine"},
+        healed_by = {"medkit"},
+        serious = KAHS_SERIOUS
+    },
+
+    burn = {
+        name = "Burn",
+        category = "kahsCategoryInjuries",
+        description = "Skin burned by fire or heat. Heals slowly on its own.",
+        symptom = "Burning Skin",
+        symptom_description = "Red, blistering skin that stings to the touch.",
+        symptom_icon = "flame",
+        diagnose_level = 1,
+        icon = "flame",
+        speed_mul = 0.95,
+        health_drop_by = 1,
+        health_drop_delay = 18,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = true,
+        dmg_type = DMG_BURN,
+        reduced_by = {"time"},
+        healed_by = {"bandage", "medkit", "repair_spray", "repair_patch"},
+        natural_heal_time = 1200,
+        effects = {pulse = 0.15},
+        serious = KAHS_MILD
+    },
+
+    chemical_burns = {
+        name = "Chemical burns",
+        category = "kahsCategoryInjuries",
+        description = "Skin eaten away by something corrosive.",
+        symptom = "Raw Skin",
+        symptom_description = "Skin that feels eaten away and won't stop stinging.",
+        symptom_icon = "flame",
+        diagnose_level = 2,
+        icon = "flame",
+        speed_mul = 0.93,
+        health_drop_by = 1,
+        health_drop_delay = 15,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = true,
+        dmg_type = DMG_BURN,
+        reduced_by = {"time"},
+        healed_by = {"bandage", "medkit", "repair_spray", "repair_patch"},
+        natural_heal_time = 1600,
+        effects = {pulse = 0.2},
+        serious = KAHS_SEMI_SERIOUS
+    },
+
+    opiate_addiction = {
+        name = "Opiate addiction",
+        category = "kahsCategorySubstances",
+        description = "Your body wants more opiates. More doses push you towards an overdose.",
+        symptom = "Craving",
+        symptom_description = "A gnawing want for something you can't quite name.",
+        symptom_icon = "other",
+        diagnose_level = 3,
+        icon = "syringe",
+        health_drop_by = 1,
+        health_drop_delay = 30,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = false,
+        worsened_by = {"morphine", "heroin"},
+        reduced_by = {"time", "methadone"},
+        develops_into = "opiate_overdose",
+        natural_heal_time = 2000,
+        serious = KAHS_SEMI_SERIOUS
+    },
+
+    opiate_overdose = {
+        name = "Opiate overdose",
+        category = "kahsCategorySubstances",
+        description = "Too many opiates. Breathing slows and the world swims. Deadly if untreated.",
+        symptom = "Slow Breathing",
+        symptom_description = "Your breaths come slow and shallow, and the world swims.",
+        symptom_icon = "lungs",
+        diagnose_level = 3,
+        icon = "syringe",
+        speed_mul = 0.6,
+        no_sprint = true,
+        health_drop_by = 1,
+        health_drop_delay = 3,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = true,
+        dmg_type = DMG_POISON,
+        worsened_by = {"morphine", "heroin"},
+        reduced_by = {"methadone"},
+        effects = {blur = 0.7, sway = 3, desaturate = 0.3, vignette = 0.4},
+        serious = KAHS_SERIOUS
+    },
+
+    opiate_withdrawal = {
+        name = "Opiate withdrawal",
+        category = "kahsCategorySubstances",
+        description = "Shaking, sweating and aching while your body goes without opiates.",
+        symptom = "The Shakes",
+        symptom_description = "Sweating, shaking and aching all over.",
+        symptom_icon = "warning",
+        diagnose_level = 3,
+        icon = "syringe",
+        speed_mul = 0.85,
+        health_drop_by = 1,
+        health_drop_delay = 10,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = true,
+        dmg_type = DMG_PARALYZE,
+        stamina_mul = 0.95,
+        aim_sway = 0.6,
+        reduced_by = {"time", "sleeping", "sedative"},
+        healed_by = {"morphine", "heroin"},
+        natural_heal_time = 1200,
+        effects = {sway = 0.8, desaturate = 0.15},
+        serious = KAHS_SEMI_SERIOUS
+    },
+
+    -- given by the medicine itself, see "gives" on the medicaments
+    opiate_high = {
+        name = "Opiate high",
+        category = "kahsCategorySubstances",
+        description = "A warm, heavy haze. Pain fades away, and so does your focus.",
+        symptom = "Haze",
+        symptom_description = "A warm, heavy haze over everything.",
+        symptom_icon = "mood",
+        diagnose_level = 2,
+        icon = "syringe",
+        speed_mul = 0.85,
+        health_drop_by = false,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = false,
+        aim_sway = 0.8,
+        reduced_by = {"time", "sleeping"},
+        natural_heal_time = 300,
+        effects = {blur = 0.35, sway = 1.2, desaturate = 0.2, tint = Color(255, 200, 150), tint_amount = 0.1},
+        serious = KAHS_MILD
+    },
+
+    adrenaline_rush = {
+        name = "Adrenaline rush",
+        category = "kahsCategorySubstances",
+        description = "Your heart pounds. You barely run out of breath, but your hands shake.",
+        symptom = "Racing Heart",
+        symptom_description = "Your heart pounds and your hands won't stay still.",
+        symptom_icon = "heart",
+        diagnose_level = 2,
+        icon = "heart",
+        health_drop_by = false,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = false,
+        stamina_mul = 2.5,
+        aim_sway = 0.4,
+        reduced_by = {"time", "sedative"},
+        natural_heal_time = 90,
+        effects = {pulse = 0.35},
+        serious = KAHS_MILD
+    },
+
+    sedated = {
+        name = "Sedated",
+        category = "kahsCategorySubstances",
+        description = "Calm and drowsy. You move slowly and can't push yourself.",
+        symptom = "Drowsiness",
+        symptom_description = "Your body feels heavy and slow.",
+        symptom_icon = "mood",
+        diagnose_level = 1,
+        icon = "mood",
+        speed_mul = 0.85,
+        no_sprint = true,
+        health_drop_by = false,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = false,
+        reduced_by = {"time", "sleeping", "adrenaline"},
+        natural_heal_time = 240,
+        effects = {blur = 0.2, vignette = 0.25, desaturate = 0.1},
+        serious = KAHS_MILD
+    },
+
+    -- legs and arms come from falls and hits to that hitgroup
+    broken_leg = {
+        name = "Broken Leg",
+        category = "kahsCategoryInjuries",
+        description = "A broken bone in the leg. You can't run or jump until it heals.",
+        symptom = "Leg Pain",
+        symptom_description = "Your leg hurts badly and won't take your weight.",
+        symptom_icon = "pain",
+        diagnose_level = 2,
+        icon = "bone",
+        speed_mul = 0.55,
+        no_sprint = true,
+        no_jump = true,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = true,
+        dmg_type = DMG_PARALYZE,
+        stamina_mul = 0.9,
+        reduced_by = {"medkit", "splint", "time", "sleeping"},
+        natural_heal_time = 4000,
+        serious = KAHS_SEMI_SERIOUS
+    },
+
+    broken_arm = {
+        name = "Broken Arm",
+        category = "kahsCategoryInjuries",
+        description = "A broken bone in the arm. Your aim shakes while holding a weapon.",
+        symptom = "Arm Pain",
+        symptom_description = "Your arm hurts and your grip keeps shaking.",
+        symptom_icon = "pain",
+        diagnose_level = 2,
+        icon = "bone",
+        aim_sway = 1.5,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = false,
+        stamina_mul = 0.95,
+        reduced_by = {"medkit", "splint", "time", "sleeping"},
+        natural_heal_time = 3000,
+        serious = KAHS_SEMI_SERIOUS
+    },
+
+    -- hits to the head
+    concussion = {
+        name = "Concussion",
+        category = "kahsCategoryInjuries",
+        description = "A hard hit to the head. Blurry vision and trouble staying steady.",
+        symptom = "Dizziness",
+        symptom_description = "Your head pounds and your vision won't settle.",
+        symptom_icon = "concussion",
+        diagnose_level = 2,
+        icon = "concussion",
+        speed_mul = 0.9,
+        health_drop_by = false,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = false,
+        aim_sway = 0.8,
+        reduced_by = {"time", "sleeping", "paracetamol"},
+        natural_heal_time = 600,
+        effects = {blur = 0.5, sway = 1.5, vignette = 0.2},
+        serious = KAHS_SEMI_SERIOUS
+    },
+
+-- Statuses gained by other active owned statuses
+    psychosis = {
+        name = "Psychosis",
+        category = "kahsCategoryMind",
+        description = "You can no longer trust what you see and hear.",
+        symptom = "Unease",
+        symptom_description = "Something feels wrong with what you see and hear.",
+        symptom_icon = "eye",
+        diagnose_level = 4,
+        icon = "eye",
+        health_drop_by = false,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = false,
+        reduced_by = {"time", "alcohol", "sleeping", "sedative"},
+        healed_by = {"haloperidol"},
+        natural_heal_time = 1000,
+        effects = {tint = Color(140, 60, 200), tint_amount = 0.2, sway = 0.5},
+        serious = KAHS_SERIOUS
+    },
+
+    -- always gets applied if any owned status has bleeds = true and isnt treated
+    bloodloss = {
+        name = "Bloodloss",
+        category = "kahsCategoryComplications",
+        description = "You have lost a lot of blood. Your vision fades and you weaken.",
+        symptom = "Lightheadedness",
+        symptom_description = "You feel faint, cold and weak.",
+        symptom_icon = "warning",
+        diagnose_level = 1,
+        icon = "bleeding",
+        speed_mul = 0.85,
+        health_drop_by = 1,
+        health_drop_delay = 4,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = true,
+        dmg_type = DMG_SLASH,
+        reduced_by = {"time", "bloodbag", "bloodbag_replika"},
+        healed_by = {"bandage", "medkit", "repair_spray", "repair_patch"},
+        natural_heal_time = 1000,
+        effects = {desaturate = 0.6, vignette = 0.4},
+        serious = KAHS_SERIOUS
+    },
+
+    -- chance to appear when any owned status has can_get_infected
+    infection = {
+        name = "Infection",
+        category = "kahsCategoryComplications",
+        description = "A wound has festered. Fever and weakness set in without antibiotics.",
+        symptom = "Fever",
+        symptom_description = "You feel hot, weak and sick.",
+        symptom_icon = "other",
+        diagnose_level = 2,
+        icon = "infected",
+        speed_mul = 0.9,
+        health_drop_by = 1,
+        health_drop_delay = 10,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = true,
+        dmg_type = DMG_POISON,
+        stamina_mul = 0.9,
+        reduced_by = {"time", "alcohol"},
+        healed_by = {"amoxicillin"},
+        natural_heal_time = 1800,
+        -- the chest catches it too, a cough keeps coming back while infected (~1min on average)
+        causes = {cough = 600},
+        effects = {tint = Color(170, 200, 60), tint_amount = 0.12, sway = 0.3},
+        serious = KAHS_SEMI_SERIOUS
+    },
+
+    cough = {
+        name = "Cough",
+        category = "kahsCategoryComplications",
+        description = "A wracking cough that gives away where you are. Cough syrup settles it.",
+        symptom = "Coughing",
+        symptom_description = "You can't stop coughing.",
+        symptom_icon = "lungs",
+        diagnose_level = 1,
+        icon = "lungs",
+        health_drop_by = false,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = false,
+        stamina_mul = 0.85,
+        coughs = true,
+        reduced_by = {"time", "sleeping"},
+        healed_by = {"cough_syrup", "amoxicillin"},
+        natural_heal_time = 600,
+        serious = KAHS_MILD
+    },
+
+    -- appears when oxygen generators fail
+    oxygen_low = {
+        name = "Oxygen Low",
+        category = "kahsCategoryEnvironment",
+        description = "Not enough air. Your vision closes in as you suffocate.",
+        symptom = "Breathlessness",
+        symptom_description = "You can't get enough air.",
+        symptom_icon = "lungs",
+        diagnose_level = 1,
+        icon = "lungs",
+        speed_mul = 0.7,
+        no_sprint = true,
+        health_drop_by = 1,
+        health_drop_delay = 1.5,
+        can_get_infected = false,
+        bleeds = false,
+        dmg_type = DMG_DROWN,
+        can_kill = true,
+        effects = {vignette = 0.9, desaturate = 0.4, blur = 0.3},
+        serious = KAHS_SERIOUS
+    },
+
+    paralysis = {
+        name = "Paralysis",
+        category = "kahsCategoryEnvironment",
+        description = "Your muscles barely respond. You can only shuffle along.",
+        symptom = "Numbness",
+        symptom_description = "Your muscles barely respond.",
+        symptom_icon = "bolt",
+        diagnose_level = 3,
+        icon = "bolt",
+        speed_mul = 0.3,
+        no_sprint = true,
+        no_jump = true,
+        health_drop_by = 1,
+        health_drop_delay = 17,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = false,
+        stamina_mul = 0.4,
+        reduced_by = {"time", "levetiracetam", "adrenaline"},
+        natural_heal_time = 1200,
+        effects = {vignette = 0.4},
+        serious = KAHS_SEMI_SERIOUS
+    },
+
+    nerve_damage = {
+        name = "Nerve Damage",
+        category = "kahsCategoryEnvironment",
+        description = "Damaged nerves make your body shake and slow down.",
+        symptom = "Tremors",
+        symptom_description = "Your body shakes and won't do what you tell it.",
+        symptom_icon = "bolt",
+        diagnose_level = 4,
+        icon = "bolt",
+        speed_mul = 0.6,
+        health_drop_by = 1,
+        health_drop_delay = 12,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = false,
+        stamina_mul = 0.5,
+        aim_sway = 1,
+        effects = {sway = 1},
+        serious = KAHS_SEMI_SERIOUS
+    },
+
+    radiation = {
+        name = "Radiation",
+        category = "kahsCategoryEnvironment",
+        description = "Radiation sickness. Your body slowly breaks down.",
+        symptom = "Sickness",
+        symptom_description = "Nausea and a weakness that seems to come from your bones.",
+        symptom_icon = "other",
+        diagnose_level = 3,
+        icon = "radiation",
+        speed_mul = 0.95,
+        health_drop_by = 1,
+        health_drop_delay = 10,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = false,
+        reduced_by = {"time"},
+        natural_heal_time = 3000,
+        effects = {tint = Color(90, 255, 90), tint_amount = 0.15},
+        serious = KAHS_SEMI_SERIOUS
+    },
+
+
+-- HARMLESS STATUSES
+    shock = {
+        name = "Shock",
+        category = "kahsCategoryComplications",
+        description = "Your body is in shock from being hurt. Everything feels distant.",
+        known = true,
+        icon = "warning",
+        speed_mul = 0.95,
+        health_drop_by = false,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = false,
+        stamina_mul = 0.9,
+        reduced_by = {"time", "sleeping", "sedative"},
+        healed_by = {"alcohol", "adrenaline"},
+        natural_heal_time = 600,
+        effects = {blur = 0.15, desaturate = 0.15},
+        serious = KAHS_MILD
+    },
+
+    pain = {
+        name = "Pain",
+        category = "kahsCategoryComplications",
+        description = "It hurts. Painkillers help.",
+        known = true,
+        icon = "pain",
+        speed_mul = 0.95,
+        health_drop_by = false,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = false,
+        stamina_mul = 0.9,
+        reduced_by = {"time", "sleeping"},
+        healed_by = {"ibuprofen", "paracetamol", "aspirin", "analgesics", "heroin", "medkit", "repair_spray", "repair_patch", "alcohol"},
+        natural_heal_time = 600,
+        effects = {pulse = 0.2},
+        serious = KAHS_MILD
+    },
+
+
+-- SELF RP STATUSES
+    depression = {
+        name = "Depression",
+        category = "kahsCategoryMind",
+        description = "A heavy, lasting low mood.",
+        symptom = "Low Mood",
+        symptom_description = "A heaviness that doesn't lift.",
+        symptom_icon = "mood",
+        diagnose_level = 2,
+        icon = "mood",
+        health_drop_by = false,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = false,
+        reduced_by = {"time", "sleeping"},
+        healed_by = {"alcohol"},
+        natural_heal_time = 2000,
+        effects = {desaturate = 0.3},
+        serious = KAHS_MILD
+    },
+
+    sadness = {
+        name = "Sadness",
+        category = "kahsCategoryMind",
+        description = "You feel down.",
+        known = true,
+        icon = "mood",
+        health_drop_by = false,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = false,
+        reduced_by = {"time", "sleeping"},
+        healed_by = {"alcohol"},
+        natural_heal_time = 2000,
+        effects = {desaturate = 0.2},
+        serious = KAHS_MILD
+    },
+}
