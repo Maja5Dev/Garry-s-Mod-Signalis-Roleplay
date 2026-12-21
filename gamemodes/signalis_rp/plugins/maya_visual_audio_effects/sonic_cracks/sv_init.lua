@@ -25,7 +25,7 @@
 		if ent:IsNPC() or ent:IsPlayer() then
 			Trace = util.TraceLine({
 				start = ent:GetShootPos(),
-				endpos = ent:GetAimVector() * BIGNUMBER,
+				endpos = ent:GetShootPos() + ent:GetAimVector() * BIGNUMBER,
 				filter = ent,
 				mask = 33579137
 			})
@@ -33,7 +33,7 @@
 		else
 			Trace = util.TraceLine({
 				start = ent:GetPos(),
-				endpos = ent:GetAngles():Forward() * BIGNUMBER,
+				endpos = ent:GetPos() + ent:GetAngles():Forward() * BIGNUMBER,
 				filter = ent,
 				mask = 33579137
 			})
@@ -84,18 +84,13 @@
 	function Talk_sv(ent, data)
 		if !(ix.config.Get("sonicCracksEnabled", true)) then return end
 
-		for k, v in pairs(player.GetAll()) do
-			local Trace = GetTrace_sv(ent)
-			local DistanceFromLine, LinePos = util.DistanceToLine(Trace.StartPos, Trace.HitPos, v:GetShootPos())
-			local bulletCrack
+		local Trace = GetTrace_sv(ent)
+		if !Trace then return end
 
-			for k, v in pairs(Ammotype) do
-				if (data.AmmoType == k) then
-					bulletCrack = v
-				else
-					bulletCrack = "sonic_Crack.Light"
-				end
-			end
+		local bulletCrack = Ammotype[data.AmmoType] or "sonic_Crack.Light"
+
+		for k, v in pairs(player.GetAll()) do
+			local DistanceFromLine, LinePos = util.DistanceToLine(Trace.StartPos, Trace.HitPos, v:GetShootPos())
 
 			for i = 1, data.Num do
 				if InRange_sv(ent, v) then

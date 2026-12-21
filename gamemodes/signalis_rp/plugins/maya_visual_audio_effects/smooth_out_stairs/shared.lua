@@ -4,7 +4,7 @@ ix.lang.AddTable("english", {
     optSmoothOutStairsSpeed = "Smooth out stairs speed"
 })
 
-ix.option.Add("SmoothOutStairsEnabled", false, "Whether or to enable smoothing out stairs.", nil, {
+ix.config.Add("SmoothOutStairsEnabled", false, "Whether or to enable smoothing out stairs.", nil, {
 	category = "Visual Effects"
 })
 

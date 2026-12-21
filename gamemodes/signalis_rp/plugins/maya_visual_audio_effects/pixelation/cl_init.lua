@@ -62,7 +62,7 @@ end
 --- Prefer PostDrawHUD for overhead text if other screenspace effects also run;
 --- use this hook when you specifically need to paint immediately after the pixel pass.
 function PLUGIN:RenderScreenspaceEffects()
-    if (ix.config.Get("pixelationEffectEnable", true) == true) then
+    if (ix.config.Get("pixelationEffectEnable", true) == true and ix.option.Get("pixelationEffectEnable", true) == true) then
         post_process.Draw()
     end
 

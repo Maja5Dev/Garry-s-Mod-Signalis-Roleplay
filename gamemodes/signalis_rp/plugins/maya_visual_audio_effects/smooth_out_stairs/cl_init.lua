@@ -7,9 +7,6 @@ ix.option.Add("SmoothOutStairsSpeed", ix.type.number, 1, {
     category = "Visual Effects", min = 0.1, max = 20, decimals = 1
 })
 
-local enabled = ix.config.Get("SmoothOutStairsEnabled", true) && ix.option.Get("SmoothOutStairsEnabled", true)
-local speed = ix.option.Get("SmoothOutStairsSpeed", 1)
-
 local last_pos = 0
 local pos = 0
 
@@ -84,6 +81,7 @@ hook.Add("CalcView", "apply_step_smoothening", function(ply, origin, angles, fov
         diff = 0
     end
 
+    local speed = ix.option.Get("SmoothOutStairsSpeed", 1)
     offset = Lerp(FrameTime() * 10 * speed, offset + diff, 0)
 
     if math.abs(offset) <= 0 then return end

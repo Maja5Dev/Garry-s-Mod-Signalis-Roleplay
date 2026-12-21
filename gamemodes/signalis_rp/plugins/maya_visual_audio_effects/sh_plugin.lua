@@ -5,7 +5,7 @@ PLUGIN.author = "Maya"
 PLUGIN.description = "Many different visual and audio effects"
 
 ix.util.Include("bullet_light/shared.lua")
-ix.util.Include("bullet_light/cl_init.lua")
+ix.util.Include("bullet_light/sv_init.lua")
 
 ix.util.Include("dynamic_light/shared.lua")
 ix.util.Include("dynamic_light/cl_init.lua")
@@ -33,4 +33,3 @@ ix.util.Include("sonic_cracks/sv_init.lua")
 
 ix.util.Include("stamina/shared.lua")
 ix.util.Include("stamina/cl_init.lua")
-ix.util.Include("stamina/sv_init.lua")

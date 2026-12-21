@@ -16,6 +16,9 @@ ix.option.Add("filmgrainEffectHealthScale", ix.type.number, 1, {
     category = "Visual Effects", min = 0, max = 1, decimals = 2
 })
 
+local NoiseTexture = Material("filmgrain/noise")
+local NoiseTexture2 = Material("filmgrain/noiseadd")
+
 -- Debug command to list all RenderScreenspaceEffects hooks (finds duplicate grain renderers)
 concommand.Add("ix_filmgrain_debug", function()
     print("=== RenderScreenspaceEffects hooks ===")
@@ -36,9 +39,6 @@ concommand.Add("ix_filmgrain_debug", function()
     print("  filmgrain/noise:", NoiseTexture and (NoiseTexture:IsError() and "ERROR" or "OK") or "nil")
     print("  filmgrain/noiseadd:", NoiseTexture2 and (NoiseTexture2:IsError() and "ERROR" or "OK") or "nil")
 end)
-
-local NoiseTexture = Material("filmgrain/noise")
-local NoiseTexture2 = Material("filmgrain/noiseadd")
 
 -- Hurt ramp baked into the old always-on feel: up to +6 alpha at 0 HP (scale 1).
 local HURT_ALPHA_BONUS = 6

@@ -56,7 +56,7 @@ if SERVER then
 		ply.flashlight3d:SetKeyValue("enableshadows", 1)
 		ply.flashlight3d:SetKeyValue("farz", 550)
 		ply.flashlight3d:SetKeyValue("nearz", 8)
-		ply.flashlight3d:SetKeyValue("lightfov", 60)
+		ply.flashlight3d:SetKeyValue("lightfov", 80)
 		ply.flashlight3d:SetKeyValue("lightcolor", "230, 230, 200")
 		ply.flashlight3d:SetColor(Color(255, 255, 255))
 		ply.flashlight3d:Fire("SpotlightTexture", "eternalis/flashlight/flashlight3")
@@ -107,6 +107,7 @@ if SERVER then
 					net.Start("ixFlashlightModuleEquip")
 					net.Send(ply)
 				end
+                
 				return false
 			end
 		end

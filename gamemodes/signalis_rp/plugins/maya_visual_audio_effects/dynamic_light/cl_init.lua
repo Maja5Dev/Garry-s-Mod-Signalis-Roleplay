@@ -32,8 +32,10 @@ local function create_dlight(ent, tab, calcsize)
 end
 
 local function CreateDynamicLight()
-    if ix.option.Get("dynamicLightEnabled", true) then
-        create_dlight(LocalPlayer(), {
+    local client = LocalPlayer()
+
+    if IsValid(client) and ix.option.Get("dynamicLightEnabled", true) then
+        create_dlight(client, {
             r = 35,
             g = 35,
             b = 35,

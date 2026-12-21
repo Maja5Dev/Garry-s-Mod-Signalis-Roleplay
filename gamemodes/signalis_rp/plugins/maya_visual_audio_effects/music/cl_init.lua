@@ -43,12 +43,12 @@ end
 -- Refined function to calculate the next play time
 local function CalculateNextPlayTime(length)
     -- Add a short randomized delay between tracks for natural flow
-    local delay = math.random(20, 40) -- Random delay between 5 and 15 seconds
+    local delay = math.random(20, 40) -- Random delay between 20 and 40 seconds
     return CurTime() + length + delay
 end
 
 -- Play a music track safely
-local function PlayMusicTrack(fileName, defaultLength)
+local function PlayMusicTrack(fileName, defaultLength, volume)
     local sound
     if not musicSystem.registeredMusic[fileName] then
         sound = CreateSound(game.GetWorld(), fileName, nil)
@@ -63,7 +63,7 @@ local function PlayMusicTrack(fileName, defaultLength)
     end
 
     if sound then
-        sound:Play()
+        sound:PlayEx(volume or 1, 100)
 
         -- Detect the duration of the track using SoundDuration
         local trackDuration = SoundDuration(fileName)
@@ -96,20 +96,24 @@ local function HandleMusic()
         musicSystem.nextMusicCheck = CurTime() + 1
 
         -- Start playing music if nothing is playing and it's time to play the next track
-        if (not musicSystem.musicInfo or musicSystem.nextMusicPlay < CurTime()) and #musicSystem.songQueue > 0 then
+        if musicSystem.nextMusicPlay < CurTime() then
+            -- Every track has played once: start a fresh shuffle
+            if #musicSystem.songQueue == 0 then
+                ResetSongQueue()
+            end
+
             local nextSong = table.remove(musicSystem.songQueue, math.random(1, #musicSystem.songQueue))
             if nextSong then
                 musicSystem.musicInfo = {
                     nextPlay = 0,
                     name = nextSong.name,
+                    baseVolume = nextSong.volume,
                     volume = nextSong.volume * ix.option.Get("musicSystemVolume", 0.25),
                     length = nextSong.length,
                     sound = nextSong.sound,
                 }
-                PlayMusicTrack(musicSystem.musicInfo.sound, nextSong.length)
+                PlayMusicTrack(musicSystem.musicInfo.sound, nextSong.length, musicSystem.musicInfo.volume)
                 chat.AddText("Playing music: " .. musicSystem.musicInfo.name)
-            else
-                ResetSongQueue()
             end
         end
     end
@@ -131,6 +135,7 @@ ix.option.Add("musicSystemEnabled", ix.type.bool, true, {
             end
         elseif oldValue ~= value then
             ResetMusicInfo()
+            musicSystem.nextMusicPlay = 0
         end
     end
 })
@@ -139,7 +144,7 @@ ix.option.Add("musicSystemVolume", ix.type.number, 0.25, {
     category = "Music", min = 0.1, max = 1, decimals = 2, hidden = isHidden,
     OnChanged = function(oldValue, value)
         if musicSystem.lastMusic then
-            musicSystem.lastMusic:ChangeVolume(value, 3)
+            musicSystem.lastMusic:ChangeVolume((musicSystem.musicInfo.baseVolume or 1) * value, 3)
         end
     end
 })
