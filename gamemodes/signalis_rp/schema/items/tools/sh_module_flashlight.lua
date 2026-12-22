@@ -107,7 +107,9 @@ if SERVER then
 					net.Start("ixFlashlightModuleEquip")
 					net.Send(ply)
 				end
-                
+
+                ply:EmitSound("eternalis/items/interact/switch.wav")
+
 				return false
 			end
 		end
