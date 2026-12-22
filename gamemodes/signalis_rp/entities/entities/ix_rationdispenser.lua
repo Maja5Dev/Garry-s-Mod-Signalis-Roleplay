@@ -9,6 +9,11 @@ ENT.AdminOnly = true
 ENT.PhysgunDisable = true
 ENT.bNoPersist = true
 
+-- The item handed out, K4 is what new characters start with.
+ENT.RationItem = "ration_k4"
+-- The card that has to be carried, it also stores when its next ration is due.
+ENT.CardItem = "id_card"
+
 ENT.Displays = {
 	[1] = {"INSERT ID", color_white, true},
 	[2] = {"CHECKING", Color(255, 200, 0)},
@@ -80,7 +85,7 @@ if (SERVER) then
 	function ENT:SpawnRation(callback, releaseDelay)
 		releaseDelay = releaseDelay or 1.2
 
-		local itemTable = ix.item.Get("ration")
+		local itemTable = ix.item.Get(self.RationItem)
 
 		self.dummy:SetModel(itemTable:GetModel())
 		self.dummy:SetNoDraw(false)
@@ -90,7 +95,7 @@ if (SERVER) then
 		end
 
 		timer.Simple(releaseDelay, function()
-			ix.item.Spawn("ration", self.dummy:GetPos(), function(item, entity)
+			ix.item.Spawn(self.RationItem, self.dummy:GetPos(), function(item, entity)
 				self.dummy:SetNoDraw(true)
 			end, self.dummy:GetAngles())
 
@@ -134,16 +139,15 @@ if (SERVER) then
 			return
 		end
 
-		-- TODO
 		if (client:Team() == FACTION_GESTALT) then
 			if (!self:GetEnabled()) then
 				self:DisplayError(6)
 				return
 			end
 
-			local cid = client:GetCharacter():GetInventory():HasItem("cid")
+			local card = client:GetCharacter():GetInventory():HasItem(self.CardItem)
 
-			if (!cid) then
+			if (!card) then
 				self:DisplayError(7)
 				return
 			end
@@ -153,21 +157,21 @@ if (SERVER) then
 			self:SetDisplay(2)
 			self:EmitSound("ambient/machines/combine_terminal_idle2.wav")
 
-			-- check cid ration time and dispense if allowed
+			-- check card ration time and dispense if allowed
 			timer.Simple(math.random(1.8, 2.2), function()
-				if (cid:GetData("nextRationTime", 0) < os.time()) then
+				if (card:GetData("nextRationTime", 0) < os.time()) then
 					self:SetDisplay(8)
 					self:EmitSound("ambient/machines/combine_terminal_idle3.wav")
 
 					timer.Simple(10.2, function()
 						self:StartDispense()
-						cid:SetData("nextRationTime", os.time() + ix.config.Get("rationInterval", 1))
+						card:SetData("nextRationTime", os.time() + ix.config.Get("rationInterval", 1))
 					end)
 				else
 					self:DisplayError(4)
 				end
 			end)
-		elseif (client:IsCombine()) then
+		elseif (client:IsStaff()) then
 			self:SetEnabled(!self:GetEnabled())
 			self:EmitSound(self:GetEnabled() and "buttons/combine_button1.wav" or "buttons/combine_button2.wav")
 
