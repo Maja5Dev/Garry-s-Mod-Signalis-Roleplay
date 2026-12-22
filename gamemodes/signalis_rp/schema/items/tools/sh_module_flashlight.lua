@@ -16,22 +16,19 @@ if (CLIENT) then
 	end
 end
 
+-- The light is drawn by every client from the player's view each frame, so it always sits where they're looking from.
+-- A server-side env_projectedtexture stuck to the eyes attachment would follow the crouch animation into vent
+-- ceilings and get shadowed out. The server only networks whose light is on.
 if SERVER then
-	local flashlights = {}
-
-	util.AddNetworkString("ixFlashlightModuleEquip")
-	util.AddNetworkString("ixFlashlightModuleUnequip")
-
 	function Remove3DFlashlight(ply)
-		if IsValid(ply.flashlight3d) then
-			table.RemoveByValue(flashlights, ply.flashlight3d)
-			ply.flashlight3d:Remove()
+		if IsValid(ply) then
+			ply:SetNetVar("flashlightModule", nil)
 		end
 	end
 
-	hook.Add("PlayerDisconnected", "FlashlightModule_PlayerDisconnected", function(ply)
-		Remove3DFlashlight(ply)
-	end)
+	function Create3DFlashlight(ply)
+		ply:SetNetVar("flashlightModule", true)
+	end
 
 	hook.Add("PlayerSpawn", "FlashlightModule_PlayerSpawn",function(ply)
 		Remove3DFlashlight(ply)
@@ -41,71 +38,16 @@ if SERVER then
 		Remove3DFlashlight(victim)
 	end)
 
-	timer.Create("RemoveUnusedFlashlight", 1, 0, function()
-		for k,v in pairs(flashlights) do
-			if not IsValid(v) or not IsValid(v:GetParent()) then
-				table.remove(flashlights, k)
-			end
-		end
-	end)
-
-	function Create3DFlashlight(ply)
-		Remove3DFlashlight(ply)
-		ply.flashlight3d = ents.Create("env_projectedtexture")
-
-		ply.flashlight3d:SetKeyValue("enableshadows", 1)
-		ply.flashlight3d:SetKeyValue("farz", 550)
-		ply.flashlight3d:SetKeyValue("nearz", 8)
-		ply.flashlight3d:SetKeyValue("lightfov", 80)
-		ply.flashlight3d:SetKeyValue("lightcolor", "230, 230, 200")
-		ply.flashlight3d:SetColor(Color(255, 255, 255))
-		ply.flashlight3d:Fire("SpotlightTexture", "eternalis/flashlight/flashlight3")
-
-        -- Parent the flashlight to the player's model
-        local attachID = ply:LookupAttachment("eyes") -- Attach to eyes if possible
-		
-        if attachID > 0 then
-            ply.flashlight3d:SetParent(ply)
-            ply.flashlight3d:Fire("SetParentAttachment", "eyes") -- Attach to the eyes
-        else
-            -- Fallback to parenting to a bone, like the head
-            if ply:LookupBone("ValveBiped.Bip01_L_Clavicle") then
-                ply.flashlight3d:SetParent(ply)
-                ply.flashlight3d:FollowBone(ply, ply:LookupBone("ValveBiped.Bip01_L_Clavicle"))
-				
-			elseif ply:LookupBone("ValveBiped.Bip01_R_Clavicle") then
-				ply.flashlight3d:SetParent(ply)
-				ply.flashlight3d:FollowBone(ply, ply:LookupBone("ValveBiped.Bip01_R_Clavicle"))
-				
-			elseif ply:LookupBone("ValveBiped.Bip01_Head") then
-				ply.flashlight3d:SetParent(ply)
-				ply.flashlight3d:FollowBone(ply, ply:LookupBone("ValveBiped.Bip01_Head"))
-
-            else
-                -- Default positioning if no suitable bone or attachment found
-                ply.flashlight3d:SetPos(ply:EyePos() + ply:EyeAngles():Forward() * 15)
-                ply.flashlight3d:SetAngles(ply:EyeAngles())
-            end
-        end
-
-		ply:SetNWEntity("flashlight3d", ply.flashlight3d)
-		table.insert(flashlights, ply.flashlight3d)
-	end
-
 	hook.Add("PlayerSwitchFlashlight", "BlockFlashLight", function(ply, enabled)
 		local items = ply:GetItems()
 		if not items then return end
 
 		for k,v in pairs(items) do
 			if v.uniqueID == "module_flashlight" and v:GetData("equip") then
-				if IsValid(ply.flashlight3d) then
+				if ply:GetNetVar("flashlightModule") then
 					Remove3DFlashlight(ply)
-					net.Start("ixFlashlightModuleEquip")
-					net.Send(ply)
 				else
 					Create3DFlashlight(ply)
-					net.Start("ixFlashlightModuleEquip")
-					net.Send(ply)
 				end
 
                 ply:EmitSound("eternalis/items/interact/switch.wav")
@@ -118,23 +60,107 @@ if SERVER then
 	end)
 end
 
+if CLIENT then
+	local LIGHT_TEXTURE = "eternalis/flashlight/flashlight3"
+	local LIGHT_COLOR = Color(230, 230, 200)
+	local LIGHT_BRIGHTNESS = 2
+	local LIGHT_FOV = 80
+	local LIGHT_FAR = 550
+	local LIGHT_NEAR = 4
+
+	-- Where the lamp sits relative to the eyes: on the right shoulder, a little forward
+	local SHOULDER_RIGHT = 7
+	local SHOULDER_DOWN = 6
+	local SHOULDER_FORWARD = 4
+
+	local MAX_DISTANCE_SQR = 2500 * 2500
+	local lights = {}
+
+	local function GetLightOrigin(ply, angles)
+		local eyePos = ply:EyePos()
+		local target = eyePos + angles:Right() * SHOULDER_RIGHT - angles:Up() * SHOULDER_DOWN + angles:Forward() * SHOULDER_FORWARD
+
+		-- In a vent the shoulder offset can end up inside the wall, so pull the lamp back towards the eyes until it's
+		-- in open air
+		local trace = util.TraceLine({
+			start = eyePos,
+			endpos = target,
+			filter = ply,
+			mask = MASK_SOLID_BRUSHONLY
+		})
+
+		return LerpVector(math.max(trace.Fraction - 0.2, 0), eyePos, target)
+	end
+
+	local function CreateLight(ply)
+		local light = ProjectedTexture()
+
+		light:SetTexture(LIGHT_TEXTURE)
+		light:SetColor(LIGHT_COLOR)
+		light:SetBrightness(LIGHT_BRIGHTNESS)
+		light:SetFOV(LIGHT_FOV)
+		light:SetFarZ(LIGHT_FAR)
+		light:SetNearZ(LIGHT_NEAR)
+		-- Shadowed lights are expensive and the engine only allows a few, so only your own casts shadows
+		light:SetEnableShadows(ply == LocalPlayer())
+
+		return light
+	end
+
+	hook.Add("PreRender", "FlashlightModule_PreRender", function()
+		local client = LocalPlayer()
+
+		if !IsValid(client) then return end
+
+		local clientPos = client:GetPos()
+
+		for _, ply in ipairs(player.GetAll()) do
+			local light = lights[ply]
+			local bOn = ply:Alive() and ply:GetNetVar("flashlightModule") and !ply:IsDormant() and
+				(ply == client or ply:GetPos():DistToSqr(clientPos) < MAX_DISTANCE_SQR)
+
+			if bOn then
+				if !IsValid(light) then
+					light = CreateLight(ply)
+					lights[ply] = light
+				end
+
+				local angles = ply:EyeAngles()
+
+				light:SetPos(GetLightOrigin(ply, angles))
+				light:SetAngles(angles)
+				light:Update()
+			elseif IsValid(light) then
+				light:Remove()
+				lights[ply] = nil
+			end
+		end
+
+		-- Players who left
+		for ply, light in pairs(lights) do
+			if !IsValid(ply) then
+				if IsValid(light) then
+					light:Remove()
+				end
+
+				lights[ply] = nil
+			end
+		end
+	end)
+end
+
 function ITEM:EquipFlashlightModule(client)
 	self:SetData("equip", true)
 
 	Create3DFlashlight(client)
 
 	client:SendPlaySound("eternalis/items/equip.wav")
-
-	net.Start("ixFlashlightModuleEquip")
-	net.Send(client)
 end
 
 function ITEM:UnequipFlashlightModule(client)
 	self:SetData("equip", false)
 
     Remove3DFlashlight(client)
-	net.Start("ixFlashlightModuleUnequip")
-	net.Send(client)
 end
 
 ITEM:Hook("drop", function(item)
