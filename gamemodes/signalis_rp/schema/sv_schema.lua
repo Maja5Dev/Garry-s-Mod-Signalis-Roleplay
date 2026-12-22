@@ -4,7 +4,7 @@ function Schema:SaveRationDispensers()
 	local data = {}
 
 	for _, v in ipairs(ents.FindByClass("ix_rationdispenser")) do
-		data[#data + 1] = {v:GetPos(), v:GetAngles(), v:GetEnabled()}
+		data[#data + 1] = {v:GetPos(), v:GetAngles(), v:GetEnabled(), v:GetStock()}
 	end
 
 	ix.data.Set("rationDispensers", data)
@@ -39,6 +39,7 @@ function Schema:LoadRationDispensers()
 		dispenser:SetAngles(v[2])
 		dispenser:Spawn()
 		dispenser:SetEnabled(v[3])
+		dispenser:SetStock(v[4])
 	end
 end
 

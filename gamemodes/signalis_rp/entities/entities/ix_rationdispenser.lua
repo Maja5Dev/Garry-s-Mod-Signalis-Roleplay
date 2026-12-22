@@ -9,10 +9,13 @@ ENT.AdminOnly = true
 ENT.PhysgunDisable = true
 ENT.bNoPersist = true
 
--- The item handed out, K4 is what new characters start with.
-ENT.RationItem = "ration_k4"
--- The card that has to be carried, it also stores when its next ration is due.
-ENT.CardItem = "id_card"
+-- The rations that can be stocked, one of the stocked ones is given out at random.
+ENT.Rations = {
+	["ration_c"] = true,
+	["ration_s"] = true,
+	["ration_f99"] = true,
+	["ration_k4"] = true
+}
 
 ENT.Displays = {
 	[1] = {"INSERT ID", color_white, true},
@@ -22,7 +25,8 @@ ENT.Displays = {
 	[5] = {"WAIT", Color(255, 200, 0)},
 	[6] = {"OFFLINE", Color(255, 0, 0), true},
 	[7] = {"INSERT ID", Color(255, 0, 0)},
-	[8] = {"PREPARING", Color(0, 255, 0)}
+	[8] = {"PREPARING", Color(0, 255, 0)},
+	[9] = {"EMPTY", Color(255, 0, 0)}
 }
 
 function ENT:SetupDataTables()
@@ -80,12 +84,73 @@ if (SERVER) then
 
 		self.canUse = true
 		self.nextUseTime = CurTime()
+		self.stock = {}
 	end
 
-	function ENT:SpawnRation(callback, releaseDelay)
+	-- Stock is kept as the amount of each ration, by item ID.
+	function ENT:GetStock()
+		return self.stock
+	end
+
+	function ENT:SetStock(stock)
+		self.stock = stock or {}
+	end
+
+	function ENT:GetStockCount()
+		local count = 0
+
+		for _, amount in pairs(self.stock) do
+			count = count + amount
+		end
+
+		return count
+	end
+
+	-- Takes a random ration out of the stock, the more there are of one the likelier it is.
+	function ENT:TakeRandomRation()
+		local count = self:GetStockCount()
+
+		if (count < 1) then return end
+
+		local pick = math.random(1, count)
+
+		for uniqueID, amount in pairs(self.stock) do
+			pick = pick - amount
+
+			if (pick <= 0) then
+				self.stock[uniqueID] = amount > 1 and amount - 1 or nil
+				Schema:SaveRationDispensers()
+
+				return uniqueID
+			end
+		end
+	end
+
+	-- Moves one ration from the player's inventory into the dispenser.
+	function ENT:StockRation(client)
+		for _, item in pairs(client:GetCharacter():GetInventory():GetItems()) do
+			if (self.Rations[item.uniqueID]) then
+				local uniqueID, name = item.uniqueID, item:GetName()
+
+				if (item:Remove()) then
+					self.stock[uniqueID] = (self.stock[uniqueID] or 0) + 1
+					self:EmitSound("buttons/button4.wav", 60)
+					client:NotifyLocalized("dispenserStocked", name, self:GetStockCount())
+
+					Schema:SaveRationDispensers()
+				end
+
+				return
+			end
+		end
+
+		client:NotifyLocalized("dispenserNoRations", self:GetStockCount())
+	end
+
+	function ENT:SpawnRation(uniqueID, callback, releaseDelay)
 		releaseDelay = releaseDelay or 1.2
 
-		local itemTable = ix.item.Get(self.RationItem)
+		local itemTable = ix.item.Get(uniqueID)
 
 		self.dummy:SetModel(itemTable:GetModel())
 		self.dummy:SetNoDraw(false)
@@ -95,7 +160,7 @@ if (SERVER) then
 		end
 
 		timer.Simple(releaseDelay, function()
-			ix.item.Spawn(self.RationItem, self.dummy:GetPos(), function(item, entity)
+			ix.item.Spawn(uniqueID, self.dummy:GetPos(), function(item, entity)
 				self.dummy:SetNoDraw(true)
 			end, self.dummy:GetAngles())
 
@@ -113,11 +178,20 @@ if (SERVER) then
 	end
 
 	function ENT:StartDispense()
+		local uniqueID = self:TakeRandomRation()
+
+		if (!uniqueID) then
+			self:DisplayError(9)
+			return false
+		end
+
 		self:SetDisplay(3)
-		self:SpawnRation(function()
+		self:SpawnRation(uniqueID, function()
 			self.dispenser:Fire("SetAnimation", "dispense_package")
 			self:EmitSound("ambient/machines/combine_terminal_idle4.wav")
 		end)
+
+		return true
 	end
 
 	function ENT:DisplayError(id, length)
@@ -135,20 +209,43 @@ if (SERVER) then
 	end
 
 	function ENT:Use(client)
-		if (!self.canUse or self.nextUseTime > CurTime()) then
+		if (self.nextUseTime > CurTime() or !client:GetCharacter()) then
 			return
 		end
 
-		if (client:Team() == FACTION_GESTALT) then
+		-- sprint + use stocks a ration, walk + use lets staff switch the dispenser on or off
+		if (client:KeyDown(IN_SPEED)) then
+			self.nextUseTime = CurTime() + 0.5
+			self:StockRation(client)
+			return
+		elseif (client:KeyDown(IN_WALK) and client:IsStaff()) then
+			self:SetEnabled(!self:GetEnabled())
+			self:EmitSound(self:GetEnabled() and "buttons/combine_button1.wav" or "buttons/combine_button2.wav")
+
+			Schema:SaveRationDispensers()
+			self.nextUseTime = CurTime() + 2
+			return
+		end
+
+		if (!self.canUse) then
+			return
+		end
+
+		if (client:Team() == FACTION_GESTALT or client:Team() == FACTION_REPLIKA) then
 			if (!self:GetEnabled()) then
 				self:DisplayError(6)
 				return
 			end
 
-			local card = client:GetCharacter():GetInventory():HasItem(self.CardItem)
+			local card = client:GetCharacter():GetInventory():HasItemOfBase("base_id_cards")
 
 			if (!card) then
 				self:DisplayError(7)
+				return
+			end
+
+			if (self:GetStockCount() < 1) then
+				self:DisplayError(9)
 				return
 			end
 
@@ -164,19 +261,14 @@ if (SERVER) then
 					self:EmitSound("ambient/machines/combine_terminal_idle3.wav")
 
 					timer.Simple(10.2, function()
-						self:StartDispense()
-						card:SetData("nextRationTime", os.time() + ix.config.Get("rationInterval", 1))
+						if (self:StartDispense()) then
+							card:SetData("nextRationTime", os.time() + ix.config.Get("rationInterval", 1))
+						end
 					end)
 				else
 					self:DisplayError(4)
 				end
 			end)
-		elseif (client:IsStaff()) then
-			self:SetEnabled(!self:GetEnabled())
-			self:EmitSound(self:GetEnabled() and "buttons/combine_button1.wav" or "buttons/combine_button2.wav")
-
-			Schema:SaveRationDispensers()
-			self.nextUseTime = CurTime() + 2
 		end
 	end
 
