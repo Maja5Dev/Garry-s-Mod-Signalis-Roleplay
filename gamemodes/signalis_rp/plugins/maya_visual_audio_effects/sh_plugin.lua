@@ -10,6 +10,10 @@ ix.util.Include("bullet_light/sv_init.lua")
 ix.util.Include("dynamic_light/shared.lua")
 ix.util.Include("dynamic_light/cl_init.lua")
 
+ix.util.Include("item_sounds/shared.lua")
+ix.util.Include("item_sounds/cl_init.lua")
+ix.util.Include("item_sounds/sv_init.lua")
+
 ix.util.Include("filmgrain/shared.lua")
 ix.util.Include("filmgrain/cl_init.lua")
 

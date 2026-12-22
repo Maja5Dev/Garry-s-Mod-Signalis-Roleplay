@@ -1,8 +1,6 @@
-local PLUGIN = PLUGIN
+-- Item sounds: Signalis sounds for taking, dropping, equipping, opening and moving items.
 
-PLUGIN.name = "Item Sounds"
-PLUGIN.author = "Maya"
-PLUGIN.description = "Plays Signalis sounds when taking, dropping, equipping, opening and moving items."
+local PLUGIN = PLUGIN
 
 local INTERACT = "eternalis/items/interact/"
 
@@ -121,6 +119,3 @@ function PLUGIN:GetItemSound(item, action)
 
 	return self.actionSounds[action] and self.actionSounds[action][item.base]
 end
-
-ix.util.Include("sv_plugin.lua")
-ix.util.Include("cl_plugin.lua")
