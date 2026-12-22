@@ -76,9 +76,7 @@ PLUGIN.actionSounds = {
 
 -- Per-item exceptions, by item uniqueID. Items can also set ITEM.interactSounds themselves, which wins over all of
 -- these. A value of false silences that action.
-PLUGIN.itemSounds = {
-	module_flashlight = {EquipUn = "equip"}
-}
+PLUGIN.itemSounds = {}
 
 -- Menu entries that only open a UI, so Helix plays these itself when the option is clicked.
 PLUGIN.menuSounds = {

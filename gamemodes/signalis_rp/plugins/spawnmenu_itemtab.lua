@@ -34,8 +34,9 @@ local iconTab = {
 	[40] = {"Keys", "icon16/key.png"},
 	[41] = {"Tools", "icon16/wrench.png"},
 	[42] = {"Technical", "icon16/cog.png"},
-	
-	[50] = {"Miscellaneous", "icon16/error.png"},
+	[43] = {"Cassettes", "icon16/music.png"},
+
+	[99] = {"Miscellaneous", "icon16/error.png"},
 };
 
 function PLUGIN:GetExpectedIcon(s)
