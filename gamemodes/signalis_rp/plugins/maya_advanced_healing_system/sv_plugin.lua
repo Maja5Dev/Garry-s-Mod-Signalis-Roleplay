@@ -46,7 +46,8 @@ end
 
 -- lying down with /CharFallOver, from the sleep plugin
 local function isSleeping(ply)
-    return ply.IsSleeping and ply:IsSleeping()
+    -- being downed isn't restful
+    return ply.IsSleeping and ply:IsSleeping() and !ply.kahsDowned
 end
 
 -- whether viewer can tell what this status on target really is
@@ -77,6 +78,9 @@ function KAHS_GetStatusesFor(viewer, target)
     local statuses = {}
 
     for _, v in ipairs(target:GetHealthStatus()) do
+        -- nobody can tell until a diagnosis finds it
+        if v.dormant and !v.diagnosed then continue end
+
         local copy = table.Copy(v)
         copy.identified = viewer:KAHS_CanIdentify(target, v)
 
@@ -163,6 +167,11 @@ net.Receive("kahs_add_status", function(len, ply)
         return
     end
 
+    if target:KAHS_IsImmune() then
+        ply:NotifyLocalized("kahsIsImmune", target:Nick())
+        return
+    end
+
     local hStatus = target:GiveHealthStatus(statusName)
 
     -- they picked it themselves, so they know what it is
@@ -213,7 +222,7 @@ function plymeta:KAHS_FindTreatable(medication_parentclass)
         local heals = statusTab.healed_by and table.HasValue(statusTab.healed_by, medication_parentclass)
         local reduces = statusTab.reduced_by and table.HasValue(statusTab.reduced_by, medication_parentclass)
 
-        if heals or reduces then
+        if (heals or reduces) and (!hStatus.dormant or hStatus.diagnosed) then
             table.insert(found, {
                 status = hStatus,
                 heals = heals,
@@ -280,7 +289,9 @@ function plymeta:KAHS_UseHealingItem(activator, item_name, medication_parentclas
 
     local treatable = self:KAHS_FindTreatable(medication_parentclass)
 
-    if #treatable == 0 and !medicament.gives then
+    local revives = self.kahsDowned and medicament.revives
+
+    if #treatable == 0 and !medicament.gives and !revives then
         -- no medicine name here, the label on the bottle might not be what's inside
         activator:NotifyLocalized("kahsNothingToTreat")
         return false
@@ -341,6 +352,13 @@ function plymeta:KAHS_UseHealingItem(activator, item_name, medication_parentclas
         worsenCheck(self, medicament.worsens)
     end
 
+    if revives then
+        self:KAHS_Revive()
+        activator:NotifyLocalized("kahsRevived", self:Nick())
+    elseif self.kahsDowned then
+        activator:NotifyLocalized("kahsStillDowned")
+    end
+
     self:KAHS_QueueUpdate()
     return true
 end
@@ -354,6 +372,11 @@ function KAHS_StartTreatment(ply, target, medication_parentclass, onDone)
 end
 
 function KAHS_StartAction(ply, target, time, text, targetText, onDone)
+    if ply.kahsDowned then
+        ply:NotifyLocalized("notNow")
+        return false
+    end
+
     if ply.kahsTreating then
         ply:NotifyLocalized("kahsAlreadyTreating")
         return false
@@ -392,7 +415,7 @@ function KAHS_StartAction(ply, target, time, text, targetText, onDone)
     end
 
     timer.Create(timerName, 0.1, 0, function()
-        if !IsValid(ply) or !IsValid(target) or !ply:Alive() or !target:Alive()
+        if !IsValid(ply) or !IsValid(target) or !ply:Alive() or !target:Alive() or ply.kahsDowned
         or ply:GetPos():DistToSqr(plyPos) > KAHS_TREAT_MOVE or target:GetPos():DistToSqr(targetPos) > KAHS_TREAT_MOVE then
             stop(true)
             return
@@ -462,7 +485,7 @@ function plymeta:KAHS_Diagnose(target, bonus)
                 target:KAHS_LearnStatus(hStatus.name)
 
                 table.insert(found, status.name)
-            else
+            elseif !hStatus.dormant then
                 missed = missed + 1
             end
         end
@@ -549,6 +572,9 @@ function plymeta:GiveHealthStatus(statusName, time, bleeding, infected, reason)
     -- turned off in the config, nothing can give it
     if !KAHS_IsStatusAllowed(statusName) then return end
 
+    -- staff made them immune with /CharHealthImmunity
+    if self:KAHS_IsImmune() then return end
+
     local stopsIn
     if time then
         stopsIn = CurTime() + time
@@ -567,6 +593,8 @@ function plymeta:GiveHealthStatus(statusName, time, bleeding, infected, reason)
 
         existing.bleeding = existing.bleeding or (bleeding or status.bleeds == true)
         existing.infected = existing.infected or infected == true
+        -- given on purpose, so it shows right away
+        existing.dormant = nil
 
         self:KAHS_QueueUpdate()
         return existing
@@ -654,7 +682,7 @@ function plymeta:KAHS_UpdateEffects()
         for _, hStatus in ipairs(self:GetHealthStatus()) do
             local stat = SH_KAHS_HEALTH_STATUSES[hStatus.name]
 
-            if !hStatus.stopsIn or hStatus.stopsIn > CurTime() then
+            if !hStatus.dormant and (!hStatus.stopsIn or hStatus.stopsIn > CurTime()) then
                 speedMul = speedMul * (stat.speed_mul or 1)
                 staminaMul = staminaMul * (stat.stamina_mul or 1)
                 noSprint = noSprint or stat.no_sprint == true
@@ -721,6 +749,8 @@ hook.Add("CharacterPreSave", "KAHS_CharacterPreSave", function(character)
                 bleeding = v.bleeding or nil,
                 infected = v.infected or nil,
                 worsened = v.worsened_already,
+                dormant = v.dormant,
+                wakes = v.wakesAt and math.Round(v.wakesAt - CurTime()),
                 diagnosed = v.diagnosed
             })
         end
@@ -741,6 +771,8 @@ hook.Add("PlayerLoadedCharacter", "KAHS_PlayerLoadedCharacter", function(ply, ch
                 bleeding = v.bleeding == true,
                 infected = v.infected == true,
                 worsened_already = v.worsened,
+                dormant = v.dormant,
+                wakesAt = v.wakes and CurTime() + v.wakes,
                 diagnosed = v.diagnosed,
                 stopsIn = v.remaining and CurTime() + v.remaining
             })
@@ -971,6 +1003,8 @@ local coughSounds = {
 function KAHS_Cough(ply)
     ply:EmitSound(coughSounds[math.random(#coughSounds)], 70, math.random(95, 105))
     ply:ViewPunch(Angle(math.Rand(2, 4), math.Rand(-1, 1), 0))
+
+    KAHS_CoughVirus(ply)
 end
 
 local next_health_check = 0
@@ -980,8 +1014,9 @@ hook.Add("Tick", "KAHS_Tick", function()
 
     if !ix.config.Get("AdvancedHealingSystemEnabled", true) then return end
 
-    local lethal = ix.config.Get("AdvancedHealingSystemLethal", false)
-    local damageSpeed = ix.config.Get("AdvancedHealingSystemDamageSpeed", 1)
+    -- with the downed system on they only go down from it
+    local lethal = ix.config.Get("AdvancedHealingSystemLethal", false) or KAHS_IsDownedEnabled()
+    local damageSpeed = ix.config.Get("AdvancedHealingSystemDamageSpeed", 0.3)
     -- extra seconds taken off each check while sleeping
     local sleepBonus = 0.1 * (ix.config.Get("AdvancedHealingSystemSleepHealRate", 4) - 1)
 
@@ -1008,8 +1043,16 @@ hook.Add("Tick", "KAHS_Tick", function()
             if (hStatus.stopsIn and hStatus.stopsIn < CurTime()) or !KAHS_IsStatusAllowed(hStatus.name) then
                 table.remove(statuses, i)
                 v:KAHS_QueueUpdate()
+
+                if hStatus.name == "virus" then
+                    v:KAHS_RecoverFromVirus()
+                end
+
                 continue
             end
+
+            -- no symptoms yet
+            if hStatus.dormant then continue end
 
             -- an untreated bleeding wound makes you lose blood (~5s on average)
             if hStatus.bleeding and math.random(1, 50) == 1 and !v:GetHealthStatusByName("bloodloss") then
@@ -1030,7 +1073,7 @@ hook.Add("Tick", "KAHS_Tick", function()
                 end
             end
 
-            if stat.coughs then
+            if stat.coughs and !v.kahsDowned then
                 -- the first one comes a bit after getting it, not instantly
                 if !hStatus.nextCough then
                     hStatus.nextCough = CurTime() + math.Rand(5, 15)
@@ -1044,8 +1087,11 @@ hook.Add("Tick", "KAHS_Tick", function()
                 hStatus.nextDecay = CurTime() + (stat.health_drop_delay / damageSpeed)
 
                 local health = v:Health() - stat.health_drop_by
+                local canKill = lethal and stat.can_kill and !v.kahsDowned and !v:KAHS_CantGoDown()
 
-                if health < 1 and lethal and stat.can_kill then
+                --print(health, lethal, stat.can_kill, v.kahsDowned)
+
+                if canKill and health < 1 then
                     local dmg = DamageInfo()
                     dmg:SetDamage(v:Health())
                     dmg:SetAttacker(v)
@@ -1057,6 +1103,8 @@ hook.Add("Tick", "KAHS_Tick", function()
                     v.kahsStatusDamage = nil
 
                     break
+                elseif canKill then
+                    v:SetHealth(health)
                 else
                     -- not lethal, stop draining at 6 hp
                     v:SetHealth(math.max(health, math.min(v:Health(), 6)))

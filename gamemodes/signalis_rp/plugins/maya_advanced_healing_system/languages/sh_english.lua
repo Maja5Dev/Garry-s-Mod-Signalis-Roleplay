@@ -5,6 +5,8 @@ LANGUAGE = {
 	cmdRemoveHealthStatus = "Remove a health status.",
 	cmdRemoveAllHealthStatuses = "Remove all health statuses.",
 	cmdHealth = "Check your health.",
+	cmdCharHealthImmunity = "Make someone immune to health statuses, dying and being downed for some minutes, 0 takes it away.",
+	cmdCharRevive = "Get someone who is downed back on their feet.",
 
 	-- notifications
 	kahsActionDelay = "Please wait a moment before doing that again.",
@@ -29,6 +31,28 @@ LANGUAGE = {
 	kahsDiagnosisNothing = "There's nothing left to diagnose.",
 	kahsNoMedicalKnowledge = "You don't know enough about medicine to diagnose anyone.",
 	kahsNeedDiagnosticTool = "You need diagnostic tools to do that.",
+
+	-- downed
+	kahsDowned = "You are badly hurt and can't get up",
+	kahsDownedTime = "%s left",
+	kahsDownedHelp = "Someone needs to treat you",
+	kahsDownedChoice = "You are badly hurt. What do you want to do?",
+	kahsDownedChoiceTitle = "Downed",
+	kahsDownedStay = "Wait for help",
+	kahsDownedDie = "Die and respawn",
+	kahsDownedIgnore = "Ignore (%s min)",
+	kahsDownedIgnored = "You push through it. You can't die or get downed for %s minute(s).",
+	kahsDownedIgnoreEnded = "You can die and get downed again.",
+	kahsImmunityGiven = "%s is immune to health statuses and being downed for %s minute(s).",
+	kahsImmunityReceived = "You are immune to health statuses and being downed for %s minute(s).",
+	kahsImmunityRemoved = "%s is no longer immune.",
+	kahsImmunityEnded = "You are no longer immune to health statuses and being downed.",
+	kahsIsImmune = "%s is immune to health statuses right now.",
+	kahsDownedWokeUp = "You manage to get back on your feet.",
+	kahsDownedNoSwitch = "You can't switch characters while you are downed.",
+	kahsNotDowned = "They are not downed.",
+	kahsRevived = "%s is back on their feet.",
+	kahsStillDowned = "They still can't get up, they need proper first aid.",
 
 	-- health menu
 	kahsDiagnostics = "Diagnostics",
@@ -69,6 +93,7 @@ LANGUAGE = {
 	kahsReasonParalyzed = "Something paralyzed you",
 	kahsReasonDrowning = "You couldn't breathe",
 	kahsReasonBleeding = "Your %s won't stop bleeding",
+	kahsReasonVirus = "You are coming down with something",
 	kahsReasonInfected = "Your %s got infected",
 	kahsReasonWorsened = "Your %s got worse",
 	kahsReasonMedicine = "The medicine you took",
@@ -99,6 +124,7 @@ LANGUAGE = {
 	kahsHelpBleeds = "bleeds",
 	kahsHelpInfects = "can get infected",
 	kahsHelpLethal = "drains health",
+	kahsHelpContagious = "contagious",
 	kahsHelpCoughs = "makes you cough",
 	kahsHelpStamina = "more stamina",
 	kahsHelpCauses = "can lead to %s",

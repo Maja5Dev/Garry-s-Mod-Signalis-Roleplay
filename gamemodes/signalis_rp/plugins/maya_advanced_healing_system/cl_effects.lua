@@ -36,7 +36,7 @@ local function getTargets()
     for _, v in pairs(LocalHealthStatuses) do
         local status = SH_KAHS_HEALTH_STATUSES[v.name]
 
-        if status and (!v.stopsIn or v.stopsIn > CurTime()) then
+        if status and !v.dormant and (!v.stopsIn or v.stopsIn > CurTime()) then
             if status.aim_sway then
                 targets.aim_sway = math.max(targets.aim_sway, status.aim_sway)
             end

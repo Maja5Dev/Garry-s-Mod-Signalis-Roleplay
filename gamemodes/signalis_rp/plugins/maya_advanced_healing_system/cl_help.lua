@@ -37,6 +37,7 @@ local function GetStatusTraits(status)
     if status.bleeds and KAHS_IsStatusAllowed("bloodloss") then table.insert(traits, L("kahsHelpBleeds")) end
     if status.can_get_infected and KAHS_IsStatusAllowed("infection") then table.insert(traits, L("kahsHelpInfects")) end
     if status.health_drop_by then table.insert(traits, L("kahsHelpLethal")) end
+    if status.contagious then table.insert(traits, L("kahsHelpContagious")) end
     if status.coughs then table.insert(traits, L("kahsHelpCoughs")) end
     if status.stamina_mul and status.stamina_mul > 1 then table.insert(traits, L("kahsHelpStamina")) end
 

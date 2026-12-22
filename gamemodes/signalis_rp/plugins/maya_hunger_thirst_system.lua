@@ -215,6 +215,9 @@ if SERVER then
 	end
 
 	local function dealNeedDamage(client, damageType)
+		-- already downed by the healing system, it can't get worse
+		if client.kahsDowned then return end
+
 		client:SetHealth(client:Health() - 1)
 
 		-- kill when hp low

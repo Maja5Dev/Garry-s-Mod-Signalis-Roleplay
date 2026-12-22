@@ -86,6 +86,11 @@ function PLUGIN:WarmthTick(client, character, delta)
 			-- damage the player if we've ran out of warmth
 			client:SetHealth(math.max(5, client:Health() - damage))
 		elseif (newWarmth == 0 and ix.config.Get("warmthKill", false)) then
+			-- the healing system can down them instead
+			if (client.KAHS_DownInsteadOfKill and client:KAHS_DownInsteadOfKill()) then
+				return
+			end
+
 			-- kill the player if necessary
 			client:NotifyLocalized("warmthDied")
 			client:Kill()

@@ -69,6 +69,7 @@ SH_KAHS_MEDICAMENTS = {
         name = "Adrenaline",
         items = {"adrenaline"},
         use_time = 2,
+        revives = true,
         gives = {"adrenaline_rush"}
     },
     heroin = {
@@ -83,7 +84,8 @@ SH_KAHS_MEDICAMENTS = {
     bandage = {
         name = "Bandage",
         items = {"bandage"},
-        use_time = 4
+        use_time = 4,
+        revives = true
     },
     splint = {
         name = "Splint",
@@ -94,6 +96,7 @@ SH_KAHS_MEDICAMENTS = {
         name = "Bloodbag Replika",
         items = {"bloodbag_replika", "ivbag_replika_blood", "syringe_replika_blood"},
         use_time = 8,
+        revives = true,
         replika_only = true,
         gestalt_on_use = function(ply, statusName, itemName)
             ply:GiveHealthStatus("chemical_burns")
@@ -107,6 +110,7 @@ SH_KAHS_MEDICAMENTS = {
         name = "Gestalt Bloodbag",
         items = {"bloodbag", "ivbag_blood", "syringe_blood"},
         use_time = 8,
+        revives = true,
         replika_can_use = false,
         replika_on_use = function(ply, statusName, itemName)
             ply:GiveHealthStatus("paralysis")
@@ -130,12 +134,14 @@ SH_KAHS_MEDICAMENTS = {
     medkit = {
         name = "Medkit",
         items = {"medkit_big", "medkit_small"},
-        use_time = 6
+        use_time = 6,
+        revives = true
     },
     repair_patch = {
         name = "Repair Patch",
         items = {"repair_patch"},
         use_time = 3,
+        revives = true,
         replika_only = true,
         gestalt_on_use = function(ply, statusName, itemName)
             ply:GiveHealthStatus("chemical_burns")
@@ -148,6 +154,7 @@ SH_KAHS_MEDICAMENTS = {
         name = "Repair Spray",
         items = {"repair_spray", "repair_spray_big"},
         use_time = 3,
+        revives = true,
         replika_only = true,
         gestalt_on_use = function(ply, statusName, itemName)
             ply:GiveHealthStatus("chemical_burns")
@@ -193,6 +200,7 @@ Medicament fields:
 - worsens: statuses it gives, or makes worse if you already have them
 - gives: statuses it always gives, it can be taken even with nothing to treat
 - replika_only / replika_can_use = false: wrong body, gestalt_on_use / replika_on_use runs instead
+- revives: gets someone who is downed back on their feet
 - max_treats: how many statuses one use heals or eases, most serious first (overrides the MaxTreatments config, 0 = all)
 */
 
@@ -208,6 +216,7 @@ Status fields:
 - stamina_mul: stamina regen multiplier, drain gets divided by it, above 1 makes you last longer
 - causes: {status = chance}, gives that status now and then while you have this one, 1 in chance every 0.1s
 - coughs: makes you cough every so often
+- contagious: only shown in the help menu, sv_virus.lua does the spreading
 - no_sprint / no_jump: blocks sprinting / jumping
 - aim_sway: how much your aim drifts while your weapon is raised
 - icon: icon from materials/kahs/
@@ -709,6 +718,32 @@ SH_KAHS_HEALTH_STATUSES = {
         -- the chest catches it too, a cough keeps coming back while infected (~1min on average)
         causes = {cough = 600},
         effects = {tint = Color(170, 200, 60), tint_amount = 0.12, sway = 0.3},
+        serious = KAHS_SEMI_SERIOUS
+    },
+
+    -- caught at random or from other people, see sv_virus.lua
+    virus = {
+        name = "Virus",
+        category = "kahsCategoryComplications",
+        description = "A contagious virus. Antibiotics do nothing against it, rest and keep away from others until it passes.",
+        symptom = "Feverish",
+        symptom_description = "You feel hot, tired and achy.",
+        symptom_icon = "other",
+        diagnose_level = 2,
+        icon = "infected",
+        speed_mul = 0.9,
+        health_drop_by = 1,
+        health_drop_delay = 20,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = false,
+        stamina_mul = 0.8,
+        contagious = true,
+        reduced_by = {"time", "sleeping", "paracetamol", "ibuprofen", "aspirin", "ivbag"},
+        natural_heal_time = 1800,
+        -- coughing is what spreads it the most (~30s on average until it starts)
+        causes = {cough = 300},
+        effects = {tint = Color(170, 200, 60), tint_amount = 0.08, sway = 0.2},
         serious = KAHS_SEMI_SERIOUS
     },
 

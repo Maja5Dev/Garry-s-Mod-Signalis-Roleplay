@@ -450,7 +450,8 @@ function OpenHealthStatusView(healthStatuses, target, silent)
         end
     end
 
-    if undiagnosed > 0 and KAHS_CanDiagnose(LocalPlayer()) then
+    -- a virus can be there without symptoms, so with it on anyone can be tested
+    if (undiagnosed > 0 or KAHS_IsStatusAllowed("virus")) and KAHS_CanDiagnose(LocalPlayer()) then
         local hasTool = KAHS_GetDiagnosticBonus(LocalPlayer()) != nil
 
         local diagnoseButton = treatmentScroller:Add("DButton")

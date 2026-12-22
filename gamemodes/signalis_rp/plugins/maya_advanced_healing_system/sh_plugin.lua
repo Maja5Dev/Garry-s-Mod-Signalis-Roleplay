@@ -18,6 +18,8 @@ if SERVER then
     AddCSLuaFile("cl_plugin.lua")
     include("sh_config.lua")
     include("sv_plugin.lua")
+    include("sv_downed.lua")
+    include("sv_virus.lua")
 else
     include("cl_plugin.lua")
 end
@@ -37,8 +39,8 @@ ix.config.Add("AdvancedHealingSystemLethal", false, "Whether health statuses are
 ix.config.Add("AdvancedHealingSystemPlayersControl", false, "Whether players can change their own statuses", nil, {
     category = "Advanced Healing System"
 })
-ix.config.Add("AdvancedHealingSystemDamageSpeed", 1, "Speed of damage getting to the player from health statuses", nil, {
-    data = {min = 0.2, max = 3, decimals = 1},
+ix.config.Add("AdvancedHealingSystemDamageSpeed", 0.3, "Speed of damage getting to the player from health statuses", nil, {
+    data = {min = 0.1, max = 3, decimals = 1},
     category = "Advanced Healing System"
 })
 ix.config.Add("AdvancedHealingSystemMinSpeed", 0.3, "Lowest movement speed and stamina multiplier health statuses can stack down to", nil, {
@@ -82,6 +84,49 @@ ix.config.Add("AdvancedHealingSystemDiagnoseTime", 5, "Seconds it takes to diagn
     data = {min = 0, max = 30},
     category = "Advanced Healing System"
 })
+
+ix.config.Add("AdvancedHealingSystemDowned", false, "Whether people get downed instead of dying, they stay where they fell until someone treats them", nil, {
+    category = "Advanced Healing System"
+})
+ix.config.Add("AdvancedHealingSystemDownedChoice", true, "Whether people get asked if they want to stay downed, die or ignore it, off means they always get downed", nil, {
+    category = "Advanced Healing System"
+})
+ix.config.Add("AdvancedHealingSystemDownedIgnoreTime", 180, "Seconds someone can't die or get downed after choosing to ignore it, 0 takes that choice away (needs DownedChoice)", nil, {
+    data = {min = 0, max = 1800},
+    category = "Advanced Healing System"
+})
+ix.config.Add("AdvancedHealingSystemDownedTime", 300, "Seconds until someone downed gets back up on their own (or dies, see DownedDeath), 0 means they stay down until someone helps", nil, {
+    data = {min = 0, max = 3600},
+    category = "Advanced Healing System"
+})
+ix.config.Add("AdvancedHealingSystemDownedDeath", false, "Whether someone downed dies when their time runs out instead of getting back up", nil, {
+    category = "Advanced Healing System"
+})
+ix.config.Add("AdvancedHealingSystemDownedFinish", false, "Whether hurting someone who's already downed kills them", nil, {
+    category = "Advanced Healing System"
+})
+
+ix.config.Add("AdvancedHealingSystemVirusChance", 2, "Percent chance per hour for each player to catch a virus out of nowhere, 0 turns it off", nil, {
+    data = {min = 0, max = 100, decimals = 1},
+    category = "Advanced Healing System"
+})
+ix.config.Add("AdvancedHealingSystemVirusSpread", 1, "Multiplier for how easily the virus spreads between people, 0 stops it from spreading", nil, {
+    data = {min = 0, max = 5, decimals = 1},
+    category = "Advanced Healing System"
+})
+ix.config.Add("AdvancedHealingSystemVirusIncubation", 5, "Minutes between catching the virus and the first symptoms, they can already spread it", nil, {
+    data = {min = 0, max = 60},
+    category = "Advanced Healing System"
+})
+ix.config.Add("AdvancedHealingSystemVirusImmunity", 60, "Minutes someone can't catch the virus again after recovering from it", nil, {
+    data = {min = 0, max = 1440},
+    category = "Advanced Healing System"
+})
+
+-- answers to being downed
+KAHS_DOWNED_STAY = 0
+KAHS_DOWNED_DIE = 1
+KAHS_DOWNED_IGNORE = 2
 
 -- one on/off switch per status, "gunshot_wounds" becomes "AllowGunshotWounds"
 KAHS_STATUS_CONFIGS = {}
@@ -185,6 +230,10 @@ ix.command.Add("GiveHealthStatus", {
         end
 
         if ix.config.Get("AdvancedHealingSystemEnabled", true) and (client:IsStaff() or ix.config.Get("AdvancedHealingSystemPlayersControl", false)) then
+            if client:KAHS_IsImmune() then
+                return "@kahsIsImmune", client:Nick()
+            end
+
             client:GiveHealthStatus(status, time, bleeding or false, infected or false)
         else
             client:NotifyLocalized("cmdHealthStatusError")
@@ -216,6 +265,57 @@ ix.command.Add("RemoveAllHealthStatuses", {
         else
             client:NotifyLocalized("cmdHealthStatusError")
         end
+    end
+})
+
+ix.command.Add("CharRevive", {
+    description = "@cmdCharRevive",
+    adminOnly = true,
+    arguments = ix.type.character,
+    OnRun = function(self, client, target)
+        local ply = target:GetPlayer()
+
+        if !IsValid(ply) or !ply.kahsDowned then
+            return "@kahsNotDowned"
+        end
+
+        ply:KAHS_Revive()
+        ix.log.Add(client, "kahs", client:Nick() .. " revived " .. ply:Nick())
+
+        return "@kahsRevived", ply:Nick()
+    end
+})
+
+ix.command.Add("CharHealthImmunity", {
+    description = "@cmdCharHealthImmunity",
+    adminOnly = true,
+    arguments = {
+        ix.type.character,
+        ix.type.number,
+        ix.type.bool
+    },
+    OnRun = function(self, client, target, minutes, clarstatuses)
+        local ply = target:GetPlayer()
+
+        if !IsValid(ply) then
+            return "@plyNoExist"
+        end
+
+        minutes = math.max(minutes, 0)
+        ply:KAHS_SetImmunity(minutes * 60, clarstatuses)
+
+        if minutes == 0 then
+            ix.log.Add(client, "kahs", client:Nick() .. " removed the health immunity of " .. ply:Nick())
+            return "@kahsImmunityRemoved", ply:Nick()
+        end
+
+        ix.log.Add(client, "kahs", client:Nick() .. " made " .. ply:Nick() .. " immune to health statuses for " .. minutes .. " minutes")
+
+        if ply != client then
+            ply:NotifyLocalized("kahsImmunityReceived", minutes)
+        end
+
+        return "@kahsImmunityGiven", ply:Nick(), minutes
     end
 })
 

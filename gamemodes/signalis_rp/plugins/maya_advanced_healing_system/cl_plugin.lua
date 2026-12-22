@@ -91,16 +91,29 @@ hook.Add("HUDDrawTargetID", "AdvancedHealingSystem_HUDDrawTargetID", function()
     end
 
     local client = LocalPlayer()
+    if client:GetNetVar("kahsDowned") then return end
 
     local tr = util.TraceLine({
         start = LocalPlayer():EyePos(),
-        endpos = LocalPlayer():EyePos() + EyeAngles():Forward() * 70,
+        endpos = LocalPlayer():EyePos() + EyeAngles():Forward() * 100,
         filter = client
     })
 
     local entity = tr.Entity
+    local isDowned = false
 
-    if tr.Hit and IsValid(entity) and entity:IsPlayer() and entity:Alive() and entity:Team() != TEAM_SPECTATOR then
+    -- someone downed is a ragdoll, corpses have an owner too so make sure it's the body they're in
+    if IsValid(entity) and entity:IsRagdoll() then
+        local owner = entity:GetNetVar("player")
+
+        if IsValid(owner) and owner:GetNetVar("kahsDowned") == entity:EntIndex() then
+            entity = owner
+            isDowned = true
+        end
+    end
+
+    -- bodies on the floor are further from your eyes
+    if tr.Hit and (isDowned or tr.Fraction <= 0.7) and IsValid(entity) and entity:IsPlayer() and entity:Alive() and entity:Team() != TEAM_SPECTATOR then
         local clr = Color(ix.config.Get("color").r, ix.config.Get("color").g, ix.config.Get("color").b, 100)
 
         if entity != LocalPlayer() then
@@ -128,5 +141,55 @@ hook.Add("HUDDrawTargetID", "AdvancedHealingSystem_HUDDrawTargetID", function()
                 percentUse = math.Clamp(percentUse - FrameTime() * 200, 1, 100)
             end
         end
+    end
+end)
+
+-- whether they accept being downed, only sent if the server lets them choose
+net.Receive("kahs_downed_choice", function(len)
+    local function answer(choice)
+        return function()
+            net.Start("kahs_downed_choice")
+                net.WriteUInt(choice, 2)
+            net.SendToServer()
+        end
+    end
+
+    local options = {
+        L("kahsDownedStay"), answer(KAHS_DOWNED_STAY),
+        L("kahsDownedDie"), answer(KAHS_DOWNED_DIE)
+    }
+
+    -- the server can turn this one off
+    local ignoreTime = ix.config.Get("AdvancedHealingSystemDownedIgnoreTime", 180)
+    if ignoreTime > 0 then
+        table.insert(options, L("kahsDownedIgnore", math.Round(ignoreTime / 60, 1)))
+        table.insert(options, answer(KAHS_DOWNED_IGNORE))
+    end
+
+    local query = Derma_Query(L("kahsDownedChoice"), L("kahsDownedChoiceTitle"), unpack(options))
+
+    -- someone could get them up or finish them off before they answer
+    query.Think = function(self)
+        if !LocalPlayer():Alive() or !LocalPlayer():GetNetVar("kahsDowned") then
+            self:Remove()
+        end
+    end
+end)
+
+-- tells you why you can't move and how long it lasts
+hook.Add("HUDPaint", "KAHS_DownedHUD", function()
+    local client = LocalPlayer()
+    if !client:Alive() or !client:GetNetVar("kahsDowned") then return end
+
+    local x, y = ScrW() / 2, ScrH() * 0.7
+    local downedUntil = client:GetLocalVar("kahsDownedUntil")
+
+    draw.SimpleTextOutlined(L("kahsDowned"), "ixMediumFont", x, y, Color(237, 50, 28), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER, 1, color_black)
+    draw.SimpleTextOutlined(L("kahsDownedHelp"), "ixSmallFont", x, y + 32, Color(225, 228, 220), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER, 1, color_black)
+
+    if downedUntil then
+        local timeLeft = string.FormattedTime(math.max(0, math.Round(downedUntil - CurTime())), "%02i:%02i")
+
+        draw.SimpleTextOutlined(L("kahsDownedTime", timeLeft), "ixSmallFont", x, y + 56, Color(225, 228, 220), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER, 1, color_black)
     end
 end)
