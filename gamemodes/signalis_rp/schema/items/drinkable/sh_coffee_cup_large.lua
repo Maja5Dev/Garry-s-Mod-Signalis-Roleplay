@@ -7,6 +7,7 @@ ITEM.addHunger = 0
 ITEM.addThirst = -10
 ITEM.addHealth = 5
 ITEM.addStamina = 45
+ITEM.addSleep = 10
 ITEM.eatSound = "foodsounds/drinking.wav"
 
 ITEM.weight = 0.3
