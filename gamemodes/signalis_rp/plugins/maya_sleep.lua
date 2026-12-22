@@ -41,6 +41,12 @@ ix.config.Add("sleepSystemFrequency", 1, "How frequently sleepiness increases in
 	category = "Sleeping System"
 })
 
+-- DESIGN GUESS: half speed, so 90 minutes until they get sleepy
+ix.config.Add("sleepSystemReplikaRate", 0.5, "How fast Replikas get tired compared to Gestalts (0.5 is half as fast, 0 means never)", nil, {
+	data = {min = 0, max = 2, decimals = 2},
+	category = "Sleeping System"
+})
+
 -- DESIGN GUESS: 5 minutes on the floor for a full rest
 ix.config.Add("sleepSystemRecoverTime", 5, "Minutes of sleeping it takes to go from max sleepiness to fully rested", nil, {
 	data = {min = 1, max = 60},
@@ -169,7 +175,9 @@ if SERVER then
 				client:PrintMessage(HUD_PRINTTALK, "You feel well rested. Get up with /CharGetUp.")
 			end
 		else
-			client:AddSleepiness(-1 / ix.config.Get("sleepSystemFrequency", 1))
+			local rate = client:IsReplika() and ix.config.Get("sleepSystemReplikaRate", 0.5) or 1
+
+			client:AddSleepiness(-rate / ix.config.Get("sleepSystemFrequency", 1))
 		end
 
 		local tier = getTier(client)
