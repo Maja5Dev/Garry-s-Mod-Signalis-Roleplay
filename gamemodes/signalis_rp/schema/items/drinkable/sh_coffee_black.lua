@@ -8,6 +8,7 @@ ITEM.addHunger = 0
 ITEM.addThirst = -10
 ITEM.addHealth = 5
 ITEM.addStamina = 40
+ITEM.addSleep = 10
 ITEM.eatSound = "npc/barnacle/barnacle_gulp2.wav"
 
 ITEM.weight = 0.3

@@ -1031,7 +1031,7 @@ hook.Add("Tick", "KAHS_Tick", function()
             local hStatus = statuses[i]
             local stat = SH_KAHS_HEALTH_STATUSES[hStatus.name]
 
-            if sleeping and ((stat.reduced_by and table.HasValue(stat.reduced_by, "sleeping")) or (stat.healed_by and table.HasValue(stat.healed_by, "sleeping"))) then
+            if sleeping and !stat.no_timer and ((stat.reduced_by and table.HasValue(stat.reduced_by, "sleeping")) or (stat.healed_by and table.HasValue(stat.healed_by, "sleeping"))) then
                 if hStatus.stopsIn then
                     hStatus.stopsIn = hStatus.stopsIn - sleepBonus
                 else

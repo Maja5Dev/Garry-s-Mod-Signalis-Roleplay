@@ -7,6 +7,7 @@ ITEM.addHunger = 0
 ITEM.addThirst = -5
 ITEM.addHealth = 5
 ITEM.addStamina = 30
+ITEM.addSleep = 5
 ITEM.eatSound = "foodsounds/drinking.wav"
 -- numbs pain and low moods, see the advanced healing system
 ITEM.alcoholic = true

@@ -10,6 +10,8 @@ ITEM.addHunger = 0
 ITEM.addThirst = 0
 ITEM.addHealth = 0
 ITEM.addStamina = 0
+-- minutes of tiredness it takes away, for the sleep system
+ITEM.addSleep = 0
 ITEM.eatSound = nil
 
 ITEM.functions.Drink = {
@@ -32,6 +34,12 @@ ITEM.functions.Drink = {
 		end
 
 		client:RestoreStamina(addStamina)
+
+		local addSleep = itemTable:GetData("addSleep", itemTable.addSleep)
+
+		if addSleep != 0 and client.AddSleepiness and ix.config.Get("sleepSystemEnabled", false) then
+			client:AddSleepiness(addSleep * 60)
+		end
 
 		if eatSound then
 			client:EmitSound(eatSound)
