@@ -142,6 +142,9 @@ if CLIENT then
                     soundLevel = 80
                 end
 
+                -- from the traits plugin
+                volume = volume * ply:GetNetVar("traitFootsteps", 1)
+
                 EmitSound(sound, ply:GetPos(), ply:EntIndex(), CHAN_AUTO, math.Clamp(volume, 0, 1), soundLevel, 0, pitch)
             end
         end

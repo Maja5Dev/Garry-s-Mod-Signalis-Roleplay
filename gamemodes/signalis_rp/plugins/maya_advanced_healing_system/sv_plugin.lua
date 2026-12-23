@@ -109,9 +109,9 @@ local function sendHealthMenu(ply, target)
     net.Send(ply)
 end
 
--- how long a status takes to heal on its own, scaled by the HealTime config
-function KAHS_HealTime(status)
-    return (status.natural_heal_time or 900) * ix.config.Get("AdvancedHealingSystemHealTime", 1)
+-- how long a status takes to heal on its own, scaled by the HealTime config and ply's traits
+function KAHS_HealTime(status, ply)
+    return (status.natural_heal_time or 900) * ix.config.Get("AdvancedHealingSystemHealTime", 1) * KAHS_GetTraitMultiplier(ply, "heal_time")
 end
 
 function KAHS_GetMedicament(item_name)
@@ -323,7 +323,7 @@ function plymeta:KAHS_UseHealingItem(activator, item_name, medication_parentclas
                 hStatus.stopsIn = CurTime() + math.max(remaining * 0.7, remaining - 60)
             else
                 -- treated, so it can start healing on its own now
-                hStatus.stopsIn = CurTime() + KAHS_HealTime(statusTab)
+                hStatus.stopsIn = CurTime() + KAHS_HealTime(statusTab, self)
             end
 
             -- treating a wound stops it from bleeding
@@ -366,7 +366,7 @@ end
 -- treatments take a moment and both people have to hold still, onDone runs when it finishes
 function KAHS_StartTreatment(ply, target, medication_parentclass, onDone)
     local medicament = SH_KAHS_MEDICAMENTS[medication_parentclass]
-    local time = (medicament.use_time or 4) * ix.config.Get("AdvancedHealingSystemTreatmentTime", 1)
+    local time = (medicament.use_time or 4) * ix.config.Get("AdvancedHealingSystemTreatmentTime", 1) * KAHS_GetTraitMultiplier(ply, "treat_time")
 
     return KAHS_StartAction(ply, target, time, "@kahsTreating", "@kahsBeingTreated", onDone)
 end
@@ -579,7 +579,7 @@ function plymeta:GiveHealthStatus(statusName, time, bleeding, infected, reason)
     if time then
         stopsIn = CurTime() + time
     elseif (status.reduced_by and table.HasValue(status.reduced_by, "time")) or (status.healed_by and table.HasValue(status.healed_by, "time")) then
-        stopsIn = CurTime() + KAHS_HealTime(status) * math.Rand(0.8, 1.2)
+        stopsIn = CurTime() + KAHS_HealTime(status, self) * math.Rand(0.8, 1.2)
     end
 
     -- already has it, refresh instead of stacking a copy
@@ -1035,7 +1035,7 @@ hook.Add("Tick", "KAHS_Tick", function()
                 if hStatus.stopsIn then
                     hStatus.stopsIn = hStatus.stopsIn - sleepBonus
                 else
-                    hStatus.stopsIn = CurTime() + KAHS_HealTime(stat)
+                    hStatus.stopsIn = CurTime() + KAHS_HealTime(stat, v)
                 end
             end
 
