@@ -790,6 +790,74 @@ SH_KAHS_HEALTH_STATUSES = {
         serious = KAHS_SERIOUS
     },
 
+    -- these four come from the air, heating and water of the maintenance department
+    stale_air = {
+        name = "Stale Air",
+        category = "kahsCategoryEnvironment",
+        description = "The air is running out. You get tired faster.",
+        known = true,
+        icon = "lungs",
+        health_drop_by = false,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = false,
+        stamina_mul = 0.8,
+        effects = {vignette = 0.2},
+        serious = KAHS_MILD
+    },
+
+    chilled = {
+        name = "Chilled",
+        category = "kahsCategoryEnvironment",
+        description = "You are cold and shivering. Warm up somewhere, or take a hot shower.",
+        known = true,
+        icon = "other",
+        health_drop_by = false,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = false,
+        stamina_mul = 0.85,
+        aim_sway = 0.3,
+        reduced_by = {"time"},
+        natural_heal_time = 120,
+        effects = {tint = Color(150, 200, 245), tint_amount = 0.05},
+        serious = KAHS_MILD
+    },
+
+    freezing = {
+        name = "Freezing",
+        category = "kahsCategoryEnvironment",
+        description = "You can barely feel your hands. Staying here will slowly hurt you.",
+        known = true,
+        icon = "warning",
+        speed_mul = 0.85,
+        health_drop_by = 1,
+        health_drop_delay = 12,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = false,
+        stamina_mul = 0.7,
+        aim_sway = 0.8,
+        effects = {tint = Color(150, 200, 245), tint_amount = 0.12, vignette = 0.2},
+        serious = KAHS_SEMI_SERIOUS
+    },
+
+    refreshed = {
+        name = "Refreshed",
+        category = "kahsCategoryMind",
+        description = "A warm shower did you good. You tire more slowly.",
+        known = true,
+        icon = "mood",
+        health_drop_by = false,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = false,
+        stamina_mul = 1.15,
+        reduced_by = {"time"},
+        natural_heal_time = 900,
+        serious = false
+    },
+
     paralysis = {
         name = "Paralysis",
         category = "kahsCategoryEnvironment",

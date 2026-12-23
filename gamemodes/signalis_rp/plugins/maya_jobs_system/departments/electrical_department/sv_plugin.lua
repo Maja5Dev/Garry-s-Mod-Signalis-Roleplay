@@ -41,7 +41,7 @@ function PLUGIN:GetNewName(entity)
 end
 
 function PLUGIN:EntityRemoved(entity)
-	if (entity.powerKind) then
+	if (entity.bElectricalSaved) then
 		table.RemoveByValue(self.nodes, entity)
 
 		if (entity.powerKind == "junction") then
@@ -55,15 +55,15 @@ function PLUGIN:EntityRemoved(entity)
 end
 
 function PLUGIN:PhysgunDrop(client, entity)
-	if (!self:IsConnectable(entity)) then return end
-
 	local physics = entity:GetPhysicsObject()
 
-	if (entity.powerKind and IsValid(physics)) then
+	if (entity.bElectricalSaved and IsValid(physics)) then
 		physics:EnableMotion(false)
 	end
 
-	self:SyncWiresOf(entity)
+	if (self:IsConnectable(entity)) then
+		self:SyncWiresOf(entity)
+	end
 end
 
 function PLUGIN:Spark(position)
@@ -344,8 +344,8 @@ function PLUGIN:PlayerUse(client, entity)
 end
 
 function PLUGIN:OpenPanel(client, entity)
-	if (!self:IsElectrician(client)) then
-		client:NotifyLocalized("powerNotElectrician")
+	if (!self:IsElectrician(client) and !(entity.CanOperate and entity:CanOperate(client))) then
+		client:NotifyLocalized(entity.refusePhrase or "powerNotElectrician")
 		return
 	end
 

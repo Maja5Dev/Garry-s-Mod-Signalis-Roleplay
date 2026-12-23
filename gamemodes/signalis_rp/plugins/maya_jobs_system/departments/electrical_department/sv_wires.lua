@@ -90,7 +90,7 @@ function PLUGIN:RemoveWire(id)
 
 	-- A machine with no wires left goes back to working on its own
 	for _, entity in ipairs({wire.a, wire.b}) do
-		if (IsValid(entity) and (!entity.powerKind or entity.powerKind == "terminal") and !self:HasWires(entity)) then
+		if (IsValid(entity) and self:WorksUnwired(entity) and !self:HasWires(entity)) then
 			self:SetPowered(entity, nil)
 		end
 	end
