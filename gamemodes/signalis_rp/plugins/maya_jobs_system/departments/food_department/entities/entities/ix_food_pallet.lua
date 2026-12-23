@@ -14,6 +14,13 @@ ENT.Variables = {
 	{"Float", "Freshness", 100}
 }
 
+-- Supply workers can unpack what they ordered and carry it to the food department
+function ENT:CanOperate(client, action)
+	local supply = ix.plugin.Get("supply_department")
+
+	return baseclass.Get("ix_food_base").CanOperate(self, client, action) or supply != nil and supply:IsWorker(client)
+end
+
 if (SERVER) then
 	function ENT:OnInitialized()
 		self.crates = {}

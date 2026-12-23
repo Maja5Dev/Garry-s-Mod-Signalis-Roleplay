@@ -95,6 +95,8 @@ LANGUAGE = {
 
 	foodUIOrdersLeft = "Orders left today",
 	foodUIOrder = "Order: %s",
+	foodUIRequest = "Request: %s",
+	foodUISupply = "ordered by Supply",
 	foodUIOnTheWay = "On the way:",
 	foodUIMinutes = "%s min",
 	foodUIWaiting = "waiting for a free delivery point",

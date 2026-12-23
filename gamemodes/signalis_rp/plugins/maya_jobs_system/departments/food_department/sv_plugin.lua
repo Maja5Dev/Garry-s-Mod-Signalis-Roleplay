@@ -103,10 +103,14 @@ function PLUGIN:GetOrdersLeft()
 	return math.max(0, ix.config.Get("foodDailyPallets") - self.ordered.count)
 end
 
-function PLUGIN:AddOrder(id)
-	self:GetOrdersLeft()
-	self.ordered.count = self.ordered.count + 1
-	self.orders[#self.orders + 1] = {id = id, left = ix.config.Get("foodDeliveryTime") * 60}
+-- What Supply orders is paid from its own budget and doesn't count towards the daily pallets
+function PLUGIN:AddOrder(id, bSupply)
+	if (!bSupply) then
+		self:GetOrdersLeft()
+		self.ordered.count = self.ordered.count + 1
+	end
+
+	self.orders[#self.orders + 1] = {id = id, left = ix.config.Get("foodDeliveryTime") * 60, bSupply = bSupply}
 	self:SyncOrders()
 end
 
@@ -164,6 +168,13 @@ function PLUGIN:UpdateOrders(seconds)
 
 		if (dropoff) then
 			self:Deliver(order.id, dropoff)
+
+			if (order.bSupply) then
+				local supply = ix.plugin.Get("supply_department")
+
+				supply:Alert(supply.department, "supplyAlertPallet", GetElectrical():GetNodeName(dropoff))
+			end
+
 			continue
 		elseif (order.left <= 0 and !order.bWaiting) then
 			order.bWaiting = true
