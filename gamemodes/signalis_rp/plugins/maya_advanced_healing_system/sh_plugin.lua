@@ -146,6 +146,11 @@ function KAHS_IsStatusAllowed(statusName)
     return key != nil and ix.config.Get(key, true)
 end
 
+-- from the traits plugin, 1 when it's not there
+function KAHS_GetTraitMultiplier(client, name)
+    return client.GetTraitMultiplier and client:GetTraitMultiplier(name) or 1
+end
+
 function KAHS_GetMedicalKnowledge(client)
     local character = client:GetCharacter()
 
@@ -363,8 +368,9 @@ hook.Add("StartCommand", "KAHS_StartCommand", function(ply, cmd)
 end)
 
 -- hurt players tire out faster and catch their breath slower, stimulants do the opposite
+-- traits are in here too, only the first hook that returns something counts
 hook.Add("AdjustStaminaOffset", "KAHS_AdjustStaminaOffset", function(client, offset)
-    local mul = client:GetNetVar("kahsStamina", 1)
+    local mul = client:GetNetVar("kahsStamina", 1) * KAHS_GetTraitMultiplier(client, "stamina")
 
     if mul != 1 then
         return offset > 0 and offset * mul or offset / mul

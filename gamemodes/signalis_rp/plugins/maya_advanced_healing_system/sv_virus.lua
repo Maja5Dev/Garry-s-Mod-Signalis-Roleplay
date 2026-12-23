@@ -61,7 +61,7 @@ local function spreadVirus(ply, distance, chance)
     if chance <= 0 or !ply:GetCharacter() or !ply:GetHealthStatusByName("virus") or wearsGasmask(ply) then return end
 
     for _, v in ipairs(player.GetAll()) do
-        if v != ply and v:GetPos():DistToSqr(ply:GetPos()) < distance * distance and math.Rand(0, 100) < chance
+        if v != ply and v:GetPos():DistToSqr(ply:GetPos()) < distance * distance and math.Rand(0, 100) < chance * KAHS_GetTraitMultiplier(v, "virus")
         and v:KAHS_CanCatchVirus() and ply:VisibleVec(v:WorldSpaceCenter()) then
             v:KAHS_CatchVirus(ply)
         end
@@ -103,7 +103,7 @@ timer.Create("KAHS_VirusRandom", 60, 0, function()
     local chance = 1 - (1 - hourly) ^ (1 / 60)
 
     for _, v in ipairs(player.GetAll()) do
-        if math.Rand(0, 1) < chance then
+        if math.Rand(0, 1) < chance * KAHS_GetTraitMultiplier(v, "virus") then
             v:KAHS_CatchVirus()
         end
     end
