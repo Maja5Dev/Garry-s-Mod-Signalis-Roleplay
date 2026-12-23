@@ -1,11 +1,15 @@
 
 AddCSLuaFile()
 
+-- The broadcast behind the "signal_generator" item, which spawns and configures it. It isn't in the spawn menu
+-- anymore, but ones that are already placed or persisted on a map still work as standalone props.
+
 ENT.Type      = "anim"
 ENT.Base      = "base_anim"
 ENT.PrintName = "Radio Signal"
 ENT.Category  = "Helix"
-ENT.Spawnable = true
+ENT.Spawnable = false
+ENT.bNoPersist = true
 ENT.Editable  = true
 
 function ENT:SetupDataTables()
@@ -15,6 +19,7 @@ function ENT:SetupDataTables()
     self:NetworkVar("Bool", "Burst", { KeyName = "is_burst", Edit = { type = "Boolean", order = 4 } })
     self:NetworkVar("Float", "Strength", { KeyName = "strength", Edit = { type = "Float", min = 0, max = 1, order = 5 } })
     self:NetworkVar("Float", "MaxDistance", { KeyName = "posmaxdistance", Edit = { type = "Float", min = 0, max = 50000, order = 6 } })
+    self:NetworkVar("String", "Transcription", { KeyName = "transcription", Edit = { type = "Generic", title = "Transcription", order = 7 } })
 
     if SERVER then
         self:SetFrequency(84000)
@@ -27,18 +32,18 @@ function ENT:SetupDataTables()
 end
 
 if SERVER then
-    function ENT:SpawnFunction(ply, tr, className)
-        if not tr.Hit then return end
-
-        local ent = ents.Create(className)
-        ent:SetPos(tr.HitPos + tr.HitNormal * 10)
-        ent:Spawn()
-        ent:Activate()
-        return ent
-    end
-
     function ENT:Initialize()
         self:SetModel("models/props_lab/reciever01a.mdl")
+
+        -- Attached to an item, which already has the model and physics
+        if self.bAttached then
+            self.DoNotDuplicate = true
+            self:SetMoveType(MOVETYPE_NONE)
+            self:SetSolid(SOLID_NONE)
+            self:DrawShadow(false)
+            return
+        end
+
         self:PhysicsInit(SOLID_VPHYSICS)
         self:SetMoveType(MOVETYPE_VPHYSICS)
         self:SetSolid(SOLID_VPHYSICS)
@@ -50,6 +55,22 @@ if SERVER then
     -- important for all CLIENTs to have the entity
     function ENT:UpdateTransmitState()
         return TRANSMIT_ALWAYS
+    end
+else
+    function ENT:Draw()
+        if IsValid(self:GetParent()) then return end
+
+        self:DrawModel()
+    end
+
+    -- Without this, radios would keep playing the recording after the signal is gone
+    function ENT:OnRemove()
+        local s = self.Signal
+        if not s then return end
+
+        s.removed = true
+        if IsValid(s.sound) then s.sound:Stop() end
+        self.Signal = nil
     end
 end
 
@@ -64,6 +85,7 @@ function ENT:GetSignal()
     s.strength       = self:GetStrength()
     s.pos            = self:GetPos()
     s.posMaxDistance = self:GetMaxDistance()
+    s.transcription  = self:GetTranscription()
 
     return s
 end

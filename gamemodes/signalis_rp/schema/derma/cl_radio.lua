@@ -88,24 +88,19 @@ local function KillAllSounds()
 	end
 end
 
+-- The signal nearest to the tuned frequency, out of those that reach the player
 function GetClosestSignal()
-	local closestSignal = nil
-    
-	for k,v in pairs(signals) do
-		if v.sound != nil and IsValid(v.sound) and v.lastDistance != nil and (closestSignal == nil or v.lastDistance < closestSignal.lastDistance) then
+	local closestSignal, closestDistance
+	local playerPos = LocalPlayer():GetPos()
+
+	for _, v in ipairs(GetAllSignals()) do
+		local freqDist = math.abs(frequency - v.frequency)
+
+		if playerPos:Distance(v.pos) < v.posMaxDistance and (closestDistance == nil or freqDist < closestDistance) then
 			closestSignal = v
+			closestDistance = freqDist
 		end
 	end
-
-    for _, ent in ipairs(ents.FindByClass("signalis_radio_signal")) do
-        if ent.GetSignal then
-            local ent_distance = math.abs(frequency - ent:GetSignal().frequency)
-
-            if (closestSignal == nil or ent_distance < closestSignal.lastDistance) then
-                closestSignal = ent:GetSignal()
-            end
-        end
-    end
 
 	return closestSignal
 end
@@ -233,9 +228,18 @@ local function WhileRadioRunning()
 							v.sound = nil
 						end
 
-						if !IsValid(v.sound) then
+						if !IsValid(v.sound) and !v.loading then
 							-- If the sound is not playing, play it
+							v.loading = true
 							sound.PlayFile(v.snd, "noplay", function(station, errCode, errStr)
+								v.loading = nil
+
+								-- The signal or the radio was turned off while the file was loading
+								if IsValid(station) and (v.removed or !enabled) then
+									station:Stop()
+									return
+								end
+
 								if IsValid(station) then
 									v.sound = station
 									station:Play()
