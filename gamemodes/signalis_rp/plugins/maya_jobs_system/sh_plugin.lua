@@ -13,9 +13,6 @@ ix.util.Include("cl_plugin.lua")
 ix.config.Add("JobsSystemEnabled", true, "Whether or to enable the Jobs System", nil, {
 	category = "Jobs System"
 })
---ix.config.Add("BotanicalDepartment", true, "Whether or to use the Botanical Department rather than the Food one", nil, {
---    category = "Jobs System"
---})
 
 ix.lang.AddTable("english", {
 	cmdAssignJob = "Assign someone a job.",
@@ -167,3 +164,9 @@ ix.command.Add("JobList", {
 		end
 	end
 })
+
+
+-- Every folder in departments/ is a plugin of its own, with its own items, entities, hooks and saved data. It can't be
+-- called plugins/, Helix would load that before this file and then lose track of which plugin it was loading. This has to
+-- stay at the end, since the PLUGIN global is gone afterwards.
+ix.plugin.LoadFromDir(PLUGIN.folder .. "/departments")
