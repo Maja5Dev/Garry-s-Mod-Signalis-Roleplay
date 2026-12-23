@@ -79,12 +79,12 @@ function PLUGIN:IsElectrician(client)
 end
 
 -- Machines of other departments (powerKind "machine") are looked after by their own workers, which their
--- CanOperate(client) decides. Only the wires on them belong to the electrical department.
+-- CanOperate(client, action) decides. Only the wires on them belong to the electrical department.
 local wireActions = {wire = true, cut = true, splice = true}
 
 function PLUGIN:CanUseAction(client, entity, action)
 	if (entity.CanOperate and !wireActions[action]) then
-		return entity:CanOperate(client)
+		return entity:CanOperate(client, action)
 	end
 
 	return self:IsElectrician(client)

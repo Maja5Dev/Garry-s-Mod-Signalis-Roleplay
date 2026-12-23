@@ -57,7 +57,7 @@ end
 function PLUGIN:PhysgunDrop(client, entity)
 	local physics = entity:GetPhysicsObject()
 
-	if (entity.bElectricalSaved and IsValid(physics)) then
+	if (entity.bElectricalSaved and !entity.bMovable and IsValid(physics)) then
 		physics:EnableMotion(false)
 	end
 

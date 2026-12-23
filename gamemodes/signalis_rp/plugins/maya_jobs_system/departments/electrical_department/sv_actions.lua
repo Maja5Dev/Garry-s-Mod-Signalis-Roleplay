@@ -73,7 +73,9 @@ function shared.rename(client, entity, value)
 end
 
 function shared.wire(client, entity)
-	PLUGIN:StartWire(client, entity)
+	if (PLUGIN:IsConnectable(entity)) then
+		PLUGIN:StartWire(client, entity)
+	end
 end
 
 local function GetWireOf(entity, value)
@@ -282,7 +284,7 @@ PLUGIN.actions = {
 }
 
 -- Set often while a slider is dragged, so they aren't worth a log line each
-local quiet = {controlRods = true, coolant = true, lightRadius = true, heat = true}
+local quiet = {controlRods = true, coolant = true, lightRadius = true, heat = true, price = true}
 
 net.Receive("ixElectricalAction", function(_, client)
 	local entity = net.ReadEntity()
