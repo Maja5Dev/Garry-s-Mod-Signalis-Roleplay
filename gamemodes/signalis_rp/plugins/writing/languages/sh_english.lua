@@ -12,5 +12,13 @@ LANGUAGE = {
 	photocopierBadRange = "That page range is invalid.",
 	photocopierNoRoom = "%s only holds %d pages, choose which pages to copy.",
 	photocopierCopied = "Copied %d pages onto %s.",
-	photocopierOverwrite = "Everything written on the destination will be replaced. Continue?"
+	photocopierOverwrite = "Everything written on the destination will be replaced. Continue?",
+	writingNoInkTool = "You need a fluorescent pen in your inventory to write in invisible ink.",
+	writingInkDone = "The ink dries and disappears.",
+	writingInkNoRoom = "There is no room left for that on page %d.",
+	writingInkTooLong = "There is no room left on this document for that much ink.",
+	examinerTooFar = "You are too far away from the examiner.",
+	examinerNoDocument = "You have no documents to examine.",
+	examinerChoose = "Choose a document to examine.",
+	examinerNothing = "Nothing on the document glows."
 }
