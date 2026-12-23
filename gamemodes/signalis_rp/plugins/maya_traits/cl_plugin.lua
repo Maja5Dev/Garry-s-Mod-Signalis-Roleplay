@@ -9,6 +9,13 @@ local function formatPoints(cost)
 	return cost < 0 and "+" .. -cost or "-" .. cost
 end
 
+-- who else it's for, nil when anyone can have it
+local function getKindText(trait)
+	if trait.bioresonant then return L("traitsKindBioresonant") end
+	if trait.kind == "gestalt" then return L("traitsKindGestalt") end
+	if trait.kind == "replika" then return L("traitsKindReplika") end
+end
+
 -- the most expensive first, positive or negative
 local function getSortedTraits(traits)
 	table.sort(traits, function(a, b)
@@ -98,6 +105,8 @@ function PANEL:AddTrait(traitID)
 	local bPositive = trait.cost >= 0
 	local color = bPositive and COLOR_POSITIVE or COLOR_NEGATIVE
 
+	local kind = getKindText(trait)
+
 	local button = (bPositive and self.positive or self.negative):Add("DButton")
 	button:Dock(TOP)
 	button:DockMargin(0, 0, 4, 2)
@@ -116,8 +125,13 @@ function PANEL:AddTrait(traitID)
 			surface.DrawRect(0, 0, 3, height)
 		end
 
-		draw.SimpleText(trait.name, "ixSmallFont", 10, height / 2, bBlocked and COLOR_DISABLED or color_white,
+		local nameWidth = draw.SimpleText(trait.name, "ixSmallFont", 10, height / 2, bBlocked and COLOR_DISABLED or color_white,
 			TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+
+		if kind then
+			draw.SimpleText(kind, "ixSmallFont", 18 + nameWidth, height / 2, COLOR_DISABLED, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+		end
+
 		draw.SimpleText(formatPoints(trait.cost), "ixSmallFont", width - 8, height / 2, bBlocked and COLOR_DISABLED or color,
 			TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
 	end

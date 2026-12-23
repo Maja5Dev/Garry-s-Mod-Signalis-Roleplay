@@ -1060,7 +1060,8 @@ hook.Add("Tick", "KAHS_Tick", function()
             end
 
             -- untreated wounds can get infected (~2min on average)
-            if stat.can_get_infected and !hStatus.infected and KAHS_IsStatusAllowed("infection") and math.random(1, 1200) == 1 then
+            if stat.can_get_infected and !hStatus.infected and KAHS_IsStatusAllowed("infection")
+            and math.Rand(0, 1200) < KAHS_GetTraitMultiplier(v, "infection") then
                 hStatus.infected = true
                 v:GiveHealthStatus("infection", nil, nil, nil, {"kahsReasonInfected", hStatus.name})
             end

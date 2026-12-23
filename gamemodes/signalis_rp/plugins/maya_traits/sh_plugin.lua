@@ -14,12 +14,18 @@ ix.lang.AddTable("english", {
 	traitsPositive = "Positive",
 	traitsNegative = "Negative",
 	traitsPoints = "Points left: %d",
+	traitsKindGestalt = "Gestalt",
+	traitsKindReplika = "Replika",
+	traitsKindBioresonant = "Bioresonant",
 	traitsHint = "Negative traits give you points to spend on positive ones. You can also pick none.",
 	traitsConflict = "You can't have both %s and %s.",
 	traitsNotEnoughPoints = "You need %d more points for these traits, take a negative one or remove a positive one.",
 	traitsTooMany = "You can't have more than %d traits.",
 
-	cmdCharAddTrait = "Give a character a trait, points don't matter.",
+	traitsReasonEpisode = "It comes over you again",
+	traitsReasonTelepathy = "Reaching out with your mind hurts",
+
+	cmdCharAddTrait = "Give a character any trait, points and who it's meant for don't matter.",
 	cmdCharRemoveTrait = "Take a trait away from a character.",
 	cmdCharTraits = "List the traits of a character.",
 	traitNotFound = "There is no trait called '%s'.",
@@ -64,12 +70,19 @@ function PLUGIN:DoTraitsConflict(first, second)
 		or false
 end
 
+-- by class instead of faction, the Empire has both
+function PLUGIN:GetClassKind(class)
+	return class.uniqueID:find("replika", 1, true) and "replika" or "gestalt"
+end
+
 -- class is the class table, not its index
 function PLUGIN:CanTakeTrait(traitID, class)
 	local trait = SH_TRAITS[traitID]
 
 	if !trait then return false end
 	if trait.needs_config and !ix.config.Get(trait.needs_config, true) then return false end
+	if trait.kind and class and trait.kind != self:GetClassKind(class) then return false end
+	if trait.bioresonant and class and !class.isBioresonant then return false end
 	if trait.canTake and class and trait.canTake(class) == false then return false end
 
 	return true
@@ -226,6 +239,27 @@ function charMeta:GetTraitBonus(name)
 	end
 
 	return result
+end
+
+-- the value of a field like cough or hears_telepathy, and the ID of the trait it's from
+function charMeta:GetTraitField(name)
+	if !PLUGIN:AreTraitsEnabled() then return end
+
+	for _, traitID in ipairs(self:GetTraits()) do
+		local trait = SH_TRAITS[traitID]
+
+		if trait and trait[name] then
+			return trait[name], traitID
+		end
+	end
+end
+
+function plymeta:GetTraitField(name)
+	local character = self:GetCharacter()
+
+	if character then
+		return character:GetTraitField(name)
+	end
 end
 
 function plymeta:GetTraitMultiplier(name)

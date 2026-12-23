@@ -31,6 +31,9 @@ function PLUGIN:ApplyTraits(client)
 end
 
 function PLUGIN:PlayerLoadedCharacter(client)
+	client.traitNextCough = nil
+	client.traitNextEpisode = nil
+
 	self:ApplyTraits(client)
 end
 
@@ -59,7 +62,56 @@ function PLUGIN:EntityTakeDamage(entity, dmginfo)
 		mul = mul * entity:GetTraitMultiplier("fall")
 	end
 
+	if dmginfo:IsDamageType(DMG_BULLET) or dmginfo:IsDamageType(DMG_BUCKSHOT) or dmginfo:IsDamageType(DMG_SNIPER) then
+		mul = mul * entity:GetTraitMultiplier("bullet")
+	end
+
 	if mul != 1 then
 		dmginfo:ScaleDamage(mul)
 	end
 end
+
+local TELEPATHY = {t = true, tbr = true, tpm = true, tpmit = true}
+
+-- Helix runs this twice for typed messages, only the one that really sends has the receivers
+function PLUGIN:PlayerMessageSend(speaker, chatType, text, anonymous, receivers)
+	if !receivers or !TELEPATHY[chatType] or !IsValid(speaker) or !speaker.GiveHealthStatus then return end
+	if !ix.config.Get("AdvancedHealingSystemEnabled", true) then return end
+
+	local chance = speaker:GetTraitField("telepathy_pain")
+
+	if chance and math.random(1, chance) == 1 then
+		speaker:GiveHealthStatus("pain", 120, nil, nil, {"traitsReasonTelepathy"})
+	end
+end
+
+-- coughs and episodes, both come from the healing system
+timer.Create("TraitsEpisodes", 5, 0, function()
+	if !KAHS_Cough or !ix.config.Get("AdvancedHealingSystemEnabled", true) then return end
+
+	for _, v in ipairs(player.GetAll()) do
+		if !v:Alive() or v.kahsDowned or v:GetMoveType() == MOVETYPE_NOCLIP then continue end
+
+		local cough = v:GetTraitField("cough")
+
+		if cough then
+			if v.traitNextCough and v.traitNextCough < CurTime() then
+				KAHS_Cough(v)
+				v.traitNextCough = nil
+			end
+
+			v.traitNextCough = v.traitNextCough or CurTime() + math.random(cough[1], cough[2])
+		end
+
+		local episode = v:GetTraitField("episodes")
+
+		if episode then
+			if v.traitNextEpisode and v.traitNextEpisode < CurTime() then
+				v:GiveHealthStatus(episode.status, episode.time, nil, nil, {"traitsReasonEpisode"})
+				v.traitNextEpisode = nil
+			end
+
+			v.traitNextEpisode = v.traitNextEpisode or CurTime() + math.random(episode.min, episode.max)
+		end
+	end
+end)
