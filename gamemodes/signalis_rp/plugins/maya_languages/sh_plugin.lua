@@ -235,11 +235,37 @@ for mode, info in pairs(PLUGIN.modes) do
 	})
 end
 
+-- Suggestions for the chatbox. Names are exact matches in FindLanguage, so they always give the right language.
+local function SuggestLanguages(filter)
+	local result = {}
+
+	for uniqueID, language in pairs(PLUGIN.languages) do
+		if (!filter or filter(uniqueID)) then
+			result[#result + 1] = {text = language.name, description = language.formalName}
+		end
+	end
+
+	return result
+end
+
+local function SuggestAllLanguages()
+	return SuggestLanguages()
+end
+
+local function SuggestSpokenLanguages(command, client)
+	local character = client:GetCharacter()
+
+	return SuggestLanguages(function(uniqueID)
+		return character and character:CanSpeakLanguage(uniqueID)
+	end)
+end
+
 ix.command.Add("SpeakLanguage", {
 	description = "@cmdSpeakLanguage",
 	alias = {"Lang"},
 	arguments = ix.type.text,
 	argumentNames = {"language"},
+	suggestions = {SuggestSpokenLanguages},
 	OnRun = function(self, client, text)
 		local language = PLUGIN:FindLanguage(text)
 
@@ -266,6 +292,7 @@ for mode, info in pairs(PLUGIN.modes) do
 		indicator = info.indicator,
 		arguments = {ix.type.string, ix.type.text},
 		argumentNames = {"language", "text"},
+		suggestions = {SuggestSpokenLanguages},
 		OnRun = function(self, client, text, message)
 			local language = PLUGIN:FindLanguage(text)
 
@@ -292,6 +319,7 @@ ix.command.Add("CharSetLanguage", {
 		bit.bor(ix.type.number, ix.type.optional)
 	},
 	argumentNames = {"character", "language", "fluency"},
+	suggestions = {[2] = SuggestAllLanguages},
 	OnRun = function(self, client, target, text, fluency)
 		local language = PLUGIN:FindLanguage(text)
 
@@ -312,6 +340,7 @@ ix.command.Add("CharRemoveLanguage", {
 	privilege = "Manage Languages",
 	arguments = {ix.type.character, ix.type.string},
 	argumentNames = {"character", "language"},
+	suggestions = {[2] = SuggestAllLanguages},
 	OnRun = function(self, client, target, text)
 		local language = PLUGIN:FindLanguage(text)
 
