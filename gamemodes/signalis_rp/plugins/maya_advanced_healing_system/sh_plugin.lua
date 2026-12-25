@@ -211,6 +211,23 @@ ix.option.Add("kahsStatusMessages", ix.type.bool, true, {
     category = "chat"
 })
 
+-- only for people who can use the commands, so nobody else can look up the hidden statuses
+local function SuggestStatuses(command, client)
+    local result = {}
+
+    if !client:IsStaff() and !ix.config.Get("AdvancedHealingSystemPlayersControl", false) then
+        return result
+    end
+
+    for statusName, status in pairs(SH_KAHS_HEALTH_STATUSES) do
+        if KAHS_IsStatusAllowed(statusName) then
+            result[#result + 1] = {text = status.name, value = statusName, description = statusName}
+        end
+    end
+
+    return result
+end
+
 ix.command.Add("GiveHealthStatus", {
     description = "@cmdGiveHealthStatus",
     superAdminOnly = false,
@@ -220,6 +237,7 @@ ix.command.Add("GiveHealthStatus", {
         ix.type.bool,
         ix.type.bool
     },
+    suggestions = {SuggestStatuses},
     OnRun = function(self, client, status, time, bleeding, infected)
         if !SH_KAHS_HEALTH_STATUSES[status] then
             return "@kahsStatusNotFound", status
@@ -247,6 +265,7 @@ ix.command.Add("RemoveHealthStatus", {
     arguments = {
         ix.type.string
     },
+    suggestions = {SuggestStatuses},
     OnRun = function(self, client, status)
         if ix.config.Get("AdvancedHealingSystemEnabled", true) and (client:IsStaff() or ix.config.Get("AdvancedHealingSystemPlayersControl", false)) then
             client:RemoveHealthStatus(status)

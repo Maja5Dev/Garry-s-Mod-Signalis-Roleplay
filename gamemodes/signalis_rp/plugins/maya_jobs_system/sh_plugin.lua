@@ -106,6 +106,23 @@ ix.command.Add("AssignJob", {
 		ix.type.text
 	},
 	argumentNames = {"character", "job"},
+	suggestions = {
+		[2] = function(command, client)
+			local result = {}
+
+			for jobID, job in pairs(PLUGIN.jobs) do
+				if (PLUGIN:CanManageJob(client, job)) then
+					result[#result + 1] = {
+						text = job.title,
+						value = jobID,
+						description = SH_DEPARTMENTS[job.department].name
+					}
+				end
+			end
+
+			return result
+		end
+	},
 	OnRun = function(self, client, target, jobName)
 		if (!ix.config.Get("JobsSystemEnabled", true)) then
 			return "@jobsDisabled"
