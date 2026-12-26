@@ -60,6 +60,15 @@ local function IsIdentified(v)
     return v.identified != false
 end
 
+-- level and direction of a status that has no timer, nil for the others
+local function GetLevelText(v)
+    if not v.level then return end
+
+    local arrow = v.trend == 1 and " ▲" or v.trend == -1 and " ▼" or ""
+
+    return v.level .. "%" .. arrow
+end
+
 -- the icon comes from the status, the colour says if it's bleeding or infected
 local function GetHealthStatusIcon(v)
     local status = SH_KAHS_HEALTH_STATUSES[v.name]
@@ -147,7 +156,8 @@ local function PaintHealthStatusMonitor(w, h, healthStatuses)
     for k,v in pairs(healthStatuses) do
         local status = SH_KAHS_HEALTH_STATUSES[v.name]
 
-        if status and IsHealthStatusActive(v) then
+        -- a trace of a progressive status is still fine
+        if status and IsHealthStatusActive(v) and (v.level or 100) >= 10 then
             if v.bleeding or status.can_kill then
                 condition, color = "kahsCritical", redColor
                 break
@@ -386,6 +396,10 @@ function OpenHealthStatusView(healthStatuses, target, silent)
                     timeLeft = string.FormattedTime(math.max(0, math.Round(v.stopsIn - CurTime())), "%02i:%02i")
                 end
 
+                if v.level and IsIdentified(v) then
+                    timeLeft = GetLevelText(v)
+                end
+
                 if v.bleeding then
                     timeLeft = timeLeft .. ", " .. L("kahsBleeding")
                 end
@@ -564,7 +578,8 @@ hook.Add("HUDPaint", "kahs_status_hud", function()
     for k,v in pairs(LocalHealthStatuses) do
         local status = SH_KAHS_HEALTH_STATUSES[v.name]
 
-        if status and IsHealthStatusActive(v) then
+        -- progressive ones only show up here once they matter
+        if status and IsHealthStatusActive(v) and (v.level or 100) >= 5 then
             local icon, color = GetHealthStatusIcon(v)
 
             DrawHealthStatusBox(x, y, 48, 48, bgFrameColor, color)
@@ -583,6 +598,10 @@ hook.Add("HUDPaint", "kahs_status_hud", function()
 
             if v.stopsIn and IsIdentified(v) then
                 label = label .. " " .. string.FormattedTime(math.max(0, math.Round(v.stopsIn - CurTime())), "%02i:%02i")
+            end
+
+            if v.level and IsIdentified(v) then
+                label = label .. " " .. GetLevelText(v)
             end
 
             surface.SetFont("HealthStatusView3")

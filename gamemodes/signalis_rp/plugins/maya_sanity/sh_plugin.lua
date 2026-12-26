@@ -2,7 +2,7 @@ local PLUGIN = PLUGIN
 
 PLUGIN.name = "Sanity"
 PLUGIN.author = "Maya"
-PLUGIN.description = "Characters have a sanity from 0 to 100, losing it makes them see and hear things. Ported from Breach 2."
+PLUGIN.description = "Characters have a sanity from 0 to 100, losing it makes them see and hear things. Ported from Breach 2, with persona degradation and bioresonance from Signalis."
 PLUGIN.license = [[meow]]
 
 PLUGIN.MAX_SANITY = 100
@@ -57,9 +57,14 @@ ix.option.Add("sanityScreenEffects", ix.type.bool, true, {
 	category = "Visual Effects"
 })
 
--- the change every interval while inside of the area, set in /AreaEdit
+-- set in /AreaEdit, they only do something while inside of the area
+-- sanity: added to the change every interval
+-- resonance: percent of bioresonant sickness per minute
+-- memories: how often Replikas see Gestalt memories there, 1 is about every few minutes
 function PLUGIN:SetupAreaProperties()
 	ix.area.AddProperty("sanity", ix.type.number, 0)
+	ix.area.AddProperty("resonance", ix.type.number, 0)
+	ix.area.AddProperty("memories", ix.type.number, 0)
 end
 
 local plymeta = FindMetaTable("Player")
@@ -90,8 +95,18 @@ function PLUGIN:SetupMove(client, mv)
 	mv:SetMaxSpeed(mv:GetMaxSpeed() * 1.05)
 end
 
+ix.util.Include("sh_persona.lua")
+ix.util.Include("sh_inspection.lua")
+
 ix.util.Include("sv_plugin.lua")
+ix.util.Include("sv_persona.lua")
+ix.util.Include("sv_calibration.lua")
+ix.util.Include("sv_inspection.lua")
+
 ix.util.Include("cl_plugin.lua")
+ix.util.Include("cl_memories.lua")
+ix.util.Include("cl_hallucinations.lua")
+ix.util.Include("cl_inspection.lua")
 
 ix.command.Add("Sanity", {
 	description = "@cmdSanity",

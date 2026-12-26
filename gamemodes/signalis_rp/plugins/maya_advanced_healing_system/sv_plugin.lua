@@ -80,9 +80,12 @@ function KAHS_GetStatusesFor(viewer, target)
     for _, v in ipairs(target:GetHealthStatus()) do
         -- nobody can tell until a diagnosis finds it
         if v.dormant and !v.diagnosed then continue end
+        -- too little of it to notice
+        if v.level and v.level < 1 then continue end
 
         local copy = table.Copy(v)
         copy.identified = viewer:KAHS_CanIdentify(target, v)
+        copy.level = v.level and math.floor(v.level)
 
         table.insert(statuses, copy)
     end
@@ -318,7 +321,9 @@ function plymeta:KAHS_UseHealingItem(activator, item_name, medication_parentclas
             end
         else
             -- shorten what's left by 30%, but by 60 seconds at most
-            if hStatus.stopsIn then
+            if hStatus.level then
+                self:KAHS_SetStatusLevel(hStatus.name, hStatus.level - (statusTab.medicine_drop or 10))
+            elseif hStatus.stopsIn then
                 local remaining = hStatus.stopsIn - CurTime()
                 hStatus.stopsIn = CurTime() + math.max(remaining * 0.7, remaining - 60)
             else
@@ -580,8 +585,19 @@ function plymeta:GiveHealthStatus(statusName, time, bleeding, infected, reason)
     -- staff made them immune with /CharHealthImmunity
     if self:KAHS_IsImmune() then return end
 
+    if status.replika_only and !self:IsReplika() then return end
+
+    -- these have a level instead of a time
+    local level
+    if status.progressive then
+        level = math.Clamp(time or status.start_level or 25, 0, 100)
+        time = nil
+    end
+
     local stopsIn
-    if time then
+    if level then
+        stopsIn = nil
+    elseif time then
         stopsIn = CurTime() + time
     elseif (status.reduced_by and table.HasValue(status.reduced_by, "time")) or (status.healed_by and table.HasValue(status.healed_by, "time")) then
         stopsIn = CurTime() + KAHS_HealTime(status) * math.Rand(0.8, 1.2)
@@ -601,6 +617,10 @@ function plymeta:GiveHealthStatus(statusName, time, bleeding, infected, reason)
         -- given on purpose, so it shows right away
         existing.dormant = nil
 
+        if level then
+            existing.level = math.max(existing.level or 0, level)
+        end
+
         self:KAHS_QueueUpdate()
         return existing
     end
@@ -610,7 +630,8 @@ function plymeta:GiveHealthStatus(statusName, time, bleeding, infected, reason)
         nextDecay = CurTime() + 1,
         bleeding = status.bleeds == true,
         infected = false,
-        stopsIn = stopsIn
+        stopsIn = stopsIn,
+        level = level
     }
 
     if bleeding != nil then
@@ -661,6 +682,43 @@ function plymeta:GetHealthStatusByName(statusName)
     end
 end
 
+-- 0 when they don't have it
+function plymeta:KAHS_GetStatusLevel(statusName)
+    local hStatus = self:GetHealthStatusByName(statusName)
+
+    return hStatus and hStatus.level or 0
+end
+
+-- gives, moves or removes a progressive status
+function plymeta:KAHS_SetStatusLevel(statusName, level)
+    local hStatus = self:GetHealthStatusByName(statusName)
+    level = math.Clamp(level, 0, 100)
+
+    if level <= 0 then
+        if hStatus then
+            self:RemoveHealthStatus(statusName)
+        end
+
+        return
+    end
+
+    if !hStatus then
+        self:GiveHealthStatus(statusName, level)
+        return
+    end
+
+    local old = hStatus.level or 0
+    local trend = level > old and 1 or level < old and -1 or 0
+
+    hStatus.level = level
+
+    -- only whole steps are worth sending
+    if math.floor(old) != math.floor(level) or hStatus.trend != trend then
+        hStatus.trend = trend
+        self:KAHS_QueueUpdate()
+    end
+end
+
 function plymeta:RemoveHealthStatus(statusName)
     local statuses = self:GetHealthStatus()
 
@@ -688,8 +746,11 @@ function plymeta:KAHS_UpdateEffects()
             local stat = SH_KAHS_HEALTH_STATUSES[hStatus.name]
 
             if !hStatus.dormant and (!hStatus.stopsIn or hStatus.stopsIn > CurTime()) then
-                speedMul = speedMul * (stat.speed_mul or 1)
-                staminaMul = staminaMul * (stat.stamina_mul or 1)
+                -- progressive ones only do all of it at 100%
+                local strength = stat.progressive and (hStatus.level or 0) / 100 or 1
+
+                speedMul = speedMul * Lerp(strength, 1, stat.speed_mul or 1)
+                staminaMul = staminaMul * Lerp(strength, 1, stat.stamina_mul or 1)
                 noSprint = noSprint or stat.no_sprint == true
                 noJump = noJump or stat.no_jump == true
             end
@@ -756,7 +817,8 @@ hook.Add("CharacterPreSave", "KAHS_CharacterPreSave", function(character)
                 worsened = v.worsened_already,
                 dormant = v.dormant,
                 wakes = v.wakesAt and math.Round(v.wakesAt - CurTime()),
-                diagnosed = v.diagnosed
+                diagnosed = v.diagnosed,
+                level = v.level and math.Round(v.level, 2)
             })
         end
     end
@@ -779,7 +841,8 @@ hook.Add("PlayerLoadedCharacter", "KAHS_PlayerLoadedCharacter", function(ply, ch
                 dormant = v.dormant,
                 wakesAt = v.wakes and CurTime() + v.wakes,
                 diagnosed = v.diagnosed,
-                stopsIn = v.remaining and CurTime() + v.remaining
+                stopsIn = v.remaining and CurTime() + v.remaining,
+                level = v.level
             })
         end
     end
@@ -1036,7 +1099,7 @@ hook.Add("Tick", "KAHS_Tick", function()
             local hStatus = statuses[i]
             local stat = SH_KAHS_HEALTH_STATUSES[hStatus.name]
 
-            if sleeping and ((stat.reduced_by and table.HasValue(stat.reduced_by, "sleeping")) or (stat.healed_by and table.HasValue(stat.healed_by, "sleeping"))) then
+            if sleeping and !stat.progressive and ((stat.reduced_by and table.HasValue(stat.reduced_by, "sleeping")) or (stat.healed_by and table.HasValue(stat.healed_by, "sleeping"))) then
                 if hStatus.stopsIn then
                     hStatus.stopsIn = hStatus.stopsIn - sleepBonus
                 else

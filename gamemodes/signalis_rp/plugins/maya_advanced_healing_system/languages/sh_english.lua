@@ -125,6 +125,7 @@ LANGUAGE = {
 	kahsHelpInfects = "can get infected",
 	kahsHelpLethal = "drains health",
 	kahsHelpContagious = "contagious",
+	kahsHelpProgressive = "slowly gets worse or better",
 	kahsHelpCoughs = "makes you cough",
 	kahsHelpStamina = "more stamina",
 	kahsHelpCauses = "can lead to %s",

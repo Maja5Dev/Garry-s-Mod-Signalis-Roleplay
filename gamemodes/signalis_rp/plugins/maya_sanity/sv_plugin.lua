@@ -38,12 +38,17 @@ function plymeta:SetSanity(amount)
 	self:SyncSanity()
 end
 
+function plymeta:GetMentalStrength()
+	local class = ix.class.GetClass(self:GetCharacter().vars.class)
+
+	return math.max(class and class.mental_strength or 1, 0.1)
+end
+
 -- strong minds lose less and recover faster
 function plymeta:AddSanity(amount)
 	if amount == 0 or !self:IsSanityEnabled() then return end
 
-	local class = ix.class.GetClass(self:GetCharacter().vars.class)
-	local strength = math.max(class and class.mental_strength or 1, 0.1)
+	local strength = self:GetMentalStrength()
 
 	amount = amount * ix.config.Get("sanityChangeMultiplier", 1)
 	amount = amount < 0 and amount / strength or amount * strength
@@ -54,6 +59,13 @@ end
 function PLUGIN:PlayerLoadedCharacter(client, character)
 	client.ixSanity = character:GetData("sanity", self.MAX_SANITY)
 	client.ixNextSanity = nil
+	client.ixHasHabit = nil
+	client.ixFetishTimes = nil
+	client.ixLastRead = nil
+	client.ixLastDiary = nil
+	client.ixNextMemory = nil
+	client.ixNextCalibration = nil
+	client.ixInspection = nil
 	client:SyncSanity()
 end
 
@@ -69,17 +81,17 @@ function PLUGIN:PlayerDeath(client)
 	client:SetSanity(self.MAX_SANITY)
 end
 
--- the sanity property of the area they're in, the strongest one where areas overlap
-function PLUGIN:GetAreaSanity(client)
+-- a number property of the area they're in, the strongest one where areas overlap
+function PLUGIN:GetAreaProperty(client, name)
 	local position = client:GetPos() + client:OBBCenter()
 	local strongest = 0
 
 	for _, area in pairs(ix.area.stored) do
 		-- areas made before this plugin don't have the property
-		local sanity = area.properties and tonumber(area.properties.sanity) or 0
+		local value = area.properties and tonumber(area.properties[name]) or 0
 
-		if math.abs(sanity) > math.abs(strongest) and position:WithinAABox(area.startPosition, area.endPosition) then
-			strongest = sanity
+		if math.abs(value) > math.abs(strongest) and position:WithinAABox(area.startPosition, area.endPosition) then
+			strongest = value
 		end
 	end
 
@@ -98,7 +110,7 @@ local function hasGun(client)
 end
 
 function PLUGIN:GetPassiveSanityChange(client)
-	local change = ix.config.Get("sanityBaseChange", 0.5) + self:GetAreaSanity(client)
+	local change = ix.config.Get("sanityBaseChange", 0.5) + self:GetAreaProperty(client, "sanity")
 
 	if hasGun(client) then
 		change = change + 0.5
@@ -106,6 +118,22 @@ function PLUGIN:GetPassiveSanityChange(client)
 
 	if client:Health() < client:GetMaxHealth() * 0.3 then
 		change = change - 1
+	end
+
+	-- Replikas calm down in their own way
+	if client.ixHasHabit then
+		change = change + 0.5
+	end
+
+	-- up to -1.5 for a lost Persona and -2 for the worst bioresonant sickness
+	local persona, sickness = client:GetPersonaDegradation(), client:GetBioresonantSickness()
+
+	if persona >= 50 then
+		change = change - persona / 100 * 1.5
+	end
+
+	if sickness >= 20 then
+		change = change - sickness / 100 * 2
 	end
 
 	return change

@@ -232,6 +232,10 @@ Status fields:
 - symptom / symptom_description / symptom_icon: what people who don't know the status see instead
 - diagnose_level: Medical Knowledge needed to know it from training, or to diagnose it (tools add to your knowledge),
     people below it only learn it by being diagnosed with it
+- progressive: has a level from 0 to 100 instead of a timer, other code moves it with KAHS_SetStatusLevel,
+    its effects get stronger with the level. start_level is what it starts at when it's given like any other status,
+    medicine_drop is how much a medicine from reduced_by takes off
+- replika_only: Gestalts can't get it
 - effects: screen effects while you have it, the strongest of each one is used
     desaturate (0-1), vignette (0-1, dark edges), pulse (0-1, red edges in a heartbeat),
     blur (0-1), sway (view drift in degrees), tint (Color) with tint_amount (0-1)
@@ -903,6 +907,50 @@ SH_KAHS_HEALTH_STATUSES = {
         serious = KAHS_MILD
     },
 
+-- Statuses that slowly rise and fall, the sanity plugin moves their levels
+    persona_degradation = {
+        name = "Persona Degradation",
+        category = "kahsCategoryMind",
+        description = "The neural pattern is coming apart and Gestalt memories are surfacing. Habits and Fetish objects hold it back, from 75% on only a calibration pod can turn it around.",
+        symptom = "Restlessness",
+        symptom_description = "Thoughts that don't feel like your own.",
+        symptom_icon = "mood",
+        diagnose_level = 2,
+        icon = "eye",
+        progressive = true,
+        replika_only = true,
+        health_drop_by = false,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = false,
+        stamina_mul = 0.8,
+        aim_sway = 1,
+        reduced_by = {"sleeping"},
+        effects = {desaturate = 0.5, sway = 1, tint = Color(200, 30, 30), tint_amount = 0.15},
+        serious = KAHS_SEMI_SERIOUS
+    },
+
+    bioresonant_sickness = {
+        name = "Bioresonant Sickness",
+        category = "kahsCategoryMind",
+        description = "Strong bioresonance presses on the mind and body. It fades once you get away from the source.",
+        symptom = "Pressure in the Head",
+        symptom_description = "A dull pressure behind your eyes, and a faint static.",
+        symptom_icon = "concussion",
+        diagnose_level = 3,
+        icon = "concussion",
+        progressive = true,
+        medicine_drop = 20,
+        health_drop_by = false,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = false,
+        speed_mul = 0.75,
+        stamina_mul = 0.7,
+        reduced_by = {"time", "sleeping", "sedative"},
+        effects = {blur = 0.4, sway = 1.5, vignette = 0.5},
+        serious = KAHS_SEMI_SERIOUS
+    },
 
 -- SELF RP STATUSES
     depression = {
