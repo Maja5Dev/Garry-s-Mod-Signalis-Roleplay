@@ -1,0 +1,150 @@
+local PLUGIN = PLUGIN
+
+PLUGIN.name = "Sanity"
+PLUGIN.author = "Maya"
+PLUGIN.description = "Characters have a sanity from 0 to 100, losing it makes them see and hear things. Ported from Breach 2."
+PLUGIN.license = [[meow]]
+
+PLUGIN.MAX_SANITY = 100
+
+-- the highest sanity that still counts as each level, the same ones as in Breach 2
+-- 1 insane, 2 on the verge of breaking, 3 very anxious, 4 stressed, 5 sane, 6 fully sane
+PLUGIN.levels = {15, 30, 50, 75, 95, 100}
+
+-- how unstable fists are, the first one with sanity below "below" is used
+-- damage: multiplier of the punch, cost: sanity lost by punching someone, heal: health gained by punching someone
+PLUGIN.fists = {
+	{below = 10, damage = 2.5, cost = 100, heal = 6},
+	{below = 35, damage = 1.75, cost = 5, heal = 4},
+	{below = 65, damage = 1.5, cost = 3, heal = 2},
+	{below = math.huge, damage = 1, cost = 1, heal = 0}
+}
+
+local function resyncEveryone()
+	if CLIENT then return end
+
+	for _, client in ipairs(player.GetAll()) do
+		client:SyncSanity()
+	end
+end
+
+ix.config.Add("sanitySystemEnabled", true, "Enable the sanity system", resyncEveryone, {
+	category = "Sanity"
+})
+ix.config.Add("sanityInterval", 30, "Seconds between each passive sanity change", nil, {
+	data = {min = 1, max = 600},
+	category = "Sanity"
+})
+ix.config.Add("sanityBaseChange", 0.5, "Sanity gained every interval, negative makes everyone slowly lose it. The sanity property of areas (/AreaEdit) is added to this", nil, {
+	data = {min = -10, max = 10, decimals = 1},
+	category = "Sanity"
+})
+ix.config.Add("sanityChangeMultiplier", 1, "Multiplier of all sanity changes", nil, {
+	data = {min = 0, max = 10, decimals = 1},
+	category = "Sanity"
+})
+ix.config.Add("sanityDamage", true, "Whether getting hurt and hurting people lowers sanity", nil, {
+	category = "Sanity"
+})
+ix.config.Add("sanityFists", true, "Whether low sanity makes fists stronger, and punching people costs sanity but gives some health back", nil, {
+	category = "Sanity"
+})
+ix.config.Add("sanityForcedAttack", false, "Whether insane people can lose control and attack someone near them, only while their weapon is raised", nil, {
+	category = "Sanity"
+})
+
+ix.option.Add("sanityScreenEffects", ix.type.bool, true, {
+	category = "Visual Effects"
+})
+
+-- the change every interval while inside of the area, set in /AreaEdit
+function PLUGIN:SetupAreaProperties()
+	ix.area.AddProperty("sanity", ix.type.number, 0)
+end
+
+local plymeta = FindMetaTable("Player")
+
+-- nil when this character's sanity isn't tracked, clients only know their own
+function plymeta:GetSanity()
+	return self:GetLocalVar("sanity")
+end
+
+function plymeta:GetSanityLevel()
+	local sanity = self:GetSanity() or PLUGIN.MAX_SANITY
+
+	for level, highest in ipairs(PLUGIN.levels) do
+		if sanity <= highest then
+			return level
+		end
+	end
+
+	return #PLUGIN.levels
+end
+
+-- multiplies like the healing system does, so both work at once
+function PLUGIN:SetupMove(client, mv)
+	local sanity = client:GetSanity()
+	if !sanity or sanity >= 20 or client:GetMoveType() == MOVETYPE_NOCLIP then return end
+
+	mv:SetMaxClientSpeed(mv:GetMaxClientSpeed() * 1.05)
+	mv:SetMaxSpeed(mv:GetMaxSpeed() * 1.05)
+end
+
+ix.util.Include("sv_plugin.lua")
+ix.util.Include("cl_plugin.lua")
+
+ix.command.Add("Sanity", {
+	description = "@cmdSanity",
+	OnRun = function(self, client)
+		if !client:GetSanity() then
+			return "@sanityNotTracked"
+		end
+
+		local level = client:GetSanityLevel()
+
+		-- the insane can't always tell
+		if level == 1 and math.random(1, 4) == 2 then
+			return "@sanityLie" .. math.random(1, 5)
+		end
+
+		return "@sanityLevel" .. level
+	end
+})
+
+ix.command.Add("CharSetSanity", {
+	description = "@cmdCharSetSanity",
+	adminOnly = true,
+	arguments = {ix.type.character, ix.type.number},
+	OnRun = function(self, client, character, amount)
+		local target = character:GetPlayer()
+
+		if !IsValid(target) then
+			return "@plyNoExist"
+		end
+
+		if !target:IsSanityEnabled() then
+			return "@sanityNotTrackedFor", character:GetName()
+		end
+
+		target:SetSanity(amount)
+
+		return "@sanitySet", character:GetName(), target:GetSanity()
+	end
+})
+
+ix.command.Add("CharToggleSanity", {
+	description = "@cmdCharToggleSanity",
+	adminOnly = true,
+	arguments = {ix.type.character},
+	OnRun = function(self, client, character)
+		local enabled = !PLUGIN:IsTracked(character)
+		character:SetData("sanityEnabled", enabled)
+
+		local target = character:GetPlayer()
+		if IsValid(target) then
+			target:SyncSanity()
+		end
+
+		return enabled and "@sanityTrackingOn" or "@sanityTrackingOff", character:GetName()
+	end
+})

@@ -20,8 +20,8 @@ SIGNALIS_MUSIC_TRACKLIST = {
 	{ name = "Dowsing", 				sound = path.."15_dowsing.mp3", 				volume = 1, length = 72 },
 	{ name = "Crepuscular", 			sound = path.."54_crepuscular.mp3", 			volume = 1, length = 125.5 },
 
-	-- more sad or scary or intense
-	{ name = "Ritual", 					sound = path.."11_ritual.mp3", 					volume = 1, length = 145.5 },
-	{ name = "Adler", 					sound = path.."14_adler.mp3", 					volume = 1, length = 168.3 },
-	{ name = "Sea Smoke", 				sound = path.."32_sea_smoke.mp3", 				volume = 1, length = 74.6 },
+	-- more sad or scary or intense, the only ones that play at low sanity
+	{ name = "Ritual", 					sound = path.."11_ritual.mp3", 					volume = 1, tense = true, length = 145.5 },
+	{ name = "Adler", 					sound = path.."14_adler.mp3", 					volume = 1, tense = true, length = 168.3 },
+	{ name = "Sea Smoke", 				sound = path.."32_sea_smoke.mp3", 				volume = 1, tense = true, length = 74.6 },
 }

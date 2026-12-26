@@ -22,6 +22,12 @@ SH_KAHS_MEDICAMENTS = {
         items = {"haloperidol"},
         use_time = 2
     },
+    ssri = {
+        name = "SSRI",
+        -- also gives sanity back, see ITEM.addSanity
+        items = {"ssri_pills"},
+        use_time = 2
+    },
     levetiracetam = {
         name = "Levetiracetam",
         items = {"levetiracetam"},
@@ -182,6 +188,7 @@ Medication types:
 - alcohol
 
 - haloperidol
+- ssri
 - levetiracetam
 
 - aspirin
@@ -911,7 +918,7 @@ SH_KAHS_HEALTH_STATUSES = {
         can_get_infected = false,
         bleeds = false,
         can_kill = false,
-        reduced_by = {"time", "sleeping"},
+        reduced_by = {"time", "sleeping", "ssri"},
         healed_by = {"alcohol"},
         natural_heal_time = 2000,
         effects = {desaturate = 0.3},
