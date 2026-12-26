@@ -453,7 +453,12 @@ net.Receive("kahs_heal", function(len, ply)
             -- they could have dropped it while treating
             if !ix.item.instances[item.id] or item.invID != inventory:GetID() then return end
 
-            if target:KAHS_UseHealingItem(ply, medication, medication_parentclass) then
+            -- sanity medicine works without a status to treat
+            local onlySanity = item:HelpsSanity(target) and !target:KAHS_CanUseHealingItem(medication_parentclass)
+
+            if onlySanity or target:KAHS_UseHealingItem(ply, medication, medication_parentclass) then
+                item:RestoreSanity(target)
+
                 ix.log.Add(ply, "kahs", ply:Nick() .. " used " .. medication .. " (labeled " .. item:GetName() .. ") on " .. target:Nick())
 
                 -- bottles stay behind empty

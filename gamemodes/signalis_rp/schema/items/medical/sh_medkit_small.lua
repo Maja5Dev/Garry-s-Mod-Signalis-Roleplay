@@ -11,4 +11,5 @@ ITEM.height = 2
 ITEM.weight = 1
 
 ITEM.addHealth = 50
+ITEM.addSanity = 5
 ITEM.applySound = "items/medshot4.wav"
