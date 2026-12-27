@@ -59,12 +59,10 @@ if(SERVER) then
 	net.Receive("spawnmenuspawnitem", function(len, client)
 		local u = net.ReadString();
 		if(!CAMI.PlayerHasAccess(client, "Spawn Menu: Items - Spawning", nil)) then return end;
-		for _, t in pairs(ix.item.list) do
-			if(t.uniqueID == u) then
-				ix.item.Spawn(t.uniqueID, client:GetShootPos() + client:GetAimVector() * 84 + Vector(0, 0, 16));
-				ix.log.Add(client, "spawnmenuspawnitem", t.name)
-				break;
-			end
+		local t = ix.item.list[u];
+		if(t) then
+			ix.item.Spawn(t.uniqueID, client:GetShootPos() + client:GetAimVector() * 84 + Vector(0, 0, 16));
+			ix.log.Add(client, "spawnmenuspawnitem", t.name)
 		end
 	end);
 else
@@ -112,9 +110,10 @@ else
 			local icon16 = PLUGIN:GetExpectedIcon(categ);
 			local node = t:AddNode(L(categ), icon16)
 			node.DoClick = function(self)
-				if(self.PropPanel and IsValid(self.PropPanel)) then 
-					self.PropPanel:Remove()
-					self.PropPanel = nil;
+				-- The items never change, so the icons only have to be made once
+				if(IsValid(self.PropPanel)) then
+					p:SwitchPanel(self.PropPanel);
+					return;
 				end;
 
 				self.PropPanel = vgui.Create("ContentContainer", p);

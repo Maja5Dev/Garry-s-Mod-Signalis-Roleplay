@@ -126,8 +126,14 @@ function PLUGIN:AddHealthHelpRow(container, hStatus)
             if hStatus.bleeding then table.insert(text, L("kahsBleeding")) end
             if hStatus.infected and identified then table.insert(text, L("kahsInfected")) end
 
-            panel:SetText(table.concat(text, ", "))
-            panel:SizeToContents()
+            text = table.concat(text, ", ")
+
+            -- resizing it lays out the whole row again
+            if panel.lastText != text then
+                panel.lastText = text
+                panel:SetText(text)
+                panel:SizeToContents()
+            end
         end
     end
 

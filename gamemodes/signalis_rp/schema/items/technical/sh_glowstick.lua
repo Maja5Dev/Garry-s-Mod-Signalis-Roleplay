@@ -42,29 +42,57 @@ ITEM.functions.Activate = {
 }
 
 if CLIENT then
-    hook.Add("Think", "GlowstickLights", function()
+    local glowsticks = {}
+    local nextSearch = 0
+
+    -- there can be a lot of items on the ground, so they're not all checked every frame
+    local function FindGlowsticks()
+        glowsticks = {}
+
         for _, entity in ipairs(ents.FindByClass("ix_item")) do
             local itemTable = entity:GetItemTable()
-            if itemTable and entity:GetData("activated") then
-                if itemTable.uniqueID == "glowstick" then
-                    local dist = LocalPlayer():GetPos():Distance(entity:GetPos())
-                    local dlight = DynamicLight(entity:EntIndex())
 
-                    -- keeps most of its light, then fades during the last few minutes
-                    local lifeTimePerc = math.Clamp((entity:GetData("stopIn", 0) - CurTime()) / glowstickLife, 0, 1)
-                    local size = math.max(220 - (dist / 9), 0) * math.min(0.3 + lifeTimePerc * 7, 1)
+            if itemTable and itemTable.uniqueID == "glowstick" and entity:GetData("activated") then
+                glowsticks[#glowsticks + 1] = entity
+            end
+        end
+    end
 
-                    if dlight then
-                        dlight.pos = entity:GetPos()
-                        dlight.r = 255
-                        dlight.g = 255
-                        dlight.b = 255
-                        dlight.brightness = 3
-                        dlight.decay = 1000
-                        dlight.size = size
-                        dlight.dietime = CurTime() + 1
-                    end
-                end
+    hook.Add("Think", "GlowstickLights", function()
+        local time = CurTime()
+
+        if nextSearch < RealTime() then
+            nextSearch = RealTime() + 0.25
+            FindGlowsticks()
+        end
+
+        if #glowsticks == 0 then return end
+
+        local clientPos = LocalPlayer():GetPos()
+
+        for _, entity in ipairs(glowsticks) do
+            if !IsValid(entity) then continue end
+
+            local pos = entity:GetPos()
+            local size = 220 - clientPos:Distance(pos) / 9
+
+            -- too far away to see it
+            if size <= 0 then continue end
+
+            local dlight = DynamicLight(entity:EntIndex())
+
+            if dlight then
+                -- keeps most of its light, then fades during the last few minutes
+                local lifeTimePerc = math.Clamp((entity:GetData("stopIn", 0) - time) / glowstickLife, 0, 1)
+
+                dlight.pos = pos
+                dlight.r = 255
+                dlight.g = 255
+                dlight.b = 255
+                dlight.brightness = 3
+                dlight.decay = 1000
+                dlight.size = size * math.min(0.3 + lifeTimePerc * 7, 1)
+                dlight.dietime = time + 1
             end
         end
     end)

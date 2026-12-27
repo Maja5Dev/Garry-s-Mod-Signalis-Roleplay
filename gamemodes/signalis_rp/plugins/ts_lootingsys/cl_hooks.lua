@@ -1,20 +1,24 @@
 
+local color = Color(175, 175, 50)
+
 function PLUGIN:HUDPaint()
 	local client = LocalPlayer()
 
 	if (ix.option.Get("observerESP", true) and ix.option.Get("lootingESP", true) and client:GetMoveType() == MOVETYPE_NOCLIP and !client:InVehicle() and CAMI.PlayerHasAccess(client, "Helix - Observer", nil)) then
 		local scrW, scrH = ScrW(), ScrH()
+		local clientPos, aimVector = client:GetPos(), client:GetAimVector()
 
 		for _, v in ipairs(ents.FindByClass("ix_lootent")) do
-			if (client:GetAimVector():Dot((v:GetPos() - client:GetPos()):GetNormal()) < 0.65) then continue end
+			local position = v:GetPos()
 
-			local screenPosition = v:GetPos():ToScreen()
+			if (aimVector:Dot((position - clientPos):GetNormal()) < 0.65) then continue end
+
+			local screenPosition = position:ToScreen()
 
 			local marginX, marginY = scrH * .1, scrH * .1
 			local x, y = math.Clamp(screenPosition.x, marginX, scrW - marginX), math.Clamp(screenPosition.y, marginY, scrH - marginY)
 
-			local color = Color(175, 175, 50)
-			local distance = client:GetPos():Distance(v:GetPos())
+			local distance = clientPos:Distance(position)
 			local factor = 1 - math.Clamp(distance / 1024, 0, 1)
 			local size = math.max(10, 32 * factor)
 			local alpha = math.max(255 * factor, 80)

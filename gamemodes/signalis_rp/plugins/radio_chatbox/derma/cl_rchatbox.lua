@@ -360,8 +360,19 @@ function PANEL:Think()
 	-- end
 	
 	if (IsValid(ix.gui.chat) and !ix.gui.chat.bActive) then
-		--print("Set false")
-		self:SetActive(false)
+		-- Only once, SetActive starts a new animation and lays out the whole history again
+		if (self.bActive) then
+			self:SetActive(false)
+		end
+
+		-- New messages make the history longer, keep showing the last ones
+		local canvasSize = self.history:GetVBar().CanvasSize
+
+		if (canvasSize != self.lastCanvasSize) then
+			self.lastCanvasSize = canvasSize
+			self.history:ScrollToBottom()
+		end
+
 		return
 	end
 	

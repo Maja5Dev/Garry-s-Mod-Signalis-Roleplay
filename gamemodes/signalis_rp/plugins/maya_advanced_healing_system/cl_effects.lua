@@ -27,9 +27,13 @@ local function effectsEnabled()
         and client:Alive() and client:GetCharacter() != nil
 end
 
+local targets = {}
+
 -- strongest value of every effect over the statuses we have
 local function getTargets()
-    local targets = {desaturate = 0, vignette = 0, pulse = 0, blur = 0, sway = 0, aim_sway = 0, tint_amount = 0}
+    for k in pairs(current) do
+        targets[k] = 0
+    end
 
     if !effectsEnabled() then return targets end
 

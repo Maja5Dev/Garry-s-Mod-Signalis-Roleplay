@@ -104,6 +104,10 @@ else
 		if (self:GetModel() != plugin.defaultModel or EyePos():DistToSqr(self:GetPos()) > DRAW_DISTANCE) then return end
 
 		local mins, maxs, center = self:OBBMins(), self:OBBMaxs(), self:OBBCenter()
+
+		-- The door can't be seen from the sides or from behind
+		if ((EyePos() - self:GetPos()):Dot(self:GetForward()) < maxs.x) then return end
+
 		local angles = self:GetAngles()
 		angles:RotateAroundAxis(angles:Up(), 90)
 		angles:RotateAroundAxis(angles:Forward(), 90)

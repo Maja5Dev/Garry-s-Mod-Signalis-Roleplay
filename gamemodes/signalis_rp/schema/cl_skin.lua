@@ -18,35 +18,39 @@ ui.black, ui.box, ui.line, ui.white = BLACK, BOX, LINE, WHITE
 
 local STEP = 2 -- size of one "pixel" of the cut corners
 
+-- these run hundreds of times per frame
+local drawRect, drawLine = surface.DrawRect, surface.DrawLine
+local floor, min = math.floor, math.min
+
 local function setColor(color, alpha)
 	surface.SetDrawColor(color.r, color.g, color.b, (color.a or 255) * (alpha or 1))
 end
 
 -- a filled box, the bottom right corner is cut off in steps like the item boxes of the game
 function ui.DrawFill(x, y, w, h, color, cut, alpha)
-	cut = math.min(cut or 8, math.floor(h / 2))
+	cut = min(cut or 8, floor(h / 2))
 	cut = cut - cut % STEP
 
 	setColor(color, alpha)
-	surface.DrawRect(x, y, w, h - cut)
+	drawRect(x, y, w, h - cut)
 
 	for offset = 0, cut - STEP, STEP do
-		surface.DrawRect(x, y + h - cut + offset, w - offset - STEP, STEP)
+		drawRect(x, y + h - cut + offset, w - offset - STEP, STEP)
 	end
 end
 
 function ui.DrawOutline(x, y, w, h, color, cut, alpha)
-	cut = math.min(cut or 8, math.floor(h / 2))
+	cut = min(cut or 8, floor(h / 2))
 	cut = cut - cut % STEP
 
 	setColor(color, alpha)
-	surface.DrawRect(x, y, w, 1)
-	surface.DrawRect(x, y + 1, 1, h - 1)
-	surface.DrawRect(x + w - 1, y + 1, 1, h - cut - 1)
-	surface.DrawRect(x + 1, y + h - 1, w - cut - 1, 1)
+	drawRect(x, y, w, 1)
+	drawRect(x, y + 1, 1, h - 1)
+	drawRect(x + w - 1, y + 1, 1, h - cut - 1)
+	drawRect(x + 1, y + h - 1, w - cut - 1, 1)
 
 	for offset = 0, cut - STEP, STEP do
-		surface.DrawRect(x + w - offset - STEP, y + h - cut + offset, STEP, STEP)
+		drawRect(x + w - offset - STEP, y + h - cut + offset, STEP, STEP)
 	end
 end
 
@@ -61,8 +65,8 @@ function ui.DrawCrosses(w, h, spacing, alpha)
 
 	for x = spacing * 0.5, w, spacing do
 		for y = spacing * 0.5, h, spacing do
-			surface.DrawRect(x - 3, y, 7, 1)
-			surface.DrawRect(x, y - 3, 1, 7)
+			drawRect(x - 3, y, 7, 1)
+			drawRect(x, y - 3, 1, 7)
 		end
 	end
 end
@@ -71,21 +75,34 @@ function ui.DrawScanlines(x, y, w, h, alpha)
 	surface.SetDrawColor(0, 0, 0, alpha)
 
 	for line = y, y + h, 4 do
-		surface.DrawRect(x, line, w, 1)
+		drawRect(x, line, w, 1)
 	end
 end
 
-local function drawPolygon(x, y, radius, sides, angle)
-	local lastX, lastY
+-- Every blur pass copies the whole screen, and Helix does seven of them. What's behind these panels barely shines through,
+-- so three are enough. A negative number of passes skips the first, weakest ones.
+local function drawBlur(panel, amount, alpha)
+	ix.util.DrawBlur(panel, amount, -0.6, alpha)
+end
 
-	for i = 0, sides do
-		local rad = math.rad(angle + i / sides * 360)
-		local pointX, pointY = x + math.cos(rad) * radius, y + math.sin(rad) * radius
+-- the corners of a hexagon with a radius of 1, every hexagon of a ring is turned the same way so they share them
+local cornerX, cornerY = {}, {}
 
-		if lastX then
-			surface.DrawLine(lastX, lastY, pointX, pointY)
-		end
+local function turnHexagon(angle)
+	for i = 1, 6 do
+		local rad = math.rad(angle + (i - 1) * 60)
 
+		cornerX[i], cornerY[i] = math.cos(rad), math.sin(rad)
+	end
+end
+
+local function drawHexagon(x, y, radius)
+	local lastX, lastY = x + cornerX[6] * radius, y + cornerY[6] * radius
+
+	for i = 1, 6 do
+		local pointX, pointY = x + cornerX[i] * radius, y + cornerY[i] * radius
+
+		drawLine(lastX, lastY, pointX, pointY)
 		lastX, lastY = pointX, pointY
 	end
 end
@@ -101,14 +118,13 @@ function ui.DrawSigil(x, y, radius, alpha)
 		local angle = turn * 60 * (ring % 2 == 0 and -1 or 1) + (ring % 2) * 30
 
 		surface.SetDrawColor(WHITE.r, WHITE.g, WHITE.b, alpha * (ring == 1 and 0.3 or 1 - ring * 0.12))
-		drawPolygon(x, y, size, 6, angle)
+		turnHexagon(angle)
+		drawHexagon(x, y, size)
 
 		if ring % 2 == 1 then
 			-- six smaller ones around the middle, they share a corner
-			for i = 0, 5 do
-				local rad = math.rad(angle + i * 60)
-
-				drawPolygon(x + math.cos(rad) * size * 0.5, y + math.sin(rad) * size * 0.5, size * 0.5, 6, angle)
+			for i = 1, 6 do
+				drawHexagon(x + cornerX[i] * size * 0.5, y + cornerY[i] * size * 0.5, size * 0.5)
 			end
 		end
 	end
@@ -130,8 +146,9 @@ local HEADER = 24
 function SKIN:PaintFrame(panel, w, h)
 	w, h = panel:GetSize()
 
-	if !panel.bNoBackgroundBlur then
-		ix.util.DrawBlur(panel, 6)
+	-- with SetBackgroundBlur the whole screen is already blurred
+	if !panel.bNoBackgroundBlur and !panel.m_bBackgroundBlur then
+		drawBlur(panel, 6)
 	end
 
 	ui.DrawFill(0, 0, w, h, BLACK, 10, 0.93)
@@ -156,11 +173,8 @@ function SKIN:PaintFrame(panel, w, h)
 	ui.DrawOutline(0, 0, w, h, ix.config.Get("color"), 10)
 end
 
+-- not see-through, so there's nothing to blur
 function SKIN:PaintBaseFrame(panel, w, h)
-	if !panel.bNoBackgroundBlur then
-		ix.util.DrawBlur(panel, 6)
-	end
-
 	ui.DrawBox(0, 0, w, h, BLACK, ix.config.Get("color"), 10)
 end
 
@@ -379,8 +393,10 @@ end
 
 -- inventory
 
+local SLOT_LINE = Color(62, 58, 58)
+
 function SKIN:PaintInventorySlot(panel, w, h)
-	ui.DrawBox(1, 1, w - 2, h - 2, BOX, Color(62, 58, 58), 6, 0.9)
+	ui.DrawBox(1, 1, w - 2, h - 2, BOX, SLOT_LINE, 6, 0.9)
 
 	surface.SetDrawColor(62, 58, 58, 120)
 	surface.DrawRect(w * 0.5 - 2, h * 0.5, 5, 1)
@@ -418,8 +434,9 @@ end
 
 function SKIN:PaintMenuBackground(panel, w, h, fraction)
 	fraction = fraction or 1
+	if fraction <= 0 then return end
 
-	ix.util.DrawBlur(panel, fraction * 8, nil, 200)
+	drawBlur(panel, fraction * 8, 200)
 
 	surface.SetDrawColor(6, 4, 5, fraction * 225)
 	surface.DrawRect(0, 0, w, h)
@@ -459,7 +476,7 @@ end
 
 function SKIN:PaintChatboxBackground(panel, w, h)
 	if panel:GetActive() then
-		ix.util.DrawBlur(panel, 6)
+		drawBlur(panel, 6)
 		ui.DrawFill(0, 0, w, h, BLACK, 10, 0.85)
 	end
 

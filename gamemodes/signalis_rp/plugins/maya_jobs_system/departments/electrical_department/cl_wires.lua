@@ -28,6 +28,21 @@ local function AddCurve(points, from, to)
 	end
 end
 
+-- Where the texture is at every point, so it doesn't have to be measured again each time it's drawn
+local function MeasureLine(points)
+	local distance = 0
+	local coordinates = {0}
+
+	for i = 2, #points do
+		distance = distance + points[i]:Distance(points[i - 1])
+		coordinates[i] = distance / 16
+	end
+
+	points.coordinates = coordinates
+
+	return points
+end
+
 local function BuildWire(wire)
 	local corners = {GetEndPosition(wire.a)}
 
@@ -63,16 +78,20 @@ local function BuildWire(wire)
 
 	wire.lines[#wire.lines + 1] = line
 	wire.builtFrom, wire.builtTo = corners[1], corners[#corners]
+	wire.drawMins, wire.drawMaxs = wire.mins - DRAW_MARGIN, wire.maxs + DRAW_MARGIN
+
+	for _, points in ipairs(wire.lines) do
+		MeasureLine(points)
+	end
 end
 
 local function DrawLine(points)
-	local distance = 0
+	local coordinates = points.coordinates
 
 	render.StartBeam(#points)
 
-	for i, point in ipairs(points) do
-		distance = i > 1 and distance + point:Distance(points[i - 1]) or 0
-		render.AddBeam(point, WIRE_WIDTH, distance / 16, WIRE_COLOR)
+	for i = 1, #points do
+		render.AddBeam(points[i], WIRE_WIDTH, coordinates[i], WIRE_COLOR)
 	end
 
 	render.EndBeam()
@@ -90,7 +109,7 @@ function PLUGIN:PostDrawOpaqueRenderables(bDepth, bSkybox)
 			BuildWire(wire)
 		end
 
-		if (!eyePosition:WithinAABox(wire.mins - DRAW_MARGIN, wire.maxs + DRAW_MARGIN)) then continue end
+		if (!eyePosition:WithinAABox(wire.drawMins, wire.drawMaxs)) then continue end
 
 		for _, line in ipairs(wire.lines) do
 			DrawLine(line)
@@ -100,7 +119,7 @@ function PLUGIN:PostDrawOpaqueRenderables(bDepth, bSkybox)
 	if (self.carriedFrom) then
 		local client = LocalPlayer()
 
-		DrawLine({self.carriedFrom, client:EyePos() + client:GetAimVector() * 24 - Vector(0, 0, 12)})
+		DrawLine(MeasureLine({self.carriedFrom, client:EyePos() + client:GetAimVector() * 24 - Vector(0, 0, 12)}))
 	end
 end
 

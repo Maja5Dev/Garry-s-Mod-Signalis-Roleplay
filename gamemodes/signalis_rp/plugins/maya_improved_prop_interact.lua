@@ -212,12 +212,25 @@ if CLIENT then
     local mousePressed = input.IsMouseDown
     local keys = {keyPressed, mousePressed}
 
-    local function sendKeys(keys, keyState)
-        net.Start("propint_keyeval")
+    -- the server remembers them, so they're only sent when one of them changes
+    local function sendKeys(keys, keyState, force)
+        local changed = force
+
         for i = 1, #keys do
             local bind = keys[i]
             -- the convars only say which key it is
-            keyState[i] = (bind[2] == 1 and keyPressed or mousePressed)(bind[1]:GetInt())
+            local pressed = (bind[2] == 1 and keyPressed or mousePressed)(bind[1]:GetInt())
+
+            if keyState[i] ~= pressed then
+                keyState[i] = pressed
+                changed = true
+            end
+        end
+
+        if not changed then return end
+
+        net.Start("propint_keyeval")
+        for i = 1, #keys do
             net.WriteBool(keyState[i])
         end
         net.SendToServer()
@@ -236,6 +249,10 @@ if CLIENT then
 
     net.Receive("propInt:key-cast", function()
         frozen = net.ReadBool()
+
+        if frozen then
+            sendKeys(keyBinds, keyState, true)
+        end
     end)
 
     timer.Create("propInt:keys-tick", 0, 0, function()

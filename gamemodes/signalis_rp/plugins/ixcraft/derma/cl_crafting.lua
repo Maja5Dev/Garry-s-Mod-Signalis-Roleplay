@@ -80,13 +80,16 @@ function PANEL:Init()
 	local leftMargin = self.search:GetDockMargin()
 	self.search:DockMargin(leftMargin, 0, 0, 0)
 
+	-- Every recipe gets a new panel with a model icon, so wait until they stop typing
 	self.search.OnChange = function(this)
-		local text = self.search:GetText():lower()
+		timer.Create("ixCraftingSearch", 0.15, 1, function()
+			if (!IsValid(self) or !self.selected) then return end
 
-		if (self.selected) then
+			local text = self.search:GetText():lower()
+
 			self:LoadRecipes(self.selected.category, text:find("%S") and text or nil)
 			self.scroll:InvalidateLayout()
-		end
+		end)
 	end
 
 	local first = true
@@ -116,6 +119,7 @@ function PANEL:Init()
 		button.DoClick = function(this)
 			if (self.selected != this) then
 				self.selected = this
+				timer.Remove("ixCraftingSearch")
 				self:LoadRecipes(realName)
 				timer.Simple(0.01, function()
 					self.scroll:InvalidateLayout()
@@ -145,11 +149,7 @@ function PANEL:LoadRecipes(category, search)
 	self.scroll:InvalidateLayout(true)
 
 	for uniqueID, recipeTable in SortedPairsByMemberValue(recipes, "name") do
-		if (recipeTable:OnCanSee(LocalPlayer()) == false) then
-			continue
-		end
-
-		if (recipeTable.category == category) then
+		if (recipeTable.category == category and recipeTable:OnCanSee(LocalPlayer()) != false) then
 			if (search and search != "" and !L(recipeTable.name):lower():find(search, 1, true)) then
 				continue
 			end

@@ -29,12 +29,14 @@ function Schema:CanPlayerJoinClass(client, class, info)
 end
 
 
+local colorModify = {
+	["$pp_colour_colour"] = 0.9,
+	["$pp_colour_mulr"] = 0.07,
+	["$pp_colour_brightness"] = -0.03,
+	["$pp_colour_contrast"] = 1.25
+}
+
 function Schema:RenderScreenspaceEffects()
-	local colorModify = {}
-	colorModify["$pp_colour_colour"] = 0.9
-	colorModify["$pp_colour_mulr"] = 0.07
-	colorModify["$pp_colour_brightness"] = -0.03
-	colorModify["$pp_colour_contrast"] = 1.25
 	DrawColorModify(colorModify)
     DrawSharpen(0.3, 0.3)
 end

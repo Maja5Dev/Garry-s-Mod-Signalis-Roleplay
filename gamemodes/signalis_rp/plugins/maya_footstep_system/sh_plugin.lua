@@ -63,59 +63,83 @@ local MAT = BackwardsEnums("MAT_")
 if CLIENT then
     hook.Remove("Tick", "Maya_FootstepSystem_Tick")
 
-    local function FindFootstepSound(mat, surface)
+    local function FindFootstepSounds(mat, surface)
         for _, sndTable in pairs(KANADE_FOOTSTEP_LIST) do
             -- Search by MAT
             if istable(sndTable.mat) then
                 for k,v in pairs(sndTable.mat) do
                     if mat == v then
-                        return sndTable.sounds[math.random(1, #sndTable.sounds)]
+                        return sndTable.sounds
                     end
                 end
 
             elseif sndTable.mat == mat then
-                return sndTable.sounds[math.random(1, #sndTable.sounds)]
+                return sndTable.sounds
             end
 
             -- Search by surface
             if istable(sndTable.surface) then
                 for k,v in pairs(sndTable.surface) do
                     if string.find(surface, v) then
-                        return sndTable.sounds[math.random(1, #sndTable.sounds)]
+                        return sndTable.sounds
                     end
                 end
 
             elseif string.find(surface, sndTable.surface) then
-                return sndTable.sounds[math.random(1, #sndTable.sounds)]
+                return sndTable.sounds
             end
         end
-
-        return nil
     end
+
+    -- the same surface always has the same sounds, so the list is only searched once for each
+    local foundSounds = {}
+
+    local function FindFootstepSound(mat, surface)
+        local key = mat .. " " .. surface
+        local sounds = foundSounds[key]
+
+        if sounds == nil then
+            sounds = FindFootstepSounds(mat, surface) or false
+            foundSounds[key] = sounds
+        end
+
+        return sounds and sounds[math.random(1, #sounds)] or nil
+    end
+
+    local TRACE_START, TRACE_END = Vector(0, 0, 15), Vector(0, 0, -70)
+    local TRACE_MINS, TRACE_MAXS = Vector(-10, -10, -10), Vector(10, 10, 10)
+    local HEAR_DISTANCE = 500 * 500
 
     local function Maya_Footsteps()
         if !(ix.config.Get("FootstepSystemEnabled", true)) then return end
 
-        for _, ply in pairs(player.GetAll()) do
+        local client = LocalPlayer()
+        if !IsValid(client) then return end
+
+        local clientPos = client:GetPos()
+        local time = CurTime()
+
+        for _, ply in ipairs(player.GetAll()) do
+            -- still in the middle of a step. Not a return, that would skip everyone after them and stop the other Tick hooks
+            if (ply.nextstep or 0) > time then continue end
+
+            local pos = ply:GetPos()
+            if pos:DistToSqr(clientPos) >= HEAR_DISTANCE then continue end
+
             local vel = math.Round(ply:GetVelocity():Length())
 
             -- Only do footsteps on non spectator players who are alive and aren't noclipping
-            if ply:Team() != TEAM_SPECTATOR and ply:Alive() and ply:GetMoveType() != MOVETYPE_NOCLIP
-            and vel > 25 and ply:IsOnGround() and ply:GetPos():Distance(LocalPlayer():GetPos()) < 500 then
-               
-                ply.nextstep = ply.nextstep or 0
-                -- not a return, that would skip everyone after them and stop the other Tick hooks
-                if ply.nextstep > CurTime() then continue end
-                
+            if vel > 25 and ply:Team() != TEAM_SPECTATOR and ply:Alive() and ply:GetMoveType() != MOVETYPE_NOCLIP
+            and ply:IsOnGround() then
                 local fvel = math.Clamp(1 - (vel / 100) / 3, 0.22, 2)
-                ply.nextstep = CurTime() + fvel
+                ply.nextstep = time + fvel
 
                 local tr = util.TraceHull({
-                    start = ply:GetPos() + Vector(0,0,15),
-                    endpos = ply:GetPos() + (Angle(90,0,0):Forward() * 70),
+                    start = pos + TRACE_START,
+                    endpos = pos + TRACE_END,
                     filter = ply,
-                    mins = Vector(-10, -10, -10),
-                    maxs = Vector(10, 10, 10)
+                    mins = TRACE_MINS,
+                    maxs = TRACE_MAXS
                 })
                 if !tr.Hit then continue end
                 
@@ -147,7 +171,7 @@ if CLIENT then
                 -- from the traits plugin
                 volume = volume * ply:GetNetVar("traitFootsteps", 1)
 
-                EmitSound(sound, ply:GetPos(), ply:EntIndex(), CHAN_AUTO, math.Clamp(volume, 0, 1), soundLevel, 0, pitch)
+                EmitSound(sound, pos, ply:EntIndex(), CHAN_AUTO, math.Clamp(volume, 0, 1), soundLevel, 0, pitch)
             end
         end
     end

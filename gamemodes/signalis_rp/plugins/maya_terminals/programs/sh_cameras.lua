@@ -165,7 +165,7 @@ else
 				TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
 		end
 
-		draw.SimpleText(camera and camera.name:utf8upper() or "?", "ixTerminalTitle", width / 2, height - 44,
+		draw.SimpleText(camera and PLUGIN:GetUpper(camera.name) or "?", "ixTerminalTitle", width / 2, height - 44,
 			COLOR_PICTURE_TEXT, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
 
 		draw.SimpleText(os.date("%H:%M:%S - %d.%m.%Y"), "ixTerminalText", width - 24, 24, COLOR_PICTURE_TEXT,

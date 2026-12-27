@@ -414,77 +414,84 @@ if CLIENT then
 		end
 	end
 	
-	local allbones
-	local hasGarryFixedBoneScalingYet = false
+	local VECTOR_ONE = Vector(1, 1, 1)
+
+	-- Works out how every bone of the viewmodel should be changed. The parents have to be included by hand,
+	-- because their scale isn't passed on to the bones below them.
+	local function BuildBoneMods(vm, mods)
+		local list = {}
+		local byName = {}
+
+		for i = 0, vm:GetBoneCount() do
+			byName[vm:GetBoneName(i)] = true
+		end
+
+		for name in pairs(byName) do
+			local bone = vm:LookupBone(name)
+			if (!bone) then continue end
+
+			local mod = mods[name]
+			local scale = mod and Vector(mod.scale.x, mod.scale.y, mod.scale.z) or Vector(1, 1, 1)
+			local parent = vm:GetBoneParent(bone)
+
+			while (parent >= 0) do
+				local parentMod = mods[vm:GetBoneName(parent)]
+
+				if (parentMod) then
+					scale = scale * parentMod.scale
+				end
+
+				parent = vm:GetBoneParent(parent)
+			end
+
+			list[#list + 1] = {
+				bone = bone,
+				scale = scale,
+				pos = mod and Vector(mod.pos.x, mod.pos.y, mod.pos.z) or Vector(0, 0, 0),
+				angle = mod and mod.angle or Angle(0, 0, 0)
+			}
+		end
+
+		return list
+	end
 
 	function SWEP:UpdateBonePositions(vm)
 		if self.ViewModelBoneMods then
 			if (!vm:GetBoneCount()) then return end
-			
-			-- !! WORKAROUND !! --
-			-- We need to check all model names :/
-			local loopthrough = self.ViewModelBoneMods
-			if (!hasGarryFixedBoneScalingYet) then
-				allbones = {}
-				for i=0, vm:GetBoneCount() do
-					local bonename = vm:GetBoneName(i)
-					if (self.ViewModelBoneMods[bonename]) then 
-						allbones[bonename] = self.ViewModelBoneMods[bonename]
-					else
-						allbones[bonename] = { 
-							scale = Vector(1,1,1),
-							pos = Vector(0,0,0),
-							angle = Angle(0,0,0)
-						}
-					end
-				end
-				
-				loopthrough = allbones
+
+			local model = vm:GetModel()
+
+			-- this runs every frame, but the result only changes with the model
+			if (!self.boneModList or #self.boneModList == 0 or self.boneModModel != model) then
+				self.boneModList = BuildBoneMods(vm, self.ViewModelBoneMods)
+				self.boneModModel = model
 			end
-			-- !! ----------- !! --
-			
-			for k, v in pairs(loopthrough) do
-				local bone = vm:LookupBone(k)
-				if (!bone) then continue end
-				
-				-- !! WORKAROUND !! --
-				local s = Vector(v.scale.x,v.scale.y,v.scale.z)
-				local p = Vector(v.pos.x,v.pos.y,v.pos.z)
-				local ms = Vector(1,1,1)
-				if (!hasGarryFixedBoneScalingYet) then
-					local cur = vm:GetBoneParent(bone)
-					while(cur >= 0) do
-						local pscale = loopthrough[vm:GetBoneName(cur)].scale
-						ms = ms * pscale
-						cur = vm:GetBoneParent(cur)
-					end
-				end
-				
-				s = s * ms
-				-- !! ----------- !! --
-				
-				if vm:GetManipulateBoneScale(bone) != s then
-					vm:ManipulateBoneScale(bone, s)
+
+			for _, v in ipairs(self.boneModList) do
+				local bone = v.bone
+
+				if vm:GetManipulateBoneScale(bone) != v.scale then
+					vm:ManipulateBoneScale(bone, v.scale)
 				end
 				if vm:GetManipulateBoneAngles(bone) != v.angle then
 					vm:ManipulateBoneAngles(bone, v.angle)
 				end
-				if vm:GetManipulateBonePosition(bone) != p then
-					vm:ManipulateBonePosition(bone, p)
+				if vm:GetManipulateBonePosition(bone) != v.pos then
+					vm:ManipulateBonePosition(bone, v.pos)
 				end
 			end
 		else
 			self:ResetBonePositions(vm)
-		end 
+		end
 	end
-	 
+
 	function SWEP:ResetBonePositions(vm)
 		if (!vm:GetBoneCount()) then return end
 
-		for i=0, vm:GetBoneCount() do
-			vm:ManipulateBoneScale(i, Vector(1, 1, 1))
-			vm:ManipulateBoneAngles(i, Angle(0, 0, 0))
-			vm:ManipulateBonePosition(i, Vector(0, 0, 0))
+		for i = 0, vm:GetBoneCount() do
+			vm:ManipulateBoneScale(i, VECTOR_ONE)
+			vm:ManipulateBoneAngles(i, angle_zero)
+			vm:ManipulateBonePosition(i, vector_origin)
 		end
 	end
 

@@ -87,6 +87,7 @@ if (CLIENT) then
 
 	local intensity = 0
 	local rings, ringAlpha = {}, {}
+	local quads = {} -- only the ones that are on the screen, most of the outer rings isn't
 	local lastWidth, lastHeight
 
 	-- Builds oval rings around the center of the screen, each one slightly more opaque than the last.
@@ -112,14 +113,32 @@ if (CLIENT) then
 			ringAlpha[ring] = fraction * fraction * (3 - 2 * fraction) -- smoothstep, avoids visible borders
 		end
 
+		quads = {}
+
+		for ring = 1, RINGS do
+			local inner, outer = rings[ring - 1], rings[ring]
+
+			for segment = 1, SEGMENTS do
+				local a, b, c, d = inner[segment - 1], outer[segment - 1], outer[segment], inner[segment]
+
+				if (math.max(a.x, b.x, c.x, d.x) > 0 and math.min(a.x, b.x, c.x, d.x) < width
+				and math.max(a.y, b.y, c.y, d.y) > 0 and math.min(a.y, b.y, c.y, d.y) < height) then
+					quads[#quads + 1] = {a, b, c, d, ringAlpha[ring - 1], ringAlpha[ring]}
+				end
+			end
+		end
+
 		lastWidth, lastHeight = width, height
 	end
 
+	local meshPosition, meshTexCoord, meshColor, meshAdvance = mesh.Position, mesh.TexCoord, mesh.Color, mesh.AdvanceVertex
+	local red, green, blue = COLD_COLOR.r, COLD_COLOR.g, COLD_COLOR.b
+
 	local function addVertex(position, alpha)
-		mesh.Position(position)
-		mesh.TexCoord(0, 0, 0)
-		mesh.Color(COLD_COLOR.r, COLD_COLOR.g, COLD_COLOR.b, alpha)
-		mesh.AdvanceVertex()
+		meshPosition(position)
+		meshTexCoord(0, 0, 0)
+		meshColor(red, green, blue, alpha)
+		meshAdvance()
 	end
 
 	function PLUGIN:HUDPaint()
@@ -142,18 +161,16 @@ if (CLIENT) then
 		local alpha = MAX_ALPHA * intensity
 
 		render.SetMaterial(material)
-		mesh.Begin(MATERIAL_QUADS, SEGMENTS * RINGS)
+		mesh.Begin(MATERIAL_QUADS, #quads)
 
-		for ring = 1, RINGS do
-			local inner, outer = rings[ring - 1], rings[ring]
-			local innerAlpha, outerAlpha = ringAlpha[ring - 1] * alpha, ringAlpha[ring] * alpha
+		for i = 1, #quads do
+			local quad = quads[i]
+			local innerAlpha, outerAlpha = quad[5] * alpha, quad[6] * alpha
 
-			for segment = 1, SEGMENTS do
-				addVertex(inner[segment - 1], innerAlpha)
-				addVertex(outer[segment - 1], outerAlpha)
-				addVertex(outer[segment], outerAlpha)
-				addVertex(inner[segment], innerAlpha)
-			end
+			addVertex(quad[1], innerAlpha)
+			addVertex(quad[2], outerAlpha)
+			addVertex(quad[3], outerAlpha)
+			addVertex(quad[4], innerAlpha)
 		end
 
 		mesh.End()

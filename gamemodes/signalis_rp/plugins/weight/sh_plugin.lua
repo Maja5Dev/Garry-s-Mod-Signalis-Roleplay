@@ -194,9 +194,18 @@ if (CLIENT) then
 							surface.SetDrawColor(Schema.ui.black)
 							surface.DrawRect((w - textWidth) * 0.5, 3, textWidth, h - 6)
 						end
+						local lastCarry, bLastImperial
+
 						barT.Think = function()
+							local bImperial = ix.option.Get("imperial", false)
+
 							carry = character:GetData("carry", 0)
-							if (ix.option.Get("imperial", false)) then
+
+							if (carry == lastCarry and bImperial == bLastImperial) then return end
+
+							lastCarry, bLastImperial = carry, bImperial
+
+							if (bImperial) then
 								barT:SetText(math.Round(carry * 2.20462, 2).." lbs / "..math.Round(maxWeight * 2.20462, 2).." lbs")
 							else
 								barT:SetText(math.Round(carry, 2).." kg / "..maxWeight.." kg")

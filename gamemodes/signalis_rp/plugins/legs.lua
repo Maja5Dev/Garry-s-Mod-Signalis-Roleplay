@@ -166,47 +166,47 @@ if (CLIENT) then
 	Legs.ForwardOffset = -24
 
 	function Legs:DoFinalRender()
-	   cam.Start3D(EyePos(), EyeAngles())
-			if (ShouldDrawLegs()) then
-				self.RenderPos = LocalPlayer():GetPos()
+		if (!ShouldDrawLegs()) then return end
 
-				if (LocalPlayer():InVehicle()) then
-					self.RenderAngle = LocalPlayer():GetVehicle():GetAngles()
-					self.RenderAngle:RotateAroundAxis(self.RenderAngle:Up(), 90)
-				else
-					self.BiaisAngles = sharpeye_focus and sharpeye_focus.GetBiaisViewAngles and sharpeye_focus:GetBiaisViewAngles() or LocalPlayer():EyeAngles()
-					self.RenderAngle = Angle(0, self.BiaisAngles.y, 0)
-					self.RadAngle = math.rad(self.BiaisAngles.y)
-					self.ForwardOffset = -22
-					self.RenderPos.x = self.RenderPos.x + math.cos(self.RadAngle) * self.ForwardOffset
-					self.RenderPos.y = self.RenderPos.y + math.sin(self.RadAngle) * self.ForwardOffset
+		cam.Start3D(EyePos(), EyeAngles())
+			self.RenderPos = LocalPlayer():GetPos()
 
-					if (LocalPlayer():GetGroundEntity() == NULL) then
-						self.RenderPos.z = self.RenderPos.z + 8
+			if (LocalPlayer():InVehicle()) then
+				self.RenderAngle = LocalPlayer():GetVehicle():GetAngles()
+				self.RenderAngle:RotateAroundAxis(self.RenderAngle:Up(), 90)
+			else
+				self.BiaisAngles = sharpeye_focus and sharpeye_focus.GetBiaisViewAngles and sharpeye_focus:GetBiaisViewAngles() or LocalPlayer():EyeAngles()
+				self.RenderAngle = Angle(0, self.BiaisAngles.y, 0)
+				self.RadAngle = math.rad(self.BiaisAngles.y)
+				self.ForwardOffset = -22
+				self.RenderPos.x = self.RenderPos.x + math.cos(self.RadAngle) * self.ForwardOffset
+				self.RenderPos.y = self.RenderPos.y + math.sin(self.RadAngle) * self.ForwardOffset
 
-						if (LocalPlayer():KeyDown(IN_DUCK)) then
-							self.RenderPos.z = self.RenderPos.z - 28
-						end
+				if (LocalPlayer():GetGroundEntity() == NULL) then
+					self.RenderPos.z = self.RenderPos.z + 8
+
+					if (LocalPlayer():KeyDown(IN_DUCK)) then
+						self.RenderPos.z = self.RenderPos.z - 28
 					end
 				end
-
-				self.RenderColor = LocalPlayer():GetColor()
-
-				local bEnabled = render.EnableClipping(true)
-					render.PushCustomClipPlane(self.ClipVector, self.ClipVector:Dot(EyePos()))
-						render.SetColorModulation(self.RenderColor.r / 255, self.RenderColor.g / 255, self.RenderColor.b / 255)
-							render.SetBlend(self.RenderColor.a / 255)
-									self.LegEnt:SetRenderOrigin(self.RenderPos)
-									self.LegEnt:SetRenderAngles(self.RenderAngle)
-									self.LegEnt:SetupBones()
-									self.LegEnt:DrawModel()
-									self.LegEnt:SetRenderOrigin()
-									self.LegEnt:SetRenderAngles()
-							render.SetBlend(1)
-						render.SetColorModulation(1, 1, 1)
-					render.PopCustomClipPlane()
-				render.EnableClipping(bEnabled)
 			end
+
+			self.RenderColor = LocalPlayer():GetColor()
+
+			local bEnabled = render.EnableClipping(true)
+				render.PushCustomClipPlane(self.ClipVector, self.ClipVector:Dot(EyePos()))
+					render.SetColorModulation(self.RenderColor.r / 255, self.RenderColor.g / 255, self.RenderColor.b / 255)
+						render.SetBlend(self.RenderColor.a / 255)
+								self.LegEnt:SetRenderOrigin(self.RenderPos)
+								self.LegEnt:SetRenderAngles(self.RenderAngle)
+								self.LegEnt:SetupBones()
+								self.LegEnt:DrawModel()
+								self.LegEnt:SetRenderOrigin()
+								self.LegEnt:SetRenderAngles()
+						render.SetBlend(1)
+					render.SetColorModulation(1, 1, 1)
+				render.PopCustomClipPlane()
+			render.EnableClipping(bEnabled)
 		cam.End3D()
 	end
 

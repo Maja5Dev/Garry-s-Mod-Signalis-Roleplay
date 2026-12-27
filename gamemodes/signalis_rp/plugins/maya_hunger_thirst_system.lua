@@ -237,10 +237,16 @@ if SERVER then
 		end
 	end
 
+	local nextNeedsCheck = 0
+
 	function HandleHungerAndThirst()
+		-- everything in here takes at least a second, no need to look every tick
+		if nextNeedsCheck > CurTime() then return end
+		nextNeedsCheck = CurTime() + 0.1
+
 		if !ix.config.Get("hungerThirstSystemEnabled", true) then return end
 
-		for k,v in pairs(player.GetAll()) do
+		for _, v in ipairs(player.GetAll()) do
 			if v and IsValid(v) and v:Alive() and v:Team() != TEAM_SPECTATOR and v:Team() != FACTION_STAFF and v:Team() != FACTION_ADMIN then
 				local hungerEnabled = v:IsHungerEnabled()
 				local thirstEnabled = v:IsThirstEnabled()

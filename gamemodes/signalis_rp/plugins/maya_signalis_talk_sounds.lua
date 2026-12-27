@@ -27,18 +27,16 @@ if SERVER then
 		if ix.config.Get("SignalisTalkSoundsEnabled", true) and
 		(chatType == "ic" or chatType == "w" or chatType == "y" or chatType == "scream") then
 			-- one sound for every word, longer words get one for every 6 characters
-			local words = {}
+			local soundsLeft = 0
 
 			for _, word in ipairs(string.Explode(" ", message)) do
-				for i = 1, math.max(#word, 1), 6 do
-					table.insert(words, string.sub(word, i, i + 5))
-				end
+				soundsLeft = soundsLeft + math.ceil(math.max(#word, 1) / 6)
 			end
 
 			local pitch, speed = client:GetTalkPitchAndSpeed()
 
 			client.sTalkInfo = {
-				words = words,
+				soundsLeft = soundsLeft,
 				pitch = pitch,
 				speed = speed,
 				chatType = chatType,
@@ -77,11 +75,10 @@ if SERVER then
 
 					PlaySSound(client, client.sTalkInfo.pitch, sndLevel, volume)
 
-					-- remove the first word from the table
-					table.remove(client.sTalkInfo.words, 1)
+					client.sTalkInfo.soundsLeft = client.sTalkInfo.soundsLeft - 1
 
-					-- if the word table is empty, remove the table
-					if #client.sTalkInfo.words == 0 then
+					-- that was the last one
+					if client.sTalkInfo.soundsLeft <= 0 then
 						client.sTalkInfo = nil
 					end
 				end

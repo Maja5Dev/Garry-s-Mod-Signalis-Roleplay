@@ -93,8 +93,17 @@ local function KillAllSounds()
 	end
 end
 
+local closestSignalFrame, closestSignalFrequency, closestSignalResult
+
 -- The signal nearest to the tuned frequency, out of those that reach the player
+-- Every part of the radio asks for it when it's drawn, so it's only searched for once per frame
 function GetClosestSignal()
+	local frame = FrameNumber()
+
+	if closestSignalFrame == frame and closestSignalFrequency == frequency then
+		return closestSignalResult
+	end
+
 	local closestSignal, closestDistance
 	local playerPos = LocalPlayer():GetPos()
 
@@ -106,6 +115,8 @@ function GetClosestSignal()
 			closestDistance = freqDist
 		end
 	end
+
+	closestSignalFrame, closestSignalFrequency, closestSignalResult = frame, frequency, closestSignal
 
 	return closestSignal
 end
@@ -130,6 +141,26 @@ local function GetSignalVolume(sig, freqDist, posDist)
     return sig.strength * posFactor * freqFactor
 end
 
+-- The buttons change it every frame while they're held, the server only needs to know where it ends up
+local pendingFrequencies = {}
+
+local function sendFrequency(invID, frequency)
+	local bWaiting = pendingFrequencies[invID] != nil
+
+	pendingFrequencies[invID] = frequency
+
+	if bWaiting then return end
+
+	timer.Simple(0.1, function()
+		net.Start("ixRadioFrequency")
+			net.WriteUInt(invID, 18)
+			net.WriteUInt(pendingFrequencies[invID], 18)
+		net.SendToServer()
+
+		pendingFrequencies[invID] = nil
+	end)
+end
+
 local function frequencyChanged(panel, frequency)
 	if IsValid(panel) and isnumber(panel.index) then
 		local character = LocalPlayer():GetCharacter()
@@ -140,10 +171,7 @@ local function frequencyChanged(panel, frequency)
 				if items then
 					for k,v in pairs(items) do
 						if v.invID == panel.index then
-							net.Start("ixRadioFrequency")
-								net.WriteUInt(v.invID, 18)
-								net.WriteUInt(frequency, 18)
-							net.SendToServer()
+							sendFrequency(v.invID, frequency)
 							return
 						end
 					end
@@ -202,10 +230,12 @@ local function WhileRadioRunning()
             nextChangeVolume = CurTime() + 0.02
         end
 
-		for k,v in pairs(GetAllSignals()) do
+		local playerPos = LocalPlayer():GetPos()
+
+		for _, v in ipairs(GetAllSignals()) do
 			local freqDist = math.abs(frequency - v.frequency)
 
-			local posDist = LocalPlayer():GetPos():Distance(v.pos)
+			local posDist = playerPos:Distance(v.pos)
 			local posMaxDist = v.posMaxDistance
 			
 			-- If we have a sound and its too far away, stop it
@@ -509,12 +539,27 @@ local function StableRandom(seed)
 	return (math.sin(seed * 12.9898) * 43758.5453) % 1
 end
 
+-- What GetReceivedLines returned last, which stays the same until the next letter is heard
+local received_source, received_lines, received_last_time
+local received_from, received_until = 0, 0
+
 -- The lines heard until the given time of the recording
 -- Also returns the time of the latest letter
-local function GetReceivedLines(time, quality)
+local function GetReceivedLines(time)
+	if received_source == transcription_lines and time >= received_from and time < received_until then
+		return received_lines, received_last_time
+	end
+
 	local received = {}
-	local index = 0
 	local lastTime = 0
+	local from = -math.huge -- the latest time of all letters so far, markers can also go back
+
+	local function Remember(untilTime)
+		received_source, received_lines, received_last_time = transcription_lines, received, lastTime
+		received_from, received_until = from, untilTime
+
+		return received, lastTime
+	end
 
 	for _, line in ipairs(transcription_lines) do
 		local chars = {}
@@ -525,20 +570,18 @@ local function GetReceivedLines(time, quality)
 					received[#received + 1] = table.concat(chars)
 				end
 
-				return received, lastTime
+				return Remember(v.time)
 			end
 
-			local char = v.char
-			index = index + 1
 			lastTime = v.time
-
-			chars[i] = char
+			from = math.max(from, v.time)
+			chars[i] = v.char
 		end
 
 		received[#received + 1] = table.concat(chars)
 	end
 
-	return received, lastTime
+	return Remember(math.huge)
 end
 
 local frequencyTextEntry = nil
@@ -891,6 +934,12 @@ function PANEL:Init()
 				nextFFT = CurTime() + 0.005
 			end
 
+			local signalStrength = 0
+
+			if signal then
+				signalStrength = GetSignalVolume(signal, math.abs(frequency - signal.frequency), LocalPlayer():GetPos():Distance(signal.pos))
+			end
+
 			for k,v in pairs(signalis_bars) do
 				isOdd = !isOdd
 
@@ -898,9 +947,6 @@ function PANEL:Init()
 					local barLength = signal_bar_height
 
 					if signal != nil then
-                        local posDist = LocalPlayer():GetPos():Distance(signal.pos)
-                        local signalStrength = GetSignalVolume(signal, math.abs(frequency - signal.frequency), posDist)
-
 						if recombinedFFTs and recombinedFFTs[num] then
 							barLength = math.Clamp(((recombinedFFTs[num] * 1000) * signalStrength) * 2, signal_bar_height, 120)
 
@@ -949,7 +995,7 @@ function PANEL:Init()
 
 		-- Follows the recording itself, so the letters always match what is being heard
 		time = time or -1
-		local lines, lastTime = GetReceivedLines(time, quality)
+		local lines, lastTime = GetReceivedLines(time)
 		local fontHeight = draw.GetFontHeight("SignalisRadioTranscription")
 		local maxLines = math.max(math.floor((h - fontHeight) / transcription_line_height) + 1, 1)
 		local firstLine = math.max(#lines - maxLines + 1, 1)

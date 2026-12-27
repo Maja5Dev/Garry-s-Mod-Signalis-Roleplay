@@ -18,12 +18,21 @@ local COLOR_UNSET = Color(135, 211, 124)
 
 local DEGREES = 360 / PLUGIN.dialNumbers
 
-local function DrawCircle(x, y, radius, color)
-	local points = {}
+-- Every safe in view draws a few circles per frame, so they all share one table of points
+local circle, points = {}, {}
 
-	for i = 0, 47 do
-		local angle = math.rad(i * 7.5)
-		points[#points + 1] = {x = x + math.cos(angle) * radius, y = y + math.sin(angle) * radius}
+for i = 1, 48 do
+	local angle = math.rad((i - 1) * 7.5)
+
+	circle[i] = {math.cos(angle), math.sin(angle)}
+	points[i] = {x = 0, y = 0}
+end
+
+local function DrawCircle(x, y, radius, color)
+	for i = 1, 48 do
+		local point, unit = points[i], circle[i]
+
+		point.x, point.y = x + unit[1] * radius, y + unit[2] * radius
 	end
 
 	draw.NoTexture()

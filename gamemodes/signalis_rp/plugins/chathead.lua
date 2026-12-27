@@ -114,7 +114,6 @@ if CLIENT then
 			if ply == client then continue end
 
 			if ply.CurrentMsgLines then
-				local maxDist = ix.config.Get("chatRange")
 				local distance = client:GetPos():Distance(ply:GetPos())
 
 				if distance <= ply.CurrentMsgDistance then
@@ -138,6 +137,9 @@ if CLIENT then
 
 					local screenPosition = (drawPos):ToScreen()
 					local x, y = screenPosition.x, screenPosition.y
+
+					-- outlined text is drawn nine times, the lines are at most 500 wide
+					if x < -300 or x > ScrW() + 300 or y < -150 or y > ScrH() + 150 then continue end
 
 					-- copies, the colors are shared with the chat and every text shadow
 					local alpha = 255*(1 - (distance/ply.CurrentMsgDistance))

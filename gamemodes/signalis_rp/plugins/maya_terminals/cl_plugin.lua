@@ -41,6 +41,20 @@ function PLUGIN:DrawScanlines(width, height, alpha)
 	end
 end
 
+local upperTexts = {}
+
+-- For text that is drawn every frame, utf8upper is too slow for that
+function PLUGIN:GetUpper(text)
+	local upper = upperTexts[text]
+
+	if (!upper) then
+		upper = text:utf8upper()
+		upperTexts[text] = upper
+	end
+
+	return upper
+end
+
 -- Goes to the terminal that is open right now
 function PLUGIN:SendTerminalAction(action, a, b)
 	local window = ix.gui.terminal
@@ -145,7 +159,7 @@ function PANEL:Init()
 		surface.DrawRect(0, 0, w, h)
 
 		draw.SimpleText(self:GetTitle(), "ixTerminalTitle", 20, h / 2, COLORS.accent, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-		draw.SimpleText(IsValid(self.terminal) and self.terminal:GetLabel():utf8upper() or "", "ixTerminalText", w - 20, h / 2,
+		draw.SimpleText(IsValid(self.terminal) and PLUGIN:GetUpper(self.terminal:GetLabel()) or "", "ixTerminalText", w - 20, h / 2,
 			COLORS.hint, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
 	end
 
@@ -175,7 +189,7 @@ function PANEL:Init()
 end
 
 function PANEL:GetTitle()
-	return L(self.program and self.program.name or "terminal"):utf8upper()
+	return PLUGIN:GetUpper(L(self.program and self.program.name or "terminal"))
 end
 
 function PANEL:SetContent()

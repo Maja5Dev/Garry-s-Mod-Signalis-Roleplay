@@ -169,12 +169,12 @@ local function PaintHealthStatusMonitor(w, h, healthStatuses)
 
     DrawHealthStatusBox(0, 0, w, h, color, whiteColor)
 
-    local speed = condition == "kahsCritical" and 110 or 55
+    local scroll = CurTime() * (condition == "kahsCritical" and 110 or 55)
     local lastX, lastY = 0, h / 2
     surface.SetDrawColor(255, 255, 255, 120)
 
     for x = 3, w, 3 do
-        local beat = (x + CurTime() * speed) % 96
+        local beat = (x + scroll) % 96
         local y = h / 2
 
         if beat < 6 then y = y - beat * 3
@@ -522,11 +522,13 @@ function OpenHealthStatusView(healthStatuses, target, silent)
         treatmentOption:DockMargin(0, 0, 0, 4)
         treatmentOption:SetHeight(44)
 
+        local optionText = string.upper(v.name) .. (v.count > 1 and " x" .. v.count or "")
+
         treatmentOption.Paint = function(self, w, h)
             DrawHealthStatusBox(0, 0, w, h, bgRowColor, orangeColor)
 
             draw.Text({
-                text = string.upper(v.name) .. (v.count > 1 and " x" .. v.count or ""),
+                text = optionText,
                 font = "HealthStatusView2",
                 pos = {10, h / 2},
                 color = whiteColor,
@@ -567,6 +569,37 @@ function KAHS_SetLocalStatuses(healthStatuses)
     end
 end
 
+-- by status, the server sends new tables whenever something about them changes
+local hudLabels = setmetatable({}, {__mode = "k"})
+
+-- the text next to an icon and how wide it is, only made again when the time left changes
+local function GetHudLabel(v)
+    local seconds = v.stopsIn and IsIdentified(v) and math.max(0, math.Round(v.stopsIn - CurTime())) or nil
+    local language = ix.option.Get("language", "english")
+    local cached = hudLabels[v]
+
+    if cached and cached.seconds == seconds and cached.language == language then
+        return cached.text, cached.width
+    end
+
+    local text = string.upper(L((KAHS_GetStatusDisplay(v))))
+
+    if seconds then
+        text = text .. " " .. string.FormattedTime(seconds, "%02i:%02i")
+    end
+
+    if v.level and IsIdentified(v) then
+        text = text .. " " .. GetLevelText(v)
+    end
+
+    surface.SetFont("HealthStatusView3")
+    local width = surface.GetTextSize(text) + 16
+
+    hudLabels[v] = {text = text, width = width, seconds = seconds, language = language}
+
+    return text, width
+end
+
 -- status icons on the right side of the screen
 hook.Add("HUDPaint", "kahs_status_hud", function()
     local client = LocalPlayer()
@@ -594,18 +627,7 @@ hook.Add("HUDPaint", "kahs_status_hud", function()
                 DrawHealthStatusIcon("infected", x + 32, y + 2, 16, infectedColor)
             end
 
-            local label = string.upper(L((KAHS_GetStatusDisplay(v))))
-
-            if v.stopsIn and IsIdentified(v) then
-                label = label .. " " .. string.FormattedTime(math.max(0, math.Round(v.stopsIn - CurTime())), "%02i:%02i")
-            end
-
-            if v.level and IsIdentified(v) then
-                label = label .. " " .. GetLevelText(v)
-            end
-
-            surface.SetFont("HealthStatusView3")
-            local width = surface.GetTextSize(label) + 16
+            local label, width = GetHudLabel(v)
 
             DrawHealthStatusBox(x - width - 4, y + 12, width, 24, bgFrameColor, color)
             draw.SimpleText(label, "HealthStatusView3", x - 12, y + 24, whiteColor, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)

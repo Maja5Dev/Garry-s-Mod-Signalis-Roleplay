@@ -205,6 +205,8 @@ function PANEL:Init()
 			v:Remove()
 		end
 
+		textPanels = {}
+
 		local textHeight = ScreenScaleH(15) * 1.1
 		local textColor = self.inkPages and examinedTextColor or color_white
 

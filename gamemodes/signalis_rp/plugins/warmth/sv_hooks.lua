@@ -69,6 +69,7 @@ function PLUGIN:WarmthTick(client, character, delta)
 	for _, v in ipairs(entities) do
 		if (self.warmthEntities[v:GetClass()]) then
 			scale = -ix.config.Get("warmthFireScale", 2)
+			break
 		end
 	end
 
