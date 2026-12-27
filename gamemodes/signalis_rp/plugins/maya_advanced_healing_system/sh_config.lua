@@ -279,7 +279,11 @@ Status fields:
 - replika_only: Gestalts can't get it
 - effects: screen effects while you have it, the strongest of each one is used
     desaturate (0-1), vignette (0-1, dark edges), pulse (0-1, red edges in a heartbeat),
-    blur (0-1), sway (view drift in degrees), tint (Color) with tint_amount (0-1)
+    blur (0-1), sway (view drift in degrees), tint (Color) with tint_amount (0-1),
+    frost (1 looks like /Cold, 2.5 is strong, drawn by maya_cold_status.lua), shiver (0-1, shaking in bursts),
+    glow (Color) with glow_amount (0-1, coloured edges), breathe (0-1, dark edges that close in and open up again),
+    drowsy (0-1, eyelids that keep falling, 1 closes them completely), warp (0-1, the view swims),
+    specks (Color) with specks_amount (0-1, small spots that come and go)
 */
 
 -- items that let you diagnose people, the number gets added to your Medical Knowledge for it
@@ -477,7 +481,7 @@ SH_KAHS_HEALTH_STATUSES = {
         reduced_by = {"time"},
         healed_by = {"bandage", "medkit", "repair_spray", "repair_patch"},
         natural_heal_time = 1200,
-        effects = {pulse = 0.15},
+        effects = {pulse = 0.15, glow = Color(255, 110, 30), glow_amount = 0.2},
         serious = KAHS_MILD
     },
 
@@ -500,7 +504,7 @@ SH_KAHS_HEALTH_STATUSES = {
         reduced_by = {"time"},
         healed_by = {"bandage", "medkit", "repair_spray", "repair_patch"},
         natural_heal_time = 1600,
-        effects = {pulse = 0.2},
+        effects = {pulse = 0.2, glow = Color(190, 210, 50), glow_amount = 0.2},
         serious = KAHS_SEMI_SERIOUS
     },
 
@@ -544,7 +548,7 @@ SH_KAHS_HEALTH_STATUSES = {
         dmg_type = DMG_POISON,
         worsened_by = {"morphine", "heroin"},
         reduced_by = {"methadone"},
-        effects = {blur = 0.7, sway = 3, desaturate = 0.3, vignette = 0.4},
+        effects = {blur = 0.7, sway = 3, desaturate = 0.3, vignette = 0.4, breathe = 0.6, drowsy = 0.9},
         serious = KAHS_SERIOUS
     },
 
@@ -569,7 +573,7 @@ SH_KAHS_HEALTH_STATUSES = {
         reduced_by = {"time", "sleeping", "sedative"},
         healed_by = {"morphine", "heroin"},
         natural_heal_time = 1200,
-        effects = {sway = 0.8, desaturate = 0.15},
+        effects = {sway = 0.8, desaturate = 0.15, shiver = 0.6},
         serious = KAHS_SEMI_SERIOUS
     },
 
@@ -591,7 +595,7 @@ SH_KAHS_HEALTH_STATUSES = {
         aim_sway = 0.8,
         reduced_by = {"time", "sleeping"},
         natural_heal_time = 300,
-        effects = {blur = 0.35, sway = 1.2, desaturate = 0.2, tint = Color(255, 200, 150), tint_amount = 0.1},
+        effects = {blur = 0.35, sway = 1.2, desaturate = 0.2, tint = Color(255, 200, 150), tint_amount = 0.1, glow = Color(255, 170, 90), glow_amount = 0.25, warp = 0.4, drowsy = 0.4},
         serious = KAHS_MILD
     },
 
@@ -612,7 +616,7 @@ SH_KAHS_HEALTH_STATUSES = {
         aim_sway = 0.4,
         reduced_by = {"time", "sedative"},
         natural_heal_time = 90,
-        effects = {pulse = 0.35},
+        effects = {pulse = 0.35, shiver = 0.2},
         serious = KAHS_MILD
     },
 
@@ -633,7 +637,7 @@ SH_KAHS_HEALTH_STATUSES = {
         can_kill = false,
         reduced_by = {"time", "sleeping", "adrenaline"},
         natural_heal_time = 240,
-        effects = {blur = 0.2, vignette = 0.25, desaturate = 0.1},
+        effects = {blur = 0.2, vignette = 0.25, desaturate = 0.1, drowsy = 0.7},
         serious = KAHS_MILD
     },
 
@@ -685,7 +689,7 @@ SH_KAHS_HEALTH_STATUSES = {
         health_drop_delay = 0.8,
         stamina_mul = 0.4,
         healed_by = {"medkit"},
-        effects = {vignette = 0.7, pulse = 0.5, blur = 0.4, sway = 1.5},
+        effects = {vignette = 0.5, pulse = 0.5, blur = 0.4, sway = 1.5, breathe = 0.8, specks = Color(225, 228, 220), specks_amount = 0.6},
         serious = KAHS_SERIOUS
     },
 
@@ -712,7 +716,7 @@ SH_KAHS_HEALTH_STATUSES = {
         causes = {pain = 1200},
         reduced_by = {"medkit", "ivbag"},
         natural_heal_time = 1800,
-        effects = {sway = 0.6, desaturate = 0.25},
+        effects = {sway = 0.6, desaturate = 0.25, shiver = 0.4},
         serious = KAHS_SERIOUS
     },
 
@@ -739,7 +743,7 @@ SH_KAHS_HEALTH_STATUSES = {
         reduced_by = {"ivbag"},
         healed_by = {"medkit"},
         natural_heal_time = 1200,
-        effects = {tint = Color(170, 200, 60), tint_amount = 0.15, sway = 1, blur = 0.2},
+        effects = {tint = Color(170, 200, 60), tint_amount = 0.15, sway = 1, blur = 0.2, warp = 0.5},
         serious = KAHS_SERIOUS
     },
 
@@ -768,7 +772,7 @@ SH_KAHS_HEALTH_STATUSES = {
         reduced_by = {"sedative", "levetiracetam"},
         healed_by = {"medkit"},
         natural_heal_time = 600,
-        effects = {sway = 2.5, pulse = 0.3},
+        effects = {sway = 2.5, pulse = 0.3, shiver = 1},
         serious = KAHS_SERIOUS
     },
 
@@ -794,7 +798,7 @@ SH_KAHS_HEALTH_STATUSES = {
         reduced_by = {"ivbag"},
         healed_by = {"medkit"},
         natural_heal_time = 900,
-        effects = {pulse = 0.5, vignette = 0.3, tint = Color(255, 220, 80), tint_amount = 0.12},
+        effects = {pulse = 0.5, vignette = 0.3, tint = Color(255, 220, 80), tint_amount = 0.12, glow = Color(255, 220, 80), glow_amount = 0.35},
         serious = KAHS_SERIOUS
     },
 
@@ -858,7 +862,7 @@ SH_KAHS_HEALTH_STATUSES = {
         aim_sway = 0.8,
         reduced_by = {"time", "sleeping", "paracetamol"},
         natural_heal_time = 600,
-        effects = {blur = 0.5, sway = 1.5, vignette = 0.2},
+        effects = {blur = 0.5, sway = 1.5, vignette = 0.2, warp = 0.6, specks = Color(225, 228, 220), specks_amount = 0.4},
         serious = KAHS_SEMI_SERIOUS
     },
 
@@ -879,7 +883,7 @@ SH_KAHS_HEALTH_STATUSES = {
         reduced_by = {"time", "alcohol", "sleeping", "sedative"},
         healed_by = {"haloperidol"},
         natural_heal_time = 1000,
-        effects = {tint = Color(140, 60, 200), tint_amount = 0.2, sway = 0.5},
+        effects = {tint = Color(140, 60, 200), tint_amount = 0.2, sway = 0.5, warp = 0.5, glow = Color(110, 40, 170), glow_amount = 0.25},
         serious = KAHS_SERIOUS
     },
 
@@ -903,7 +907,7 @@ SH_KAHS_HEALTH_STATUSES = {
         reduced_by = {"time", "bloodbag", "bloodbag_replika"},
         healed_by = {"bandage", "medkit", "repair_spray", "repair_patch"},
         natural_heal_time = 1000,
-        effects = {desaturate = 0.6, vignette = 0.4},
+        effects = {desaturate = 0.6, vignette = 0.3, breathe = 0.4, specks = Color(225, 228, 220), specks_amount = 0.5},
         serious = KAHS_SERIOUS
     },
 
@@ -930,7 +934,7 @@ SH_KAHS_HEALTH_STATUSES = {
         natural_heal_time = 1800,
         -- the chest catches it too, a cough keeps coming back while infected (~1min on average)
         causes = {cough = 600},
-        effects = {tint = Color(170, 200, 60), tint_amount = 0.12, sway = 0.3},
+        effects = {tint = Color(170, 200, 60), tint_amount = 0.12, sway = 0.3, shiver = 0.3, glow = Color(200, 120, 50), glow_amount = 0.2},
         serious = KAHS_SEMI_SERIOUS
     },
 
@@ -956,7 +960,7 @@ SH_KAHS_HEALTH_STATUSES = {
         natural_heal_time = 1800,
         -- coughing is what spreads it the most (~30s on average until it starts)
         causes = {cough = 300},
-        effects = {tint = Color(170, 200, 60), tint_amount = 0.08, sway = 0.2},
+        effects = {tint = Color(170, 200, 60), tint_amount = 0.08, sway = 0.2, shiver = 0.25, glow = Color(200, 120, 50), glow_amount = 0.15},
         serious = KAHS_SEMI_SERIOUS
     },
 
@@ -999,7 +1003,7 @@ SH_KAHS_HEALTH_STATUSES = {
         bleeds = false,
         dmg_type = DMG_DROWN,
         can_kill = true,
-        effects = {vignette = 0.9, desaturate = 0.4, blur = 0.3},
+        effects = {vignette = 0.6, desaturate = 0.4, blur = 0.3, breathe = 0.9, specks = Color(225, 228, 220), specks_amount = 0.5},
         serious = KAHS_SERIOUS
     },
 
@@ -1015,7 +1019,7 @@ SH_KAHS_HEALTH_STATUSES = {
         bleeds = false,
         can_kill = false,
         stamina_mul = 0.8,
-        effects = {vignette = 0.2},
+        effects = {vignette = 0.1, breathe = 0.25},
         serious = KAHS_MILD
     },
 
@@ -1033,7 +1037,7 @@ SH_KAHS_HEALTH_STATUSES = {
         aim_sway = 0.3,
         reduced_by = {"time"},
         natural_heal_time = 120,
-        effects = {tint = Color(150, 200, 245), tint_amount = 0.05},
+        effects = {tint = Color(150, 200, 245), tint_amount = 0.05, frost = 1, shiver = 0.25},
         serious = KAHS_MILD
     },
 
@@ -1051,7 +1055,7 @@ SH_KAHS_HEALTH_STATUSES = {
         can_kill = false,
         stamina_mul = 0.7,
         aim_sway = 0.8,
-        effects = {tint = Color(150, 200, 245), tint_amount = 0.12, vignette = 0.2},
+        effects = {tint = Color(150, 200, 245), tint_amount = 0.12, desaturate = 0.25, frost = 2.5, shiver = 0.7},
         serious = KAHS_SEMI_SERIOUS
     },
 
@@ -1112,7 +1116,7 @@ SH_KAHS_HEALTH_STATUSES = {
         can_kill = false,
         stamina_mul = 0.5,
         aim_sway = 1,
-        effects = {sway = 1},
+        effects = {sway = 1, shiver = 0.6},
         serious = KAHS_SEMI_SERIOUS
     },
 
@@ -1133,7 +1137,7 @@ SH_KAHS_HEALTH_STATUSES = {
         can_kill = false,
         reduced_by = {"time"},
         natural_heal_time = 3000,
-        effects = {tint = Color(90, 255, 90), tint_amount = 0.15},
+        effects = {tint = Color(90, 255, 90), tint_amount = 0.15, specks = Color(190, 255, 170), specks_amount = 1},
         serious = KAHS_SEMI_SERIOUS
     },
 
@@ -1218,7 +1222,7 @@ SH_KAHS_HEALTH_STATUSES = {
         speed_mul = 0.75,
         stamina_mul = 0.7,
         reduced_by = {"time", "sleeping", "sedative"},
-        effects = {blur = 0.4, sway = 1.5, vignette = 0.5},
+        effects = {blur = 0.4, sway = 1.5, vignette = 0.5, warp = 0.6, specks = Color(200, 40, 40), specks_amount = 0.7},
         serious = KAHS_SEMI_SERIOUS
     },
 
@@ -1295,7 +1299,7 @@ SH_KAHS_HEALTH_STATUSES = {
         stamina_mul = 0.75,
         aim_sway = 0.3,
         reduced_by = {"sleeping"},
-        effects = {blur = 0.15, vignette = 0.2, desaturate = 0.1},
+        effects = {blur = 0.15, vignette = 0.2, desaturate = 0.1, drowsy = 0.4},
         serious = KAHS_MILD
     },
 
@@ -1316,7 +1320,7 @@ SH_KAHS_HEALTH_STATUSES = {
         stamina_mul = 0.5,
         aim_sway = 0.6,
         reduced_by = {"sleeping"},
-        effects = {blur = 0.3, vignette = 0.35, desaturate = 0.2},
+        effects = {blur = 0.3, vignette = 0.35, desaturate = 0.2, drowsy = 0.8},
         serious = KAHS_SEMI_SERIOUS
     },
 }

@@ -138,7 +138,7 @@ LANGUAGE = {
 
 	-- options
 	optKahsScreenEffects = "Show health status screen effects",
-	optdKahsScreenEffects = "Blur, colour and view sway from injuries like concussions or blood loss.",
+	optdKahsScreenEffects = "Blur, colour, frost, shivering and view sway from things like concussions, blood loss or freezing.",
 	optKahsStatusMessages = "Show health status messages",
 	optdKahsStatusMessages = "Tells you in chat why you got a new health status."
 }

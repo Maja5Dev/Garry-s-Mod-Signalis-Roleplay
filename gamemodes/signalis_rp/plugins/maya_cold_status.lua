@@ -69,7 +69,7 @@ ix.command.Add("ColdClear", {
 
 if (CLIENT) then
 	local COLD_COLOR = Color(150, 200, 245)
-	local MAX_ALPHA = 25 -- opacity in the very corners, the middle of each edge is roughly a third of this
+	local MAX_ALPHA = 25 -- opacity in the very corners at an intensity of 1 (freezing goes above that), the middle of each edge is roughly a third of this
 	local INNER_RADIUS = 0.75 -- where the effect starts, 0 is the center of the screen and 1 is the edge
 
 	local OUTER_RADIUS = math.sqrt(2) -- reaches the corners
@@ -148,7 +148,10 @@ if (CLIENT) then
 		local bCold = character and client:Alive()
 			and (character:GetData("cold", false) or client:GetLocalVar("facilityCold", false))
 
-		intensity = math.Approach(intensity, bCold and 1 or 0, FrameTime() * 0.5)
+		-- being chilled or freezing looks the same, just stronger the worse it is. From the advanced healing system
+		local frost = KAHS_GetScreenEffect and KAHS_GetScreenEffect("frost") or 0
+
+		intensity = math.Approach(intensity, math.max(bCold and 1 or 0, frost), FrameTime() * 0.5)
 
 		if (intensity <= 0) then return end
 
