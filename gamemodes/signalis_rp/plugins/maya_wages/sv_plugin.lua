@@ -19,7 +19,7 @@ ix.log.AddType("wageSet", function(client, target, wage, payRate, bonus)
 end)
 
 local function Jobs()
-	return ix.plugin.Get("jobs_system")
+	return ix.plugin.Get("maya_jobs_system")
 end
 
 -- net.ReadFloat can give NaN or infinity to a client that sends garbage.

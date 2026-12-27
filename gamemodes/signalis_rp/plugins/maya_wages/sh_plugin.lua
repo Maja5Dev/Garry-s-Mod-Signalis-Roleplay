@@ -8,7 +8,7 @@ PLUGIN.description = "Payroll terminals that pay rationmarks for the job a chara
 PLUGIN.personnelRadius = 512
 
 -- The daily wage of a job by its importance, a job can set its own with `wage = ...` in the jobs config.
--- The JI_ globals come from jobs_system, which Helix loads before this plugin since plugins load alphabetically.
+-- The JI_ globals come from maya_jobs_system, which Helix loads before this plugin since plugins load alphabetically.
 PLUGIN.defaultWages = {
 	[JI_HEAD] = 30,
 	[JI_SENIOR] = 25,
