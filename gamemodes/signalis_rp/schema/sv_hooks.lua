@@ -44,17 +44,8 @@ function Schema:PlayerUse(client, entity)
 end
 
 function Schema:GetFallDamage(client, speed)
-	local mul = 1
-
-	local character = client:GetCharacter()
-	if character then
-		local class = ix.class.GetClass(character.vars.class)
-		if class then
-			mul = class.physical_damage_taken
-		end
-	end
-
-	return (speed - 480) * 0.4 * mul
+	-- how much damage the class takes is handled in EntityTakeDamage, like all of the other physical damage
+	return (speed - 480) * 0.4
 end
 
 function Schema:PlayerLoadout(client)
@@ -81,8 +72,47 @@ end
 function Schema:PlayerNoClip(client)
 end
 
+-- Respawning strips all of the ammo, so it's remembered here and given back in PostPlayerLoadout
+function Schema:PlayerDeath(client)
+	local character = client:GetCharacter()
+	if !character or !ix.config.Get("keepAmmoOnDeath", true) then return end
+
+	client.ixDeathAmmo = {
+		character = character:GetID(),
+		ammo = client:GetAmmo()
+	}
+end
+
+function Schema:PostPlayerLoadout(client)
+	local saved = client.ixDeathAmmo
+	if !saved then return end
+
+	client.ixDeathAmmo = nil
+
+	-- they could have switched to a different character while dead
+	if client:GetCharacter():GetID() != saved.character then return end
+
+	-- a moment later, because equipped weapons change the ammo while they are being given
+	timer.Simple(0, function()
+		if !IsValid(client) or !client:GetCharacter() or client:GetCharacter():GetID() != saved.character then return end
+
+		for id, amount in pairs(saved.ammo) do
+			client:SetAmmo(amount, id)
+		end
+	end)
+end
+
 function Schema:EntityTakeDamage(entity, dmgInfo)
     if IsValid(entity) and entity:IsPlayer() then
+
+		-- fire hurts several times a second, one scream every few seconds is enough
+		if dmgInfo:IsDamageType(DMG_BURN) then
+			if (entity.ixNextBurnPain or 0) > CurTime() then
+				entity.ixNextPain = math.max(entity.ixNextPain or 0, CurTime() + 0.1)
+			else
+				entity.ixNextBurnPain = CurTime() + 3
+			end
+		end
 
 		local dmg_type = dmgInfo:GetDamageType()
 		-- only apply the damage multiplier to physical attacks

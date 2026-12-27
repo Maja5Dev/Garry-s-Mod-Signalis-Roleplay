@@ -34,6 +34,7 @@ function PLUGIN:LoadFonts(font, genericFont)
 end
 
 local chatBorder = 32
+local animationTime = 0.5
 local maxChatEntries = 50
 
 -- radio chatbox history panel

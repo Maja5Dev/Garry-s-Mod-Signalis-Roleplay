@@ -117,7 +117,12 @@ if (SERVER) then
 
 		local character = client:GetCharacter()
 
-		if (!character:IsCombine()) then
+		if (!character) then
+			return
+		end
+
+		-- staff can refill a button that ran out
+		if (!client:IsAdmin() or self:GetStock(buttonID) > 0) then
 			local itemInfo = self.Items[buttonID]
 			local price = itemInfo[3]
 
@@ -143,11 +148,11 @@ if (SERVER) then
 				self:EmitSound("buttons/button2.wav", 50)
 				self.nextUseTime = CurTime() + 1
 			end
-		elseif (self:GetStock(buttonID) == 0) then
+		else
 			self:ResetStock(buttonID)
 
 			client:NotifyLocalized("vendingRestocked")
-			self.nextUsetime = CurTime() + 1
+			self.nextUseTime = CurTime() + 1
 		end
 	end
 

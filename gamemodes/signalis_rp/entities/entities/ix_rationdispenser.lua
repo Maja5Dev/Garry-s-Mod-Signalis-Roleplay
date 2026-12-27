@@ -160,19 +160,27 @@ if (SERVER) then
 		end
 
 		timer.Simple(releaseDelay, function()
+			if (!IsValid(self)) then return end
+
 			ix.item.Spawn(uniqueID, self.dummy:GetPos(), function(item, entity)
-				self.dummy:SetNoDraw(true)
+				if (IsValid(self)) then
+					self.dummy:SetNoDraw(true)
+				end
 			end, self.dummy:GetAngles())
 
 			-- display cooldown notice
 			timer.Simple(releaseDelay, function()
-				self:SetDisplay(5)
+				if (IsValid(self)) then
+					self:SetDisplay(5)
+				end
 			end)
 
 			-- make dispenser usable
 			timer.Simple(releaseDelay + 4, function()
-				self.canUse = true
-				self:SetDisplay(1)
+				if (IsValid(self)) then
+					self.canUse = true
+					self:SetDisplay(1)
+				end
 			end)
 		end)
 	end
@@ -203,6 +211,8 @@ if (SERVER) then
 		self.canUse = false
 
 		timer.Simple(length, function()
+			if (!IsValid(self)) then return end
+
 			self:SetDisplay(1)
 			self.canUse = true
 		end)
@@ -255,14 +265,21 @@ if (SERVER) then
 			self:EmitSound("ambient/machines/combine_terminal_idle2.wav")
 
 			-- check card ration time and dispense if allowed
-			timer.Simple(math.random(1.8, 2.2), function()
-				if (card:GetData("nextRationTime", 0) < os.time()) then
+			timer.Simple(math.Rand(1.8, 2.2), function()
+				if (!IsValid(self)) then return end
+
+				local lastRationTime = card:GetData("nextRationTime", 0)
+
+				if (lastRationTime < os.time()) then
+					-- taken right away, or the same card would work in another dispenser until this one is done
+					card:SetData("nextRationTime", os.time() + ix.config.Get("rationInterval", 1))
+
 					self:SetDisplay(8)
 					self:EmitSound("ambient/machines/combine_terminal_idle3.wav")
 
 					timer.Simple(10.2, function()
-						if (self:StartDispense()) then
-							card:SetData("nextRationTime", os.time() + ix.config.Get("rationInterval", 1))
+						if (!IsValid(self) or !self:StartDispense()) then
+							card:SetData("nextRationTime", lastRationTime)
 						end
 					end)
 				else

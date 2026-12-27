@@ -159,10 +159,6 @@ function SWEP:PrimaryAttack()
 
 			if (state) then
 				self.Owner:EmitSound("Weapon_StunStick.Activate")
-
-				if (CurTime() < self.lastRaiseTime + 1.5) then
-					self.Owner:AddCombineDisplayMessage("@cCivilJudgement")
-				end
 			else
 				self.Owner:EmitSound("Weapon_StunStick.Deactivate")
 			end

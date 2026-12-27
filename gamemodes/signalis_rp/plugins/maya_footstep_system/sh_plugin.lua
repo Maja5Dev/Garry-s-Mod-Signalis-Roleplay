@@ -104,7 +104,8 @@ if CLIENT then
             and vel > 25 and ply:IsOnGround() and ply:GetPos():Distance(LocalPlayer():GetPos()) < 500 then
                
                 ply.nextstep = ply.nextstep or 0
-                if ply.nextstep > CurTime() then return true end
+                -- not a return, that would skip everyone after them and stop the other Tick hooks
+                if ply.nextstep > CurTime() then continue end
                 
                 local fvel = math.Clamp(1 - (vel / 100) / 3, 0.22, 2)
                 ply.nextstep = CurTime() + fvel
@@ -116,14 +117,15 @@ if CLIENT then
                     mins = Vector(-10, -10, -10),
                     maxs = Vector(10, 10, 10)
                 })
-                if !tr.Hit then return end
+                if !tr.Hit then continue end
                 
                 local mat = tr.MatType
                 local surface = util.GetSurfacePropName(tr.SurfaceProps)
                 local sound = FindFootstepSound(mat, surface)
                 
                 if sound == nil then
-                    error("No good sound for surface: " .. surface)
+                    ErrorNoHalt("No good sound for surface: " .. surface .. "\n")
+                    continue
                 end
 
                 local volume = 0.7

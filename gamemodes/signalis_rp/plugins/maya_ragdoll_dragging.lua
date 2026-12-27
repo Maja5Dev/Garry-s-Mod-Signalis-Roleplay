@@ -52,6 +52,9 @@ if SERVER then
         holdEnt.limbPos = phys:GetPos()
         holdEnt.player = ply
 
+        -- bodies can decay while someone is holding them
+        trace.Entity:DeleteOnRemove(holdEnt)
+
         -- Wait a frame before making the entity solid and allowing the player to pick it up
         timer.Simple(0, function()
             if IsValid(holdEnt) and IsValid(ply) then
@@ -64,29 +67,15 @@ if SERVER then
     end
 
     local function DropLimb(ply)
-        if not ply or not ply.holdingLimb then return end
+        if not ply.holdingLimb then return end
+        ply.holdingLimb = false
 
         local holdEnt = ply:GetNWEntity("HoldEntity")
 
-        -- Get the entity the player is holding
-        if not IsValid(holdEnt) or holdEnt:GetClass() ~= "prop_physics" or not holdEnt.weld or not holdEnt.limbPos then 
-            holdEnt = nil
-            ply.holdingLimb = false
-            return 
+        -- removing it lets go of the limb too, the constraint can't exist without it
+        if IsValid(holdEnt) and holdEnt.limbPos then
+            holdEnt:Remove()
         end
-
-        -- Break the weld and make the limb fall to the ground
-        holdEnt.weld:Remove()
-        holdEnt:SetPos(holdEnt.limbPos)
-        holdEnt:SetCollisionGroup(COLLISION_GROUP_NONE)
-        holdEnt:GetPhysicsObject():EnableGravity(true)
-        holdEnt:GetPhysicsObject():Wake()
-
-        -- Remove the invisible entity
-        holdEnt:Remove()
-
-        -- Update the holdingLimb variable
-        ply.holdingLimb = false
     end
 
     hook.Add("KeyPress", "LimbPickup", function(ply, key)
@@ -113,7 +102,7 @@ if SERVER then
 
     hook.Add("AllowPlayerPickup", "AllowPickupLimb", function(ply, obj)
         -- Allow the player to pick up the invisible entity we created
-        if obj:GetClass() == "prop_physics" and obj:GetModel() == "models/props_junk/PopCan01a.mdl" then
+        if obj.limbPos and obj.player == ply then
             return true
         end
     end)
@@ -122,6 +111,9 @@ if SERVER then
         DropLimb(ply)
         ply.holdingLimb = false
     end)
+
+    hook.Add("PlayerDeath", "LimbDrop", DropLimb)
+    hook.Add("PlayerDisconnected", "LimbDrop", DropLimb)
 
     -- Addon: https://steamcommunity.com/sharedfiles/filedetails/?id=2938010635
     -- Creator: https://steamcommunity.com/id/FireFlail

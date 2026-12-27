@@ -28,12 +28,17 @@ ITEM.functions.Use = {
 
 				itemTable:Remove()
 			end, 5, function()
-				client:SetAction()
-
-				target:SetAction()
-				target:SetNetVar("tying")
-
 				itemTable.bBeingUsed = false
+
+				-- either one could have left
+				if (IsValid(client)) then
+					client:SetAction()
+				end
+
+				if (IsValid(target)) then
+					target:SetAction()
+					target:SetNetVar("tying")
+				end
 			end)
 
 			target:SetNetVar("tying", true)
@@ -45,7 +50,7 @@ ITEM.functions.Use = {
 		return false
 	end,
 	OnCanRun = function(itemTable)
-		return !IsValid(itemTable.entity) or itemTable.bBeingUsed
+		return !IsValid(itemTable.entity) and !itemTable.bBeingUsed
 	end
 }
 

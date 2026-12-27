@@ -75,7 +75,9 @@ function PLUGIN:WarmthTick(client, character, delta)
 	-- update character warmth
 	local health = client:Health()
 	local warmth = character:GetWarmth()
-	local newWarmth = math.Clamp(warmth - scale * (delta / ix.config.Get("warmthLossTime", 5)), 0, 100)
+	-- the config is in minutes, delta in seconds
+	local loss = 100 * delta / (ix.config.Get("warmthLossTime", 5) * 60)
+	local newWarmth = math.Clamp(warmth - scale * loss, 0, 100)
 
 	character:SetWarmth(newWarmth)
 

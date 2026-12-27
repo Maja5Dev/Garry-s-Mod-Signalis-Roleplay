@@ -60,7 +60,7 @@ net.Receive("ixLootentEditPropertyTool", function(_, client)
 	if (!IsValid(entity) or client.lootent != entity) then return end
 	local tool = net.ReadString()
 
-	entity:ChangeToolDisplayNameReqAttrib(tool, entity:GetToolDisplayAttribute().name, entity:GetToolDisplayAttribute().requiredAttribute)
+	entity:ChangeToolDisplayNameReqAttrib(tool, entity:GetToolDisplayAttribute().displayName, entity:GetToolDisplayAttribute().requiredAttribute)
 	client:Notify("You have changed the Loot Entity's required tool to '" .. tool .. "'.")
 
 	PLUGIN:SaveLootEntities()
@@ -214,8 +214,8 @@ net.Receive("ixLootentEditPropertyLootTable", function(length, client)
 	local entity = net.ReadEntity()
 
 	if (!IsValid(entity) or client.lootent != entity) then return end
-	local lootTable = net.ReadData(length / 8)
 	local currency = net.ReadUInt(32)
+	local lootTable = net.ReadData(net.ReadUInt(16))
 
 	lootTable = util.Decompress(lootTable)
 
@@ -231,7 +231,7 @@ net.Receive("ixLootentEditPropertyData", function(length, client)
 
 	if (!IsValid(entity) or client.lootent != entity) then return end
 	local data = net.ReadString()
-	local lootTable = net.ReadData(length / 8)
+	local lootTable = net.ReadData(net.ReadUInt(16))
 	lootTable = util.Decompress(lootTable)
 
 	entity:SetDataString(data, lootTable)

@@ -23,6 +23,6 @@ end
 
 function ITEM:GetDescription()
 	return self:GetData("usedup", false)
-		and self.description
-		or "A disposable stun prod that has been used up. It's no longer functional."
+		and "A disposable stun prod that has been used up. It's no longer functional."
+		or self.description
 end

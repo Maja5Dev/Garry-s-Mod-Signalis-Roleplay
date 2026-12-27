@@ -126,7 +126,18 @@ hook.Add("HUDDrawTargetID", "AdvancedHealingSystem_HUDDrawTargetID", function()
             if client:KeyDown(IN_USE) then
                 -- ~2 seconds no matter the fps
                 percentUse = math.Clamp(percentUse + FrameTime() * 50, 1, 100)
-                draw.SimpleText(tostring(math.Round(percentUse)), "ix3D2DMediumFont", ScrW() / 2, ScrH() - 24, clr, TEXT_ALIGN_CENTER, TEXT_ALIGN_BOTTOM)
+
+                -- filled up piece by piece, like the bars in the corner
+                local ui = Schema.ui
+                local x, y, w, h = ScrW() / 2 - 120, ScrH() - 46, 240, 14
+                local filled = (w - 6) * percentUse / 100
+
+                ui.DrawBox(x, y, w, h, ui.black, ui.line, 4)
+                surface.SetDrawColor(clr)
+
+                for offset = 0, filled - 1, 8 do
+                    surface.DrawRect(x + 3 + offset, y + 3, math.min(6, filled - offset), h - 6)
+                end
 
                 if percentUse == 100 then
                     percentUse = 0

@@ -67,7 +67,7 @@ A single ADLR unit can manage and oversee all the administrative tasks for an en
 The Adler is designed to work as a direct counterpart to the Falke Unit, serving as her adjutant by taking care of necessary paperwork and calculations.]]
 }
 
-CLASS_REPLIKA_ADLR = CLASS.index
+CLASS_REPLIKA_ADLR_IMPERIAL = CLASS.index
 
 function CLASS:OnSet(client)
 end

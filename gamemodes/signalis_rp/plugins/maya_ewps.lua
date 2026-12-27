@@ -42,7 +42,7 @@ if SERVER then
     */
 
     hook.Add("OnLoadDatabaseTables", "EWPS_OnLoadDatabaseTables", function()
-        query = mysql:Create("ix_ewps")
+        local query = mysql:Create("ix_ewps")
             query:Create("steamid", "VARCHAR(20) NOT NULL")
             query:Create("init_time", "INT(11) UNSIGNED NOT NULL")
             query:Create("trust_score", "INT(8) UNSIGNED NOT NULL")
@@ -255,7 +255,7 @@ if SERVER then
     end
 
     hook.Add("PostPlayerInitialized", "EWPS_PostPlayerInitialized", function(ply)
-        if !ix.config.Get("QuizModuleEnabled", true) then return end
+        if !ix.config.Get("EWPSEnabled", false) then return end
     
         timer.Simple(1, function()
             if IsValid(ply) then

@@ -20,11 +20,11 @@ function CreateMaxReplikaPerSessionConfigs()
 	end
 end
 
-function NumOfReplika(className)
+function NumOfReplika(className, ignore)
 	local num = 0
 	for k,v in pairs(player.GetAll()) do
 		local character = v:GetCharacter()
-		if character and character.vars.class == className then
+		if v != ignore and character and character.vars.class == className then
 			num = num + 1
 		end
 	end
@@ -39,7 +39,8 @@ function PLUGIN:CanPlayerUseCharacter(client, character)
 	local class = ix.class.GetClass(character.vars.class)
 	if class and class.faction == FACTION_REPLIKA and class.shortName then
 		local max = ix.config.Get("Max"..class.shortName.." PerSession", 5)
-		if NumOfReplika(character.vars.class) >= max then
+		-- their current character is about to be put away
+		if NumOfReplika(character.vars.class, client) >= max then
 			return false, "You can't have more than "..max.." "..class.name.." replikas per session."
 		end
 	end

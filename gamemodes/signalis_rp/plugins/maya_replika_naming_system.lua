@@ -69,8 +69,9 @@ if SERVER then
 
                     -- remove facility name from the character name
                     if facilityName then
-                        if string.find(charName, facilityName) then
-                            charName = string.gsub(charName, facilityName, "")
+                        -- as plain text, a dash in the facility's name would be part of a pattern
+                        if string.find(charName, facilityName, 1, true) then
+                            charName = string.Replace(charName, facilityName, "")
                             
                         elseif ignoreNonFacilityChars then
                             continue

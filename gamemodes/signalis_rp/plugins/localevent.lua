@@ -29,7 +29,11 @@ ix.command.Add("LocalEvent", {
 
 -- Chat registration.
 ix.chat.Register("localevent", {
-	CanHear = ix.config.Get("localEventRange", 560),
+	CanHear = function(self, speaker, listener)
+		local distance = ix.config.Get("localEventDistance", 560)
+
+		return speaker:GetPos():DistToSqr(listener:GetPos()) <= distance * distance
+	end,
 	OnChatAdd = function(self, speaker, text)
 		chat.AddText(Color(255, 255, 0), text)
 	end,

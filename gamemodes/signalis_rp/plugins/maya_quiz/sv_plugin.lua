@@ -68,7 +68,7 @@ local function quizFailed(ply)
                     local banLength = ix.config.Get("QuizModuleBanLength", 120)
                     local niceBanTime = string.NiceTime(banLength * 60)
                     local banText = "Wrongly answered quiz questions too many times. Try again in " .. niceBanTime .. "."
-                    RunConsoleCommand("ulx", "ban", tostring(ply:Nick()), tostring(banLength), banText)
+                    RunConsoleCommand("ulx", "ban", "$" .. ply:SteamID(), tostring(banLength), banText)
                     return
                 end
             else
@@ -101,7 +101,7 @@ hook.Add("PlayerDisconnected", "QuizModule_PlayerDisconnected", function(ply)
         local banLength = ix.config.Get("QuizModuleAfkBanTime", 15)
         local niceBanTime = string.NiceTime(banLength * 60)
         local banText = "You disconnected while in the quiz. Return in " .. niceBanTime .. "."
-        RunConsoleCommand("ulx", "ban", tostring(ply:Nick()), tostring(banLength), banText)
+        RunConsoleCommand("ulx", "banid", ply:SteamID(), tostring(banLength), banText)
     end
 end)
 
@@ -117,7 +117,7 @@ function createAfkLimitTimer(ply)
     timer.Create("quizAfkTimeLimit_" .. ply:SteamID64(), ix.config.Get("QuizModuleMaxNoQuizAfkTime", 200), 1, function()
         if IsValid(ply) then
             local kickText = "Occupied AFK slot"
-            RunConsoleCommand("ulx", "kick", tostring(ply:Nick()), kickText)
+            RunConsoleCommand("ulx", "kick", "$" .. ply:SteamID(), kickText)
         end
     end)
 end
@@ -133,12 +133,12 @@ net.Receive("quizstarted", function(len, ply)
         timer.Remove("quizTimeLimit_" .. ply:SteamID64())
     end
 
-    timer.Create("quizTimeLimit_" .. ply:SteamID64(), ix.config.Get("QuizModuleMaxSpentTimeAnsweringQuestion", 100), 1, function()
+    timer.Create("quizTimeLimit_" .. ply:SteamID64(), ix.config.Get("QuizModuleMaxSpentTimeAnswering", 100), 1, function()
         if IsValid(ply) then
             local banLength = ix.config.Get("QuizModuleAfkBanTime", 15)
             local niceBanTime = string.NiceTime(banLength * 60)
             local banText = "You took too long to answer the quiz. Return in " .. niceBanTime .. "."
-            RunConsoleCommand("ulx", "ban", tostring(ply:Nick()), tostring(banLength), banText)
+            RunConsoleCommand("ulx", "ban", "$" .. ply:SteamID(), tostring(banLength), banText)
         end
     end)
 end)
@@ -168,7 +168,7 @@ net.Receive("quiznofocus", function(len, ply)
     local banLength = ix.config.Get("QuizModuleAfkBanTime", 15)
     local niceBanTime = string.NiceTime(banLength * 60)
     local banText = "You cannot minimize the game. Try again in " .. niceBanTime .. "."
-    RunConsoleCommand("ulx", "ban", tostring(ply:Nick()), tostring(banLength), banText)
+    RunConsoleCommand("ulx", "ban", "$" .. ply:SteamID(), tostring(banLength), banText)
 end)
 
 net.Receive("quizsubmit", function(len, ply)
@@ -181,15 +181,21 @@ net.Receive("quizsubmit", function(len, ply)
         return
     end
 
-    for _, answerTable in pairs(KANADE_QUIZ_ANSWERS) do
-        for k, clientAnswer in pairs(answers) do
-            if clientAnswer.question == answerTable.question then
-                if clientAnswer.answer != answerTable.right_option then
-                    print(ply:Name() .. " has answered question " .. k .. " incorrectly.")
-                    quizFailed(ply)
-                    return
-                end
+    for k, answerTable in ipairs(KANADE_QUIZ_ANSWERS) do
+        local bCorrect = false
+
+        for _, clientAnswer in pairs(answers) do
+            if istable(clientAnswer) and clientAnswer.question == answerTable.question then
+                bCorrect = clientAnswer.answer == answerTable.right_option
+                break
             end
+        end
+
+        -- a question that wasn't sent at all counts as wrong too
+        if !bCorrect then
+            print(ply:Name() .. " has answered question " .. k .. " incorrectly.")
+            quizFailed(ply)
+            return
         end
     end
 

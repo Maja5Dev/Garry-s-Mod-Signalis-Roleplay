@@ -48,4 +48,4 @@ CLASS.medical_knowledge = 0
 CLASS.min_medical_knowledge = 0
 CLASS.max_medical_knowledge = 0
 
-CLASS_GESTALT = CLASS.index
+CLASS_GESTALT_IMPERIAL = CLASS.index

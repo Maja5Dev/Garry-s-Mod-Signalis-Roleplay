@@ -72,7 +72,7 @@ Eules are highly social and get along well with each other as well as most other
 While unfit for combat, their lightweight frame makes them a prime choice for distant facilities where supplies are limited.]]
 }
 
-CLASS_REPLIKA_EULR = CLASS.index
+CLASS_REPLIKA_EULR_IMPERIAL = CLASS.index
 
 function CLASS:OnSet(client)
 end

@@ -22,6 +22,7 @@ function ITEM:CanEquip(client)
 		or character.vars.class == "replika_lstr"
 		or character.vars.class == "replika_star"
 		or character.vars.class == "replika_stcr"
+		or character.vars.class == "replika_stcr_imperial"
 		or character.vars.class == "replika_kncr"
 	) then
 		return true

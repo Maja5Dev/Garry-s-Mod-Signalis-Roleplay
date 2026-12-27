@@ -8,7 +8,8 @@ ix.config.Add("PropInteractEnabled", false, "Whether or to enable improved prop 
 	category = "Improved Prop interact"
 })
 
-ix.config.Add("PropInteractSensitivity", true, "Changes prop interact sensitivity.", nil, {
+ix.config.Add("PropInteractSensitivity", 1, "Changes prop interact sensitivity.", nil, {
+	data = {min = 0.1, max = 5, decimals = 1},
 	category = "Improved Prop interact"
 })
 
@@ -152,6 +153,8 @@ if SERVER then
             local entity = traceForEntity(ply)
             if IsValid(entity) then
                 timer.Simple(0, function()
+                    if not IsValid(entity) or not IsValid(ply) then return end
+
                     entity:Use(ply, ply, USE_SET)
                     hook.Run("PlayerUse", ply, entity)
                 end)
@@ -172,8 +175,8 @@ if SERVER then
                 local mouseX, mouseY = command:GetMouseX(), command:GetMouseY()
                 local ang = iprop[3]
 
-                ang:RotateAroundAxis(Vector(0, 0, 1), mouseX * ix.config.Get("PropInteractSensitivity", true) / multiplier)
-                ang:RotateAroundAxis(Vector(0, -1, 0), mouseY * ix.config.Get("PropInteractSensitivity", true) / multiplier)
+                ang:RotateAroundAxis(Vector(0, 0, 1), mouseX * ix.config.Get("PropInteractSensitivity", 1) / multiplier)
+                ang:RotateAroundAxis(Vector(0, -1, 0), mouseY * ix.config.Get("PropInteractSensitivity", 1) / multiplier)
 
                 return ang
             end
@@ -213,7 +216,8 @@ if CLIENT then
         net.Start("propint_keyeval")
         for i = 1, #keys do
             local bind = keys[i]
-            keyState[i] = bind[1]:GetInt()
+            -- the convars only say which key it is
+            keyState[i] = (bind[2] == 1 and keyPressed or mousePressed)(bind[1]:GetInt())
             net.WriteBool(keyState[i])
         end
         net.SendToServer()

@@ -8,7 +8,8 @@ function meta:IsFemale()
 		local class = ix.class.GetClass(character.vars.class)
 
 		if self:IsReplika() then
-			return character.vars.class != "replika_adlr"
+			-- the imperial one too
+			return !string.find(character.vars.class, "adlr", 1, true)
 		end
 
 		if class then
@@ -27,7 +28,10 @@ function meta:IsFemale()
 end
 
 function meta:IsReplika()
-	return self:Team() == FACTION_REPLIKA or string.find(self:GetCharacter().vars.class:lower(), "replika")
+	if self:Team() == FACTION_REPLIKA then return true end
+
+	local character = self:GetCharacter()
+	return character != nil and string.find((character.vars.class or ""):lower(), "replika") != nil
 end
 
 function meta:GetPitch()
@@ -35,13 +39,8 @@ function meta:GetPitch()
 	if character then
 		local class = ix.class.GetClass(character.vars.class)
 
-		if character.vars.faction == "replika" then
-			return class.talkPitch or 100
-		end
-
-		if character.vars.faction == "gestalt" then
-			return character.vars.pitch or 100
-		end
+		-- some classes have a voice, everyone else picked theirs
+		return class and class.talkPitch or character.vars.pitch or 100
 	end
 
 	return 100
@@ -52,13 +51,8 @@ function meta:GetTalkPitchAndSpeed()
 	if character then
 		local class = ix.class.GetClass(character.vars.class)
 
-		if character.vars.faction == "replika" then
-			return class.talkPitch, class.talkSpeed or 1
-		end
-
-		if character.vars.faction == "gestalt" then
-			return character.vars.pitch or 100, character.vars.talkspeed or 1
-		end
+		return class and class.talkPitch or character.vars.pitch or 100,
+			class and class.talkSpeed or character.vars.talkspeed or 1
 	end
 
 	return 100, 1
@@ -79,10 +73,6 @@ function meta:IsBioresonant()
 	end
 
 	return false
-end
-
-function meta:IsReplika()
-	return self:Team() == FACTION_REPLIKA or string.find(self:GetCharacter().vars.class:lower(), "replika")
 end
 
 function meta:IsStaff()

@@ -3,35 +3,35 @@ local quizPanel = nil
 local alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 surface.CreateFont("quizQuestionFont", {
-    font = "Roboto",
+    font = "Bahnschrift",
     size = math.max(ScreenScale(12), 28),
     extended = true,
     weight = 500
 })
 
 surface.CreateFont("quizOptionFont", {
-    font = "Roboto",
+    font = "Bahnschrift",
     size = math.max(ScreenScale(9), 18),
     extended = false,
     weight = 500
 })
 
 surface.CreateFont("quizFirstInfoFont", {
-    font = "Roboto",
+    font = "Bahnschrift",
     size = math.max(ScreenScale(9), 18),
     extended = false,
     weight = 500
 })
 
 surface.CreateFont("quizSubmitFont", {
-    font = "Roboto",
+    font = "Bahnschrift",
     size = math.max(ScreenScale(10), 24),
     extended = false,
     weight = 500
 })
 
 surface.CreateFont("quizFailedFont", {
-    font = "Roboto",
+    font = "Bahnschrift",
     size = math.max(ScreenScale(11), 26),
     extended = false,
     weight = 500
@@ -39,6 +39,20 @@ surface.CreateFont("quizFailedFont", {
 
 if quizFrame then
     quizFrame:Remove()
+end
+
+local BUTTON_OFF = Color(30, 26, 27)
+
+-- the same boxes as in the other menus, see schema/cl_skin.lua
+local function drawButton(w, h, bActive, bHovered)
+    local ui = Schema.ui
+    local color = ix.config.Get("color")
+
+    if bActive then
+        ui.DrawBox(0, 0, w, h, bHovered and color or Color(color.r * 0.7, color.g * 0.7, color.b * 0.7), ui.white, 8)
+    else
+        ui.DrawBox(0, 0, w, h, bHovered and BUTTON_OFF or ui.black, bHovered and ui.white or ui.line, 8)
+    end
 end
 
 local sentNoFocus = 0
@@ -82,7 +96,7 @@ function ShowQuizFailedNotification()
             text = "You have failed the quiz. Try again.",
             font = "quizFailedFont",
             pos = {w / 2, h / 2 - 20},
-            color = Color(255, 0, 0, 255),
+            color = ix.config.Get("color"),
             xalign = TEXT_ALIGN_CENTER,
             yalign = TEXT_ALIGN_CENTER
         })
@@ -90,7 +104,7 @@ function ShowQuizFailedNotification()
             text = "The clock is ticking.",
             font = "quizFailedFont",
             pos = {w / 2, h / 2 + 20},
-            color = Color(255, 0, 0, 255),
+            color = ix.config.Get("color"),
             xalign = TEXT_ALIGN_CENTER,
             yalign = TEXT_ALIGN_CENTER
         })
@@ -145,7 +159,7 @@ function OpenAreYouSureToStartPanel()
         net.SendToServer()
     end
     yesButton.Paint = function(self, w, h)
-        draw.RoundedBox(4, 0, 0, w, h, Color(255, 0, 0, 100))
+        drawButton(w, h, true, self:IsHovered())
     end
 end
 
@@ -197,13 +211,7 @@ function generateButtons()
                 end
             end
             optionButton.Paint = function(self, w, h)
-                if KANADE_QUIZ_QUESTIONS[currentQuestion].answer == option then
-                    draw.RoundedBox(4, 0, 0, w, h, Color(255, 0, 0, 100))
-                elseif self:IsHovered() then
-                    draw.RoundedBox(4, 0, 0, w, h, Color(35, 35, 35, 150))
-                else
-                    draw.RoundedBox(4, 0, 0, w, h, Color(25, 25, 25, 100))
-                end
+                drawButton(w, h, KANADE_QUIZ_QUESTIONS[currentQuestion].answer == option, self:IsHovered())
             end
             table.insert(optionList, optionButton)
 
@@ -307,15 +315,9 @@ function generateButtons()
         net.SendToServer()
     end
     submitButton.Paint = function(self, w, h)
-        if currentQuestion == 0 or submitAvailable or KANADE_QUIZ_QUESTIONS[currentQuestion].answer then
-            if self:IsHovered() then
-                draw.RoundedBox(4, 0, 0, w, h, Color(255, 0, 0, 150))
-            else
-                draw.RoundedBox(4, 0, 0, w, h, Color(245, 0, 0, 100))
-            end
-        else
-            draw.RoundedBox(4, 0, 0, w, h, Color(25, 25, 25, 100))
-        end
+        local bReady = currentQuestion == 0 or submitAvailable or KANADE_QUIZ_QUESTIONS[currentQuestion].answer != nil
+
+        drawButton(w, h, bReady, bReady and self:IsHovered())
     end
     scrollPanel:AddItem(submitButton)
     table.insert(optionList, submitButton)
@@ -332,6 +334,9 @@ function generateButtons()
         leaveButton:SetTextColor(color_white)
         leaveButton.OnCursorEntered = function()
             LocalPlayer():EmitSound("Helix.Rollover")
+        end
+        leaveButton.Paint = function(self, w, h)
+            drawButton(w, h, false, self:IsHovered())
         end
         leaveButton.DoClick = function()
             RunConsoleCommand("disconnect")
@@ -362,7 +367,21 @@ function OpenQuizModule()
     quizFrame:SetDeleteOnClose(true)
     quizFrame:MakePopup()
     quizFrame.Paint = function(self, w, h)
-        draw.RoundedBox(0, 0, 0, w, h, Color(0, 0, 0, 255))
+        local ui = Schema.ui
+
+        surface.SetDrawColor(0, 0, 0, 255)
+        surface.DrawRect(0, 0, w, h)
+
+        ui.DrawCrosses(w, h, 64, 18)
+        ui.DrawSigil(w / 2, h / 6, h * 0.12, 110)
+
+        if currentQuestion > 0 then
+            draw.SimpleText(string.format("%02d / %02d", currentQuestion, #KANADE_QUIZ_QUESTIONS), "quizSubmitFont", w / 2, h * 0.315,
+                ix.config.Get("color"), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+        end
+    end
+    quizFrame.PaintOver = function(self, w, h)
+        Schema.ui.DrawScanlines(0, 0, w, h, 45)
     end
 
     hook.Add("Tick", "QuizModule_Tick", function(ply, text)
@@ -396,6 +415,7 @@ function OpenQuizModule()
     local quizPanel = vgui.Create("DPanel", quizFrame)
     quizPanel:SetPos(0, ScrH() / 3)
     quizPanel:SetSize(ScrW(), ScrH() / 2)
+    quizPanel:SetPaintBackground(false)
 
     scrollPanel = vgui.Create("DScrollPanel", quizPanel)
     scrollPanel:Dock(FILL)
@@ -404,6 +424,7 @@ function OpenQuizModule()
     questionPanel = vgui.Create("DPanel", scrollPanel)
     questionPanel:Dock(FILL)
     questionPanel:DockPadding(16, 64, 16, 32)
+    questionPanel:SetPaintBackground(false)
 
     local questionLabel = vgui.Create("DPanel", questionPanel)
     questionLabel:Dock(TOP)

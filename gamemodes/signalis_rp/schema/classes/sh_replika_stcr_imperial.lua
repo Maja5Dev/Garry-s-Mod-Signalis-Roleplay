@@ -75,7 +75,7 @@ One of the tallest Replika models thanks to their extended legs, Storks figurati
 Their tough, no-nonsense demeanor, though sometimes described as brutal and even cruel, makes them the perfect fit as unwavering sentinels of order.]]
 }
 
-CLASS_REPLIKA_STCR = CLASS.index
+CLASS_REPLIKA_STCR_IMPERIAL = CLASS.index
 
 function CLASS:OnSet(client)
 end

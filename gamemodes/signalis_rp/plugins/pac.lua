@@ -296,6 +296,8 @@ else
 
 		-- For safe progress, I skip one frame.
 		timer.Simple(0.01, function()
+			if (!IsValid(entity)) then return end
+
 			if (class == "prop_ragdoll") then
 				if (entity:GetNetVar("player")) then
 					entity.RenderOverride = function()

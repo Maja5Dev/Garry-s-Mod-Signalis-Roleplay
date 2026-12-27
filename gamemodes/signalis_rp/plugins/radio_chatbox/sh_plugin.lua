@@ -78,7 +78,8 @@ if (CLIENT) then
 		if (chat_class != nil) then
 			if (ix.config.Get("enableRadioChatbox") == false) then
 				radiocheck = false
-			elseif ((chat_class.uniqueID == "radio") or (chat_class.uniqueID == "radio_yell") or (chat_class.uniqueID == "radio_whisper")) then
+			elseif ((chat_class.uniqueID == "radio") or (chat_class.uniqueID == "radio_yell") or (chat_class.uniqueID == "radio_whisper")
+			or (chat_class.uniqueID == "module_radio")) then
 				radiocheck = true
 			end
 		end

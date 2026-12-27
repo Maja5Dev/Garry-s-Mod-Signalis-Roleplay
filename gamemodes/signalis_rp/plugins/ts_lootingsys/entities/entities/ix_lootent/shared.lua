@@ -26,9 +26,13 @@ function ENT:SetupDataTables()
 end
 
 function ENT:GetLootTable(json)
-	local loot = util.Decompress(self.lootTable or "")
+	local loot = util.Decompress(self.lootTable or "") or ""
 	
-	return json and loot or util.JSONToTable(loot != "" and loot or "[]")
+	if (json) then
+		return loot != "" and loot or "[]"
+	end
+
+	return util.JSONToTable(loot != "" and loot or "[]")
 end
 
 function ENT:GetDataString()
@@ -50,6 +54,7 @@ function ENT:GetDataString()
 		lootTime = self:GetLootTime(),
 		attributeAmount = self:GetAttributeAmount(),
 		requiredAttribute = self:GetToolDisplayAttribute().requiredAttribute,
+		requiredAttributeAmount = self:GetRequiredAttributeAmount()
 	}
 
 	return util.TableToJSON(data)

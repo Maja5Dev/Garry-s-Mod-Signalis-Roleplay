@@ -353,22 +353,22 @@ function playSound(target,voiceprefix,sending,distance,radioType) -- Fun new fun
 			-- Walkie talkie sounds
 			if radioType == "walkietalkie" or radioType == "duplexwalkie" or radioType == "hybridwalkie" then
 				target:EmitSound("extendedradio/start11.wav",range,100 - 20*distance, 0.5*volume)
-				timer.Simple(0.05, function() target:EmitSound("extendedradio/walkiestart1.wav", range, 110, volume) end)
-				timer.Simple(0.7, function() target:EmitSound("extendedradio/end11.wav", range, math.random(115,120),volume) end)
+				timer.Simple(0.05, function() if IsValid(target) then target:EmitSound("extendedradio/walkiestart1.wav", range, 110, volume) end end)
+				timer.Simple(0.7, function() if IsValid(target) then target:EmitSound("extendedradio/end11.wav", range, math.random(115,120),volume) end end)
 			-- Regular radio sounds
 			else--if radioType == "duplexradio" or radioType == "handheld_radio" then
 				target:EmitSound(voiceprefix.."1"..".wav", range, pitchmodAlt,0.2)
-				timer.Simple(0.05, function() target:EmitSound("extendedradio/walkiestart1.wav", range, 110, volume) end)
-				timer.Simple(0.7, function() target:EmitSound(voiceprefix.."1"..".wav", range, pitchmodAlt2,volume) end)
-				timer.Simple(0.77, function() target:EmitSound(voiceprefix.."1"..".wav", range, pitchmodAlt2,volume) end)
+				timer.Simple(0.05, function() if IsValid(target) then target:EmitSound("extendedradio/walkiestart1.wav", range, 110, volume) end end)
+				timer.Simple(0.7, function() if IsValid(target) then target:EmitSound(voiceprefix.."1"..".wav", range, pitchmodAlt2,volume) end end)
+				timer.Simple(0.77, function() if IsValid(target) then target:EmitSound(voiceprefix.."1"..".wav", range, pitchmodAlt2,volume) end end)
 			end
 		else
 			if radioType == "walkietalkie" or radioType == "duplexwalkie" or radioType == "hybridwalkie" then
-				timer.Simple(0.3,function() target:EmitSound("extendedradio/walkieend1.wav",range,110 - 20*distance, 0.3) end)
-				timer.Simple(0.1,function() target:EmitSound("extendedradio/end22.wav",range,110 - 20*distance, 0.2) end)
+				timer.Simple(0.3,function() if IsValid(target) then target:EmitSound("extendedradio/walkieend1.wav",range,110 - 20*distance, 0.3) end end)
+				timer.Simple(0.1,function() if IsValid(target) then target:EmitSound("extendedradio/end22.wav",range,110 - 20*distance, 0.2) end end)
 			else--if radioType == "duplexradio" or radioType == "handheld_radio" then
 				target:EmitSound(voiceprefix..whichnoise..".wav", range, pitchmod,0.2)
-				timer.Simple(0.3,function() target:EmitSound("extendedradio/walkieend1.wav",range,110 - 20*distance, 0.3) end)
+				timer.Simple(0.3,function() if IsValid(target) then target:EmitSound("extendedradio/walkieend1.wav",range,110 - 20*distance, 0.3) end end)
 			end
 		end
 	end
@@ -392,6 +392,7 @@ function endChatter(listener, distance, radioType)
 			distFrac = 0
 		end
 
+		local prefix
 		local pickOne = {"npc/metropolice/vo/off","npc/combine_soldier/vo/off"}
 			if (distFrac <= 0.33) then
 				prefix = pickOne[1]
@@ -812,7 +813,7 @@ function PLUGIN:OverwriteClasses()
 			local models = {quadratic,logarithmic,hybrid,lowest}
 			local distModel = models[ix.config.Get("radioDecayModel",3)]
 
-			frac = math.max(0, (maxScaleGarbleFrac * distModel )) -- Original garbling fraction
+			local frac = math.max(0, (maxScaleGarbleFrac * distModel )) -- Original garbling fraction
 
 			--print("original frac ",frac)
 			--print("new frac ",numTraces(speaker,LocalPlayer(),frac))
@@ -859,6 +860,7 @@ function PLUGIN:OverwriteClasses()
 			if (ix.config.Get("garbleRadio",true)) then text = mangleString(text, frac) else text = text end -- Garbling happens here
 
 			-- Callsign handling
+			local name
 			if ((ix.config.Get("enableCallsigns",true)) and (data.callsign) and (data.callsign != "")) then
 				name = data.callsign
 			else
@@ -1299,6 +1301,11 @@ function PLUGIN:OverwriteClasses()
 				end
 			end
 
+			-- Replikas talk through their module, unless one of these radios is switched on
+			if (!enabl and Schema:GetRadioModule(client)) then
+				return Schema:SendModuleRadio(client, message)
+			end
+
 			-- DUPLEX RADIO STUFF
 			local bRepeater = false
 			--local duplex = inventory:HasItem("duplexradio")
@@ -1613,6 +1620,10 @@ function PLUGIN:OverwriteClasses()
 					end
 				end
 
+				if !itemTable then
+					return "@radioNotOn"
+				end
+
 				if itemTable.walkietalkie then
 					client:Notify("You cannot directly change the frequency of this radio.")
 				elseif itemTable:GetData("duplex",itemTable.duplex) and !notSame then
@@ -1717,6 +1728,10 @@ function PLUGIN:OverwriteClasses()
 							break
 						end
 					end
+				end
+
+				if !itemTable then
+					return "@radioNotOn"
 				end
 
 				if itemTable.walkietalkie then
@@ -1879,8 +1894,8 @@ function PLUGIN:OverwriteClasses()
 				for k, v in ipairs(radios) do
 					if (v:GetData("enabled", false) and v:GetData("active")) then
 						itemTable = v
-						chan = v.data.channel
-						if chan == 4 then chan = 1 else chan = chan+1 end
+						-- channels are compared as text everywhere
+						chan = tostring((tonumber(v:GetData("channel", "1")) or 1) % 4 + 1)
 						--active = true
 						break
 					end
@@ -2055,6 +2070,7 @@ function PLUGIN:OverwriteClasses()
 
 				if (self:TableLength(radios) > 0) then
 					local found = false
+					local legal = false
 					for k,v in pairs(radios) do
 						if (v:GetData("enabled",false) and v:GetData("active",true)) then
 							-- Toggles broadcasting
@@ -2272,7 +2288,7 @@ function PLUGIN:LoadRadioRepeaters()
 		repeater:SetAngles(v[2])
 		repeater:Spawn()
 		repeater:SetEnabled(v[3])
-		repeater:SetOutputFreq(v[4])
+		repeater:SetInputFreq(v[4])
 		repeater:SetOutputFreq(v[5])
 	end
 end

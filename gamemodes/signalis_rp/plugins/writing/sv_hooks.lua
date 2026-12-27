@@ -224,22 +224,30 @@ end)
 
 
 -- cards
+-- what the edit window can change, with the same maximum lengths
+local cardFields = {
+	name = 20,
+	issued = 18
+}
+
 netstream.Hook("ixCardSet", function(client, itemID, dataName, text)
 	local character = client:GetCharacter()
 	local item = ix.item.instances[itemID]
 
+	if (!cardFields[dataName] or !isstring(text)) then return end
+
 	if (character and item and item.base == "base_id_cards") then
 		local charId = item:GetData("charId", nil)
-		local charName = item:GetData(dataName, nil)
+		local charName = item:GetData("name", nil)
 
         if (charId and charId == character:GetID())
-        || (charName and charName == character:GetName())
+        || (!charId and charName and charName == character:GetName())
 		|| client:IsAdmin()
         || client:IsUserGroup("operator")
         || client:IsUserGroup("moderator")
         || client:IsUserGroup("gamemaster")
         then
-            item:SetData(dataName, string.Trim(text))
+            item:SetData(dataName, string.Trim(utf8.force(text)):utf8sub(1, cardFields[dataName]))
 			item:SetData("charId", charId)
         end
 	end

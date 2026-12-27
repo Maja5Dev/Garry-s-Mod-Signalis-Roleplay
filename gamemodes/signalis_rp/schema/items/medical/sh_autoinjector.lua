@@ -87,6 +87,11 @@ ITEM.functions.Equip = {
 	end
 }
 
+function ITEM:CanTransfer(oldInventory, newInventory)
+	-- the same as the other modules, or it would still be equipped in someone else's inventory
+	return !(newInventory and self:GetData("equip"))
+end
+
 function ITEM:OnRemoved()
 	if (self.invID != 0 and self:GetData("equip")) then
 		self.player = self:GetOwner()
@@ -96,7 +101,9 @@ function ITEM:OnRemoved()
 end
 
 hook.Add("EntityTakeDamage", "AutoinjectorPreventDeath", function(target, dmginfo)
-	if target:IsPlayer() and target:IsReplika() then
+	-- it's for system failure, not for every scratch
+	if target:IsPlayer() and target:Alive() and target:GetCharacter() and target:IsReplika()
+	and dmginfo:GetDamage() >= target:Health() then
         local items = target:GetCharacter():GetInventory():GetItems()
 
         for _, v in pairs(items) do

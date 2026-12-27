@@ -21,37 +21,16 @@ if CLIENT then
 	})	
 
 	function PLUGIN:MessageReceived(client, info)
-		local flexBones = {
-			"jaw_drop",
-			"left_part",
-			"right_part",
-			"left_mouth_drop",
-			"right_mouth_drop",
-			"lower_lip",
-			"right_stretcher",
-			"left_stretcher",
-			"right_funneler",
-			"left_funneler",
-			"right_puckerer",
-			"left_puckerer",
-			"bite"
-		}
-
-		local hasAllBones = true
-
-		for k, v in ipairs(flexBones) do
-			if client:GetFlexIDByName(v) == nil then 
-				hasAllBones = false
-				break 
-			end
-		end
+		-- the console and events don't have a head
+		if !IsValid(client) then return end
 
 		-- Language lines are drawn like the plain chat type they were spoken as, so they get its color and range.
 		local languages = ix.plugin.Get("maya_languages")
 		local languageMode = languages and languages.chatModes[info.chatType]
 		local chatType = languageMode or info.chatType
 
-		if chatType == "ic" or chatType == "y" or chatType == "w" or chatType == "scream" or chatType == "radio_eavesdrop" or chatType == "radio" then
+		if chatType == "ic" or chatType == "y" or chatType == "w" or chatType == "scream" or chatType == "radio_eavesdrop" or chatType == "radio"
+		or chatType == "module_radio_eavesdrop" or chatType == "module_radio" then
 			--if client == LocalPlayer() or !(ix.option.Get("chatHeadsEnabled", true)) or client:GetNoDraw() then return end
 			if !(ix.option.Get("chatHeadsEnabled", true)) or client:GetNoDraw() then return end
 
@@ -69,85 +48,34 @@ if CLIENT then
 
 			local lines = ix.util.WrapText(text, 500, font)
 
-			client.TotalMsgLines = lines
-			client.LastMessageTime = CurTime()
-
 			client.CurrentMsgColor = type(typeClass) == "table" and (typeClass.GetColor and typeClass:GetColor(client, info.text) or typeClass.color) or ix.config.Get("chatColor")
 			client.CurrentMsgFont = font
-
-			local totalTime = 0
-
-			if #client.TotalMsgLines > 3 then
-				totalTime = ((#client.TotalMsgLines - #client.TotalMsgLines%3)/3)*10
-				totalTime = totalTime + math.floor(math.Clamp(#table.concat(client.TotalMsgLines, "", #client.TotalMsgLines - 3)*0.1, 3, 10))
-			else
-				totalTime = math.floor(math.Clamp(#table.concat(client.TotalMsgLines, "")*0.1, 3, 10))
-			end
-
-			client.CurrentMsgLines = {}
-
 
 			-- ix.chat.Register turns a number CanHear into a function and keeps the squared range in .range.
 			client.CurrentMsgDistance = typeClass.range and math.sqrt(typeClass.range) or ix.config.Get("chatRange")
 
-			local time = client.LastMessageTime
-		
-			timer.Remove("MessageDisplayCycles")
-			if #client.CurrentMsgLines > 3 then 
-				timer.Create("MessageDisplayCycles", 10, math.ceil(#lines/3), function()
-					if client.LastMessageTime != time then timer.Remove("MessageDisplayCycles") return end 
-					client.CurrentMsgLines = {}
-					if timer.RepsLeft("MessageDisplayCycles") == 0 then
-						client.CurrentMsgLines = client.TotalMsgLines
-						timer.Simple(math.floor(math.Clamp(#table.concat(client.TotalMsgLines, "")*0.1, 3, 10)), function()
-							if client.LastMessageTime == time and IsValid(client) then 
-								client.CurrentMsgLines = nil
-							end
-						end)
+			client.MsgLines = lines
 
-						client.CurrentMsgLines[1] = table.remove(client.TotalMsgLines, 1)
-						client.CurrentMsgLines[2] = table.remove(client.TotalMsgLines, 1)
-						client.CurrentMsgLines[3] = table.remove(client.TotalMsgLines, 1)
-					else
-						client.CurrentMsgLines[1] = table.remove(client.TotalMsgLines, 1)
-						client.CurrentMsgLines[2] = table.remove(client.TotalMsgLines, 1)
-						client.CurrentMsgLines[3] = table.remove(client.TotalMsgLines, 1)
-					end
-				end)
-			else
-				timer.Simple(math.floor(math.Clamp(#table.concat(client.TotalMsgLines, "")*0.1, 3, 10)), function()
-					if client.LastMessageTime == time and IsValid(client) then 
-						client.CurrentMsgLines = nil
-					end
-				end)
-				client.CurrentMsgLines[1] = table.remove(client.TotalMsgLines, 1)
-				client.CurrentMsgLines[2] = table.remove(client.TotalMsgLines, 1)
-				client.CurrentMsgLines[3] = table.remove(client.TotalMsgLines, 1)
+			-- three lines at a time, until there are none left or they say something else
+			local function showNext()
+				if !IsValid(client) or client.MsgLines != lines then return end
 
+				if #lines == 0 then
+					client.CurrentMsgLines = nil
+					return
+				end
+
+				local page = {}
+
+				for i = 1, math.min(#lines, 3) do
+					page[i] = table.remove(lines, 1)
+				end
+
+				client.CurrentMsgLines = page
+				timer.Simple(math.Clamp(#table.concat(page, "") * 0.1, 3, 10), showNext)
 			end
 
-			/*
-			local numCycles = totalTime + math.random(5, 10)
-			local closeTimes = {}
-
-			for i=1, numCycles do
-				closeTimes[i] = (totalTime/numCycles)*i
-
-			end
-			
-			for i=1, numCycles - 1 do
-				local negative = (math.random(2) == 2) and i != 1
-				local offset = (totalTime/numCycles)*math.Rand(0, 0.2)
-				closeTimes[i] = closeTimes[i] + (negative and offset*-1 or offset)
-				
-			end
-
-			for i = 1, numCycles do
-				closeTimes[i] = closeTimes[i] + client.LastMessageTime 
-			end
-			*/
-
-			client.MsgCloseTimes = closeTimes
+			showNext()
 		end
 	end
 
@@ -195,6 +123,12 @@ if CLIENT then
 					
 					if (bone) then
 						drawPos = ply:GetBonePosition(bone)
+
+						-- the bones aren't always there while sitting, then this is the position of the feet
+						if drawPos == ply:GetPos() then
+							drawPos = ply:EyePos()
+						end
+
 						drawPos.z = drawPos.z + 10
 					else
 						local bottomBound, topBound = ply:GetModelBounds()
@@ -205,10 +139,10 @@ if CLIENT then
 					local screenPosition = (drawPos):ToScreen()
 					local x, y = screenPosition.x, screenPosition.y
 
-					local drawColor = ply.CurrentMsgColor
-					local outlineColor = color_black
-					drawColor.a = 255*(1 - (distance/ply.CurrentMsgDistance))
-					outlineColor.a = drawColor.a
+					-- copies, the colors are shared with the chat and every text shadow
+					local alpha = 255*(1 - (distance/ply.CurrentMsgDistance))
+					local drawColor = ColorAlpha(ply.CurrentMsgColor, alpha)
+					local outlineColor = ColorAlpha(color_black, alpha)
 
 					--draw.SimpleTextOutlined(ply.LastMessage, "ixChatFont", x, y, ix.config.Get("chatColor"), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER, 1, color_black)
 					for k, text in ipairs(ply.CurrentMsgLines) do

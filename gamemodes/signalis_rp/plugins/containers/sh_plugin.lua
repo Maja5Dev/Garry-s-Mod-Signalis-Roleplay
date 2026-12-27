@@ -168,6 +168,11 @@ if (SERVER) then
 		end
 
 		local entity = net.ReadEntity()
+
+		if (!IsValid(entity) or !entity.PasswordAttempts) then
+			return
+		end
+
 		local steamID = client:SteamID()
 		local attempts = entity.PasswordAttempts[steamID]
 

@@ -69,11 +69,15 @@ ITEM.functions.Slice = {
 	
 					if (breadSlice) then
 						for i=1, sliceableInto[2] - 1 do
-							inventory:Add(sliceableInto[1])
+							-- no space left, so it falls on the floor
+							if (!inventory:Add(sliceableInto[1])) then
+								ix.item.Spawn(sliceableInto[1], ply)
+							end
 						end
 						return true
 					end
-	
+
+					ply:NotifyLocalized("noFit")
 					return false
 				end
 			end

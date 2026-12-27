@@ -18,8 +18,9 @@ function ENT:Initialize()
 	self:SetTimer(5)
 	self:SetMinPlayers(1)
 	self:SetDesiredItemCount(1)
-	self:SetInventoryWidth(6)
-	self:SetInventoryHeight(3)
+	-- set before spawning when it's loaded from the save
+	self:SetInventoryWidth(self.savedWidth or 6)
+	self:SetInventoryHeight(self.savedHeight or 3)
 	self:SetLootTime(3)
 	self:ChangeToolDisplayNameReqAttrib("", "Lootable Entity", "None")
 	self:ChangeDescAttribute("An entity that you can loot items from.", "None")
@@ -27,7 +28,9 @@ function ENT:Initialize()
 	self:SetAttributeAmount(0)
 	self:SetRequiredAttributeAmount(0)
 
-	ix.inventory.New(0, "lootent:6x3", function(inventory)
+	ix.inventory.New(0, "lootent:" .. self:GetInventoryWidth() .. "x" .. self:GetInventoryHeight(), function(inventory)
+		if (!IsValid(self)) then return end
+
 		inventory.vars.isBag = true
 		inventory.vars.isContainer = true
 
@@ -100,7 +103,7 @@ function ENT:Use(activator)
 end
 
 function ENT:SetLootTable(lootTable)
-	lootTable = util.Compress(lootTable)
+	lootTable = util.Compress(lootTable or "[]")
 
 	self.lootTable = lootTable
 end
@@ -114,7 +117,7 @@ function ENT:ChangeTimer(time)
 		timer.Remove("LootentTimer" .. entIndex)
 	end
 
-	timer.Create("LootentTimer" .. entIndex, time * 60, 0, function()
+	timer.Create("LootentTimer" .. entIndex, math.max(time, 1) * 60, 0, function()
 		if (!IsValid(self)) then return end
 		if (#player.GetAll() < self:GetMinPlayers()) then return end
 
@@ -122,12 +125,13 @@ function ENT:ChangeTimer(time)
 
 		local inventory = self:GetInventory()
 
-		if (inventory) then
-			for k, _ in pairs(inventory:GetItems()) do
-				inventory:Remove(k)
-			end
+		-- it's created by the database, so it can take a moment
+		if (!inventory) then return end
+
+		for k, _ in pairs(inventory:GetItems()) do
+			inventory:Remove(k)
 		end
-		
+
 		local lootTable = self:GetLootTable()
 		local desiredItems = self:GetDesiredItemCount()
 		local currency = self:GetCurrency()
@@ -140,7 +144,8 @@ function ENT:ChangeTimer(time)
 			end
 		end
 
-		for i = 1, desiredItems do
+		-- nothing set up yet, it can still have money
+		for i = 1, #registeredItems > 0 and desiredItems or 0 do
 			local uniqueID = registeredItems[math.random(1, #registeredItems)]
 
 			inventory:Add(uniqueID)
@@ -216,6 +221,7 @@ function ENT:SetDataString(data, lootTable)
 	self:ChangeLootInfo(data.lootPhrase, data.lootSound)
 	self:SetLootTime(data.lootTime)
 	self:SetAttributeAmount(data.attributeAmount)
+	self:SetRequiredAttributeAmount(data.requiredAttributeAmount or 0)
 
 	self:PhysicsInit(SOLID_VPHYSICS)
 

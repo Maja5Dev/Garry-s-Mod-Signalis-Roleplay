@@ -6,7 +6,7 @@ local PANEL = {}
 
 function PANEL:Init()
 	if (IsValid(PLUGIN.panel)) then
-		return
+		PLUGIN.panel:Remove()
 	end
 
 	local character = LocalPlayer():GetCharacter()

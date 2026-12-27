@@ -92,11 +92,8 @@ net.Receive("ixCustomItemConfirm", function(_, client)
 
 	local uniqueID = PickUniqueID(draft.width, draft.height)
 
-	local ok = pcall(function()
-		character:GetInventory():Add(uniqueID, 1, draft)
-	end)
-
-	if (ok) then
+	-- gives back false when there is no room for it
+	if (character:GetInventory():Add(uniqueID, 1, draft)) then
 		client:NotifyLocalized("ixCustomItemCreated", draft.name)
 	else
 		client:NotifyLocalized("ixCustomItemInvalid", "inventory rejected the item (probably no fitting slot)")

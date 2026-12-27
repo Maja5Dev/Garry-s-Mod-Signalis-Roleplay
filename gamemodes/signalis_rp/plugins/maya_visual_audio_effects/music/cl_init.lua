@@ -63,6 +63,8 @@ local function PlayMusicTrack(fileName, defaultLength, volume)
     end
 
     if sound then
+        -- it still counts as playing after the track has ended, and would not start again
+        sound:Stop()
         sound:PlayEx(volume or 1, 100)
 
         -- Detect the duration of the track using SoundDuration

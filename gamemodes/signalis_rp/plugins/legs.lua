@@ -303,7 +303,10 @@ if (CLIENT) then
 		end
 	end
 
-	function PLUGIN:PostDrawTranslucentRenderables()
+	function PLUGIN:PostDrawTranslucentRenderables(bDepth, bSkybox)
+		-- runs again for the skybox, once is enough
+		if (bDepth or bSkybox) then return end
+
 		 if (LocalPlayer() and !LocalPlayer():InVehicle()) then
 			Legs:DoFinalRender()
 		end

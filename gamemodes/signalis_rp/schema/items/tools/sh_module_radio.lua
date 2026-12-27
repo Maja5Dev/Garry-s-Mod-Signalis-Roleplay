@@ -48,7 +48,8 @@ else
 
 	net.Receive("ixRadioEnabled", function(len, client)
 		local invID = net.ReadUInt(18)
-		local frequency = net.ReadUInt(18)
+		-- the same limits as the panel
+		local frequency = math.Clamp(net.ReadUInt(18), 50000, 250000)
 		local enabled = net.ReadBool()
 	
 		if isnumber(invID) and isbool(enabled) then
@@ -69,7 +70,8 @@ else
 
 	net.Receive("ixRadioFrequency", function(len, client)
 		local invID = net.ReadUInt(18)
-		local frequency = net.ReadUInt(18)
+		-- the same limits as the panel
+		local frequency = math.Clamp(net.ReadUInt(18), 50000, 250000)
 	
 		if isnumber(invID) and isnumber(frequency) then
 			local character = client:GetCharacter()

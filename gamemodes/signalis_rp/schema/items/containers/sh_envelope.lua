@@ -111,7 +111,7 @@ ITEM.functions.combine = {
 		return false
 	end,
 	OnCanRun = function(item, data)
-        if !item:GetData("sealed", false) then return false end
+        if item:GetData("sealed", false) then return false end
 
 		local index = item:GetData("id", "")
 

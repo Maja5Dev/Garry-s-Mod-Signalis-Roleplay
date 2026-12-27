@@ -58,7 +58,8 @@ if CLIENT then
 
     -- keyboard sound
     hook.Add("ChatTextChanged", "ChatTextChangedSound", function(text)
-        surface.PlaySound("signalis_keyboard_tap")
+        -- surface.PlaySound only takes files, not sound scripts
+        LocalPlayer():EmitSound("signalis_keyboard_tap")
     end)
 
     --cigarette sounds

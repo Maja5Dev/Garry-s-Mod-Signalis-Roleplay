@@ -1,7 +1,7 @@
 
 PLUGIN.name = "Signalis Talk Sounds"
 PLUGIN.author = "Maya"
-PLUGIN.description = "Adds hunger & thirst."
+PLUGIN.description = "Plays the signalis text sound while people talk."
 PLUGIN.license = [[meow]]
 
 ix.config.Add("SignalisTalkSoundsEnabled", true, "Enable the signalis talk sounds", nil, {
@@ -26,19 +26,12 @@ if SERVER then
 	local function OnTalk(client, chatType, message, anonymous)
 		if ix.config.Get("SignalisTalkSoundsEnabled", true) and
 		(chatType == "ic" or chatType == "w" or chatType == "y" or chatType == "scream") then
-			-- split the message into a table of words
-			local words = string.Explode(" ", message)
-			-- then split words that are longer than 6 chars into separate table entries by 5 chars
-			for i = 1, #words do
-				if #words[i] > 6 then
-					local newWords = {}
-					for j = 1, #words[i], 6 do
-						table.insert(newWords, string.sub(words[i], j, j + 5))
-					end
-					table.remove(words, i)
-					for j = 1, #newWords do
-						table.insert(words, i + j - 1, newWords[j])
-					end
+			-- one sound for every word, longer words get one for every 6 characters
+			local words = {}
+
+			for _, word in ipairs(string.Explode(" ", message)) do
+				for i = 1, math.max(#word, 1), 6 do
+					table.insert(words, string.sub(word, i, i + 5))
 				end
 			end
 
@@ -57,6 +50,11 @@ if SERVER then
 	local function OnTick()
 		if ix.config.Get("SignalisTalkSoundsEnabled", true) then
 			for _, client in ipairs(player.GetAll()) do
+				-- the dead don't finish their sentences
+				if client.sTalkInfo and !client:Alive() then
+					client.sTalkInfo = nil
+				end
+
 				if client.sTalkInfo and client.sTalkInfo.next < CurTime() then
 					local speed = ix.config.Get("SignalisTalkSoundsSpeed", 0.075) * (2 - client.sTalkInfo.speed)
 					client.sTalkInfo.next = CurTime() + speed
@@ -91,8 +89,7 @@ if SERVER then
 		end
 	end
 
-	if ix.config.Get("SignalisTalkSoundsEnabled", true) then
-		hook.Add("PostPlayerSay", "SignalisTalkSounds_PostPlayerSay", OnTalk)
-		hook.Add("Tick", "SignalisTalkSounds_Tick", OnTick)
-	end
+	-- both check the config themselves, so it can be turned on without a restart
+	hook.Add("PostPlayerSay", "SignalisTalkSounds_PostPlayerSay", OnTalk)
+	hook.Add("Tick", "SignalisTalkSounds_Tick", OnTick)
 end

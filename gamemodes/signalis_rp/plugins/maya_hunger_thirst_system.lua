@@ -72,6 +72,10 @@ ix.config.Add("Too thirsty", TOO_THIRSTY, "Amount of thirst at which the player 
 	category = "Hunger And Thirst"
 })
 
+ix.config.Add("hungerThirstResetOnDeath", true, "Whether people respawn fed and hydrated", nil, {
+	category = "Hunger And Thirst"
+})
+
 local player_meta = FindMetaTable("Player")
 
 -- unsorted and gamemaster characters are off by default
@@ -266,7 +270,7 @@ if SERVER then
 						dealNeedDamage(v, DMG_CLUB)
 					end
 
-					v.hunger = v.hunger - ix.config.Get("Hunger decay amount", HUNGER_DECAY_AMOUNT)
+					v.hunger = math.max(v.hunger - ix.config.Get("Hunger decay amount", HUNGER_DECAY_AMOUNT), 0)
 				end
 
 				if thirstEnabled and v.nextThirstCheck < CurTime() then
@@ -284,7 +288,7 @@ if SERVER then
 						dealNeedDamage(v, DMG_ENERGYBEAM)
 					end
 
-					v.thirst = v.thirst - ix.config.Get("Thirst decay amount", THIRST_DECAY_AMOUNT)
+					v.thirst = math.max(v.thirst - ix.config.Get("Thirst decay amount", THIRST_DECAY_AMOUNT), 0)
 				end
 
 				if v.nextHungerUpdate < CurTime() then
@@ -304,6 +308,19 @@ if SERVER then
 		client.nextHungerCheck = nil
 		client.nextThirstCheck = nil
 		client.nextHungerUpdate = 0
+	end
+
+	-- helix goes back to the last saved values when they respawn, so those have to change too
+	function PLUGIN:PlayerDeath(client)
+		local character = client:GetCharacter()
+		if !character or !ix.config.Get("hungerThirstSystemEnabled", true) then return end
+
+		if ix.config.Get("hungerThirstResetOnDeath", true) then
+			client:ResetHungerAndThirst()
+		end
+
+		character:SetData("hunger", client.hunger, true)
+		character:SetData("thirst", client.thirst, true)
 	end
 end
 

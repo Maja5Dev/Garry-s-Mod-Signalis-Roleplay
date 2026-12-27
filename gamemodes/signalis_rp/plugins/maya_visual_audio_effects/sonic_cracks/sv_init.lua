@@ -92,29 +92,21 @@
 		for k, v in pairs(player.GetAll()) do
 			local DistanceFromLine, LinePos = util.DistanceToLine(Trace.StartPos, Trace.HitPos, v:GetShootPos())
 
-			for i = 1, data.Num do
-				if InRange_sv(ent, v) then
-					net.Start("soniccracks")
-						if (IsNotBehindWall_sv(ent, v)) then
-							net.WriteString(bulletCrack)
-							net.WriteVector(LinePos)
-							--v:ViewPunch(Angle(math.random(-0.1, 0.1), math.random(-0.1, 0.1), math.random(-0.1, 0.1)))
-						else
-							net.WriteString(bulletCrack)
-							net.WriteVector(LinePos)
-						end
-					net.Send(v)
+			-- once per shot, a shotgun's pellets would all make the same sound at the same spot
+			if v == ent then continue end
 
-				elseif not InRange_sv(ent, v) then
-					if (DistanceFromLine >= range_Theshold) then
-						if (v != ent) then
-							net.Start("soniccracks_dist")
-								net.WriteString("sonic_Crack.Distant")
-								net.WriteVector(LinePos)
-							net.Send(v)
-						end
-					end
-				end
+			if DistanceFromLine >= range_Theshold then
+				net.Start("soniccracks_dist")
+					net.WriteString("sonic_Crack.Distant")
+					net.WriteVector(LinePos)
+				net.Send(v)
+
+			-- too close to the shooter to hear anything but the gun
+			elseif v:GetPos():Distance(ent:GetPos()) >= range_Theshold then
+				net.Start("soniccracks")
+					net.WriteString(bulletCrack)
+					net.WriteVector(LinePos)
+				net.Send(v)
 			end
 		end
 	end

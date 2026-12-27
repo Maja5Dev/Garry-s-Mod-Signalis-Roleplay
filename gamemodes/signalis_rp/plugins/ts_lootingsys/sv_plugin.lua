@@ -30,6 +30,9 @@ ix.log.AddType("closeLootent", function(client, ...)
 end, FLAG_NORMAL)
 
 function PLUGIN:SaveLootEntities()
+	-- spawning them saves too, halfway through loading that would leave out the rest
+	if (self.bLoading) then return end
+
 	local data = {}
 
 	for _, v in ipairs(ents.FindByClass("ix_lootent")) do
@@ -61,11 +64,14 @@ function PLUGIN:SaveLootEntities()
 end
 
 function PLUGIN:LoadLootEntities()
+	self.bLoading = true
+
 	for _, v in ipairs(ix.data.Get("lootEntities") or {}) do
 		local entity = ents.Create("ix_lootent")
 
 		entity:SetPos(v.pos)
 		entity:SetAngles(v.ang)
+		entity.savedWidth, entity.savedHeight = v.invWidth, v.invHeight
 		entity:Spawn()
 
 		entity:SetModel(v.model)
@@ -80,8 +86,6 @@ function PLUGIN:LoadLootEntities()
 
 		entity:ChangeToolDisplayNameReqAttrib(v.tool, v.name, v.requiredAttribute)
 		entity:ChangeDescAttribute(v.desc, v.attribute)
-		entity:SetInventoryWidth(v.invWidth)
-		entity:SetInventoryHeight(v.invHeight)
 		entity:SetMinPlayers(v.minPlayers)
 		entity:SetLootTable(v.loot)
 		entity:SetDesiredItemCount(v.itemCount)
@@ -92,4 +96,6 @@ function PLUGIN:LoadLootEntities()
 		entity:SetAttributeAmount(v.attributeAmount)
 		entity:SetRequiredAttributeAmount(v.requiredAttributeAmount)
 	end
+
+	self.bLoading = false
 end

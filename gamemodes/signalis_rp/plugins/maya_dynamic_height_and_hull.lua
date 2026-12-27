@@ -78,6 +78,7 @@ if SERVER then
 		
 		local height = 64
 		local camheight = -1
+		local bone, attach
 		local entity = ents.Create("base_anim")
 		entity:SetModel((ply.outfitter_mdl_help or ply:GetModel()))
 		entity:ResetSequence(entity:LookupSequence("idle_all_01"))
@@ -321,7 +322,7 @@ if CLIENT then
 		local hullcrouch = Vector(math.Round(CLAMPSIZE(height / 4.5)), math.Round(CLAMPSIZE(height / 4.5)), math.Round(ccamheight > height / 1.83214558 and ccamheight + 3 or height / 1.83214558))
 		
 		if timer.Exists("DynamicCameraSetupHullFix"..LocalPlayer():EntIndex()) then
-			timer.Destroy("DynamicCameraSetupHullFix"..LocalPlayer():EntIndex())
+			timer.Remove("DynamicCameraSetupHullFix"..LocalPlayer():EntIndex())
 		end
 		timer.Create("DynamicCameraSetupHullFix"..LocalPlayer():EntIndex(), 2.5, 1, function()
 			LocalPlayer():SetHull(hullmin, hullmax)

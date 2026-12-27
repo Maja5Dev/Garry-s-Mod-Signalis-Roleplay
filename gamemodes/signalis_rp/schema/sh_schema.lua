@@ -12,6 +12,7 @@ ix.util.Include("sh_commands.lua")
 
 ix.util.Include("cl_fft.lua")
 ix.util.Include("cl_radio_transcriptions.lua")
+ix.util.Include("cl_skin.lua")
 ix.util.Include("cl_hooks.lua")
 ix.util.Include("sh_chat.lua")
 ix.util.Include("sh_hooks.lua")
@@ -88,7 +89,8 @@ do
 		chat.AddText(self.color, string.format(self.format, speaker:Name(), text))
 	end
 
-	ix.chat.Register("radio", CLASS)
+	-- its own name, the extended radio plugin has a "radio" for handheld radios
+	ix.chat.Register("module_radio", CLASS)
 end
 
 do
@@ -105,7 +107,7 @@ do
 	end
 
 	function CLASS:CanHear(speaker, listener)
-		if (ix.chat.classes.radio:CanHear(speaker, listener)) then
+		if (ix.chat.classes.module_radio:CanHear(speaker, listener)) then
 			return false
 		end
 
@@ -118,7 +120,7 @@ do
 		chat.AddText(self.color, string.format(self.format, speaker:Name(), text))
 	end
 
-	ix.chat.Register("radio_eavesdrop", CLASS)
+	ix.chat.Register("module_radio_eavesdrop", CLASS)
 end
 
 do
@@ -190,6 +192,7 @@ function CanSuicide(item)
 	and (
 		character.vars.class == "replika_fklr" or
 		character.vars.class == "replika_stcr" or
+		character.vars.class == "replika_stcr_imperial" or
 		character.vars.class == "replika_kncr"
 	)  then
 		return false

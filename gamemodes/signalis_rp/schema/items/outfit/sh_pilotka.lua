@@ -40,6 +40,7 @@ function ITEM:CanEquipOutfit(client)
     local character = client:GetCharacter()
     if character and (
         character.vars.class == "replika_eulr" or
+        character.vars.class == "replika_eulr_imperial" or
         character.vars.class == "replika_lstr" or
         client:GetModel() == "models/voxaid/alina/alina_pm.mdl"
    ) then

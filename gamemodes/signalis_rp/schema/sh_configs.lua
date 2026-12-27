@@ -6,6 +6,14 @@ ix.currency.plural = "rationmarks"
 ix.config.SetDefault("scoreboardRecognition", true)
 ix.config.SetDefault("maxAttributes", 60)
 
+-- the look of the menus, see cl_skin.lua
+ix.config.SetDefault("color", Color(204, 51, 0))
+ix.config.SetDefault("font", "Bahnschrift")
+
+ix.config.Add("keepAmmoOnDeath", true, "Whether characters keep the ammo they had loaded on them when they die.", nil, {
+	category = "characters"
+})
+
 ix.config.Add("rationTokens", 20, "The amount of rationmarks that a person will get from a ration", nil, {
 	data = {min = 0, max = 1000},
 	category = "economy"

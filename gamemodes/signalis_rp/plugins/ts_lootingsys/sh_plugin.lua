@@ -43,6 +43,7 @@ properties.Add("lootent_edit", {
 
 		net.Start("ixPopulateLootentEditor")
 			net.WriteEntity(entity)
+			net.WriteUInt(#lootTable, 16)
 			net.WriteData(lootTable, #lootTable)
 		net.Send(client)
 	end

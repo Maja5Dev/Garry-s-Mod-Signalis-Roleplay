@@ -18,6 +18,11 @@ ix.config.Add("maxOverWeight", 10, "The maximum amount of weight in Kilograms th
 	category = "Weight"
 })
 
+ix.config.Add("overWeightSpeed", 0.6, "How fast someone moves who carries as much overweight as they can (0.6 is 60%), less overweight slows them down less. 1 turns it off.", nil, {
+	data = {min = 0.1, max = 1, decimals = 2},
+	category = "Weight"
+})
+
 ix.util.Include("sh_meta.lua")
 ix.util.Include("sv_plugin.lua")
 
@@ -62,10 +67,36 @@ function ix.weight.CanCarry(weight, carry, character) -- Calculate if you are ab
 	return (weight + carry) <= max
 end
 
+-- multiplies like the healing system does, so both work at once
+function PLUGIN:SetupMove(client, mv)
+	local character = client:GetCharacter()
+	if (!character or client:GetMoveType() == MOVETYPE_NOCLIP) then return end
+
+	local over = character:GetData("carry", 0) - ix.weight.BaseWeight(character)
+	if (over <= 0) then return end
+
+	local fraction = math.min(over / ix.config.Get("maxOverWeight", 10), 1)
+	local mul = Lerp(fraction, 1, ix.config.Get("overWeightSpeed", 0.6))
+
+	mv:SetMaxClientSpeed(mv:GetMaxClientSpeed() * mul)
+	mv:SetMaxSpeed(mv:GetMaxSpeed() * mul)
+end
+
 if (CLIENT) then
 	ix.option.Add("imperial", ix.type.bool, false, {
 		category = "Weight"
 	})
+
+	-- a bar made of small blocks, like the bars of the HUD
+	local function drawSegments(fraction, w, color)
+		local filled = (w - 8) * fraction
+
+		surface.SetDrawColor(color)
+
+		for x = 0, filled - 1, 6 do
+			surface.DrawRect(4 + x, 4, math.min(4, filled - x), 16)
+		end
+	end
 
 	function PLUGIN:PopulateItemTooltip(tooltip, item)
 		local weight = item:GetWeight()
@@ -137,29 +168,32 @@ if (CLIENT) then
 					weight:SetPos(5, h - 4)
 					weight:SetSize(w, 24)
 					weight.Paint = function(self, w, h)
-						surface.SetDrawColor(35, 35, 35, 85)
-						surface.DrawRect(1, 1, w, h)
-
-						surface.SetDrawColor(0, 0, 0, 250)
-						surface.DrawOutlinedRect(0, 0, w, h)
+						Schema.ui.DrawBox(0, 0, w, h, Schema.ui.black, Schema.ui.line, 6)
 					end
 					local bar = weight:Add("DPanel")
 						bar:SetSize(w, 24)
 						bar.Paint = function(self)
-							surface.SetDrawColor(color)
-							surface.DrawRect(4, 4, math.min(((w - 8) / maxWeight) * carry, w - 8), 16)
+							drawSegments(math.min(carry / maxWeight, 1), w, color)
 						end
 					local barO = weight:Add("DPanel")
 						barO:SetSize(w, 24)
 						barO.Paint = function(self)
-							surface.SetDrawColor(Color(205, 50, 50))
-							if (carry > maxWeight) then
-								surface.DrawRect(4, 4, math.min(((w - 8) / maxWeight) * (carry - maxWeight), w - 8), 16)
+							-- blinks, because it slows you down
+							if (carry > maxWeight and RealTime() % 1 < 0.6) then
+								drawSegments(math.min((carry - maxWeight) / maxWeight, 1), w, Schema.ui.white)
 							end
 						end
 					local barT = weight:Add("DLabel")
 						barT:SetSize(w, 24)
 						barT:SetContentAlignment(5)
+						barT:SetTextColor(Schema.ui.white)
+						barT:SetExpensiveShadow(1, color_black)
+						barT.Paint = function(self, w, h)
+							local textWidth = self:GetContentSize() + 12
+
+							surface.SetDrawColor(Schema.ui.black)
+							surface.DrawRect((w - textWidth) * 0.5, 3, textWidth, h - 6)
+						end
 						barT.Think = function()
 							carry = character:GetData("carry", 0)
 							if (ix.option.Get("imperial", false)) then

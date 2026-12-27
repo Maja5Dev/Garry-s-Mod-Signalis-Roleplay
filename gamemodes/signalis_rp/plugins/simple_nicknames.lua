@@ -44,29 +44,19 @@ ix.command.Add("SetNickname", {
 	},
 	OnRun = function(self, client, nickname)
 		local character = client:GetCharacter()
-		local name = character:GetName()
+		-- the old nickname always goes away first, only quotes after a space are one (O'Brien isn't)
+		local name = string.gsub(character:GetName(), "%s+'[^']*'", "")
 
-		if (isstring(nickname) and nickname != "" and nickname != "none") then
-			if (nickname:len() > 24) then
+		-- quotes would break finding it again later
+		nickname = string.Trim((string.gsub(nickname or "", "'", "")))
+
+		if (nickname != "" and nickname != "none") then
+			if (nickname:utf8len() > 24) then
 				return "@nicknameTooLong"
 			end
 
-			if (!string.find(name, "'")) then
-				if string.find(name, " ") then
-					name = string.gsub(name, " ", " '" .. nickname .. "' ")
-				else
-					name = name .. " '" .. nickname .. "'"
-				end
-			else
-				name = string.gsub(name, "'.*'", "'" .. nickname .. "'")
-			end
-		else
-			if (string.find(name, "'.*' ")) then
-				name = string.gsub(name, "'.*' ", "")
-
-			elseif (string.find(name, " '*'")) then
-				name = string.gsub(name, " '.*'", "")
-			end
+			local first, rest = string.match(name, "^(%S+)(.*)$")
+			name = (first or name) .. " '" .. nickname .. "'" .. (rest or "")
 		end
 
 		character:SetName(name)

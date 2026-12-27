@@ -20,8 +20,12 @@ post_process.RebuildMaterials = function()
 
     local w, h = ScrW(), ScrH()
 
-    post_process.Materials.RT = GetRenderTarget("pixelation_rt", w, h, RT_SIZE_NO_CHANGE, MATERIAL_RT_DEPTH_SEPARATE, 1, 0, IMAGE_FORMAT_BGRA8888)
-    post_process.Materials.Mat = CreateMaterial("pixelation_material", "UnlitGeneric", {
+    -- the size is in the names, or changing the resolution would keep using the old size
+    local size = w .. "x" .. h
+
+    post_process.Width, post_process.Height = w, h
+    post_process.Materials.RT = GetRenderTarget("pixelation_rt_" .. size, w, h, RT_SIZE_NO_CHANGE, MATERIAL_RT_DEPTH_SEPARATE, 1, 0, IMAGE_FORMAT_BGRA8888)
+    post_process.Materials.Mat = CreateMaterial("pixelation_material_" .. size, "UnlitGeneric", {
         ["$basetexture"] = post_process.Materials.RT:GetName()
     })
     post_process.Materials.Mat:SetInt("$flags", bit.bor(post_process.Materials.Mat:GetInt("$flags"), 32768))
@@ -31,7 +35,7 @@ end
 post_process.Draw = function()
     local mat, rt = post_process.Materials.Mat, post_process.Materials.RT
 
-    if (not mat or not rt) then
+    if (not mat or not rt or post_process.Width != ScrW() or post_process.Height != ScrH()) then
         return post_process.RebuildMaterials()
     end
 

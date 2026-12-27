@@ -1,0 +1,722 @@
+
+-- The look of Signalis for every Helix menu: near-black boxes with a cut corner, thin white lines, orange-red headers and a
+-- grid of small crosses. Everything is drawn here instead of with textures, so clients don't need any new content.
+-- This replaces functions of Helix's own skin, the Helix addon itself stays untouched.
+
+local SKIN = derma.GetNamedSkin("helix")
+
+local BLACK = Color(14, 11, 12)
+local BOX = Color(20, 18, 19)
+local LINE = Color(105, 98, 98)
+local WHITE = Color(225, 228, 220)
+
+-- shared with the other Signalis looking menus
+Schema.ui = Schema.ui or {}
+
+local ui = Schema.ui
+ui.black, ui.box, ui.line, ui.white = BLACK, BOX, LINE, WHITE
+
+local STEP = 2 -- size of one "pixel" of the cut corners
+
+local function setColor(color, alpha)
+	surface.SetDrawColor(color.r, color.g, color.b, (color.a or 255) * (alpha or 1))
+end
+
+-- a filled box, the bottom right corner is cut off in steps like the item boxes of the game
+function ui.DrawFill(x, y, w, h, color, cut, alpha)
+	cut = math.min(cut or 8, math.floor(h / 2))
+	cut = cut - cut % STEP
+
+	setColor(color, alpha)
+	surface.DrawRect(x, y, w, h - cut)
+
+	for offset = 0, cut - STEP, STEP do
+		surface.DrawRect(x, y + h - cut + offset, w - offset - STEP, STEP)
+	end
+end
+
+function ui.DrawOutline(x, y, w, h, color, cut, alpha)
+	cut = math.min(cut or 8, math.floor(h / 2))
+	cut = cut - cut % STEP
+
+	setColor(color, alpha)
+	surface.DrawRect(x, y, w, 1)
+	surface.DrawRect(x, y + 1, 1, h - 1)
+	surface.DrawRect(x + w - 1, y + 1, 1, h - cut - 1)
+	surface.DrawRect(x + 1, y + h - 1, w - cut - 1, 1)
+
+	for offset = 0, cut - STEP, STEP do
+		surface.DrawRect(x + w - offset - STEP, y + h - cut + offset, STEP, STEP)
+	end
+end
+
+function ui.DrawBox(x, y, w, h, fill, line, cut, alpha)
+	ui.DrawFill(x, y, w, h, fill, cut, alpha)
+	ui.DrawOutline(x, y, w, h, line, cut, alpha)
+end
+
+-- the small crosses in the background of the game's menus
+function ui.DrawCrosses(w, h, spacing, alpha)
+	surface.SetDrawColor(WHITE.r, WHITE.g, WHITE.b, alpha)
+
+	for x = spacing * 0.5, w, spacing do
+		for y = spacing * 0.5, h, spacing do
+			surface.DrawRect(x - 3, y, 7, 1)
+			surface.DrawRect(x, y - 3, 1, 7)
+		end
+	end
+end
+
+function ui.DrawScanlines(x, y, w, h, alpha)
+	surface.SetDrawColor(0, 0, 0, alpha)
+
+	for line = y, y + h, 4 do
+		surface.DrawRect(x, line, w, 1)
+	end
+end
+
+local function drawPolygon(x, y, radius, sides, angle)
+	local lastX, lastY
+
+	for i = 0, sides do
+		local rad = math.rad(angle + i / sides * 360)
+		local pointX, pointY = x + math.cos(rad) * radius, y + math.sin(rad) * radius
+
+		if lastX then
+			surface.DrawLine(lastX, lastY, pointX, pointY)
+		end
+
+		lastX, lastY = pointX, pointY
+	end
+end
+
+-- hexagons inside of hexagons, turning in slow clicks like a combination lock
+function ui.DrawSigil(x, y, radius, alpha)
+	local time = RealTime() * 0.12
+
+	for ring = 1, 5 do
+		local size = radius * (1 - (ring - 1) * 0.17)
+		-- rests most of the time and then turns quickly
+		local turn = math.floor(time + ring * 0.2) + math.ease.InOutCubic((time + ring * 0.2) % 1)
+		local angle = turn * 60 * (ring % 2 == 0 and -1 or 1) + (ring % 2) * 30
+
+		surface.SetDrawColor(WHITE.r, WHITE.g, WHITE.b, alpha * (ring == 1 and 0.3 or 1 - ring * 0.12))
+		drawPolygon(x, y, size, 6, angle)
+
+		if ring % 2 == 1 then
+			-- six smaller ones around the middle, they share a corner
+			for i = 0, 5 do
+				local rad = math.rad(angle + i * 60)
+
+				drawPolygon(x + math.cos(rad) * size * 0.5, y + math.sin(rad) * size * 0.5, size * 0.5, 6, angle)
+			end
+		end
+	end
+end
+
+-- colours
+
+SKIN.Colours.Info = Color(95, 150, 160)
+SKIN.Colours.Success = Color(120, 150, 85)
+SKIN.Colours.Error = Color(200, 32, 38)
+SKIN.Colours.Warning = Color(222, 150, 30)
+SKIN.Colours.DarkerBackground = Color(8, 6, 7, 190)
+SKIN.Colours.SegmentedProgress.Bar = Color(120, 150, 85)
+
+-- windows
+
+local HEADER = 24
+
+function SKIN:PaintFrame(panel, w, h)
+	w, h = panel:GetSize()
+
+	if !panel.bNoBackgroundBlur then
+		ix.util.DrawBlur(panel, 6)
+	end
+
+	ui.DrawFill(0, 0, w, h, BLACK, 10, 0.93)
+
+	if panel:GetTitle() != "" or panel.btnClose:IsVisible() then
+		setColor(ix.config.Get("color"))
+		surface.DrawRect(0, 0, w, HEADER)
+
+		-- the notches at the end of the header
+		surface.SetDrawColor(0, 0, 0, 90)
+
+		for i = 1, 3 do
+			surface.DrawRect(w - HEADER - 6 - i * 8, 6, 4, HEADER - 12)
+		end
+
+		if panel.bHighlighted then
+			surface.SetDrawColor(255, 255, 255, 30)
+			surface.DrawRect(0, 0, w, HEADER)
+		end
+	end
+
+	ui.DrawOutline(0, 0, w, h, ix.config.Get("color"), 10)
+end
+
+function SKIN:PaintBaseFrame(panel, w, h)
+	if !panel.bNoBackgroundBlur then
+		ix.util.DrawBlur(panel, 6)
+	end
+
+	ui.DrawBox(0, 0, w, h, BLACK, ix.config.Get("color"), 10)
+end
+
+-- the grey close button of the terminals
+function SKIN:PaintWindowCloseButton(panel, w, h)
+	if !panel.m_bBackground then return end
+
+	local size = 16
+	local x, y = math.floor((w - size) / 2), 4
+	local bDown = panel.Depressed or panel:IsSelected()
+
+	surface.SetDrawColor(0, 0, 0)
+	surface.DrawRect(x - 1, y - 1, size + 2, size + 2)
+
+	local shade = panel:GetDisabled() and 90 or panel.Hovered and 225 or 160
+	surface.SetDrawColor(shade, shade, shade)
+	surface.DrawRect(x, y, size, size)
+
+	surface.SetDrawColor(255, 255, 255, bDown and 0 or 255)
+	surface.DrawRect(x, y, size, 1)
+	surface.DrawRect(x, y, 1, size)
+
+	surface.SetDrawColor(0, 0, 0)
+
+	for i = 0, 3 do
+		surface.DrawRect(x + 4 + i * 2, y + 4 + i * 2, 2, 2)
+		surface.DrawRect(x + 10 - i * 2, y + 4 + i * 2, 2, 2)
+	end
+end
+
+function SKIN:PaintPanel(panel, w, h)
+	if !panel.m_bBackground then return end
+
+	w, h = panel:GetSize()
+
+	ui.DrawBox(0, 0, w, h, panel.m_bgColor or BOX, LINE, 6, panel.m_bgColor and 1 or 0.6)
+end
+
+function SKIN:PaintButton(panel, w, h)
+	if !panel.m_bBackground then return end
+
+	w, h = panel:GetSize()
+
+	-- the headers of lists have dark text
+	if IsValid(panel:GetParent()) and panel:GetParent():GetName() == "DListView_Column" then
+		setColor(WHITE)
+		surface.DrawRect(0, 0, w, h)
+
+		return
+	end
+
+	local color = ix.config.Get("color")
+
+	if panel:GetDisabled() then
+		ui.DrawBox(0, 0, w, h, BLACK, LINE, 6, 0.4)
+	elseif panel.Depressed or panel:IsSelected() or panel:GetToggle() then
+		ui.DrawBox(0, 0, w, h, Color(color.r * 0.6, color.g * 0.6, color.b * 0.6), WHITE, 6)
+	elseif panel.Hovered then
+		ui.DrawBox(0, 0, w, h, color, WHITE, 6)
+	else
+		ui.DrawBox(0, 0, w, h, BLACK, LINE, 6)
+	end
+end
+
+-- the bar behind names, selected tabs and the like
+function SKIN:DrawImportantBackground(x, y, w, h, color)
+	ui.DrawFill(x, y, w, h, color or Color(30, 30, 30, 200), 8)
+end
+
+function SKIN:PaintCategoryPanel(panel, text, color)
+	text = text or ""
+	color = color or ix.config.Get("color")
+
+	surface.SetFont(self.fontCategory)
+
+	local textHeight = select(2, surface.GetTextSize(text)) + 6
+	local w, h = panel:GetSize()
+
+	ui.DrawFill(0, 0, w, h, BLACK, 10, 0.75)
+
+	setColor(color)
+	surface.DrawRect(0, 0, w, textHeight)
+
+	surface.SetTextColor(BLACK)
+	surface.SetTextPos(6, 3)
+	surface.DrawText(text)
+
+	ui.DrawOutline(0, 0, w, h, color, 10)
+
+	return 1, textHeight, 1, 1
+end
+
+function SKIN:PaintListRow(panel, w, h)
+	surface.SetDrawColor(BLACK.r, BLACK.g, BLACK.b, 200)
+	surface.DrawRect(0, 0, w, h)
+	setColor(LINE, 0.5)
+	surface.DrawRect(0, h - 1, w, 1)
+end
+
+function SKIN:PaintSettingsRowBackground(panel, w, h)
+	if panel:GetBackgroundIndex() == 0 then
+		surface.SetDrawColor(BOX.r, BOX.g, BOX.b, 140)
+		surface.DrawRect(0, 0, w, h)
+	end
+
+	if panel:GetShowReset() then
+		surface.SetDrawColor(self.Colours.Warning)
+		surface.DrawRect(0, 0, 3, h)
+	end
+end
+
+function SKIN:PaintHelixSlider(panel, w, h)
+	ui.DrawBox(0, 0, w, h, BLACK, LINE, 4)
+
+	surface.SetDrawColor(ix.config.Get("color"))
+
+	-- in blocks instead of one bar
+	for x = 2, panel:GetVisualFraction() * (w - 4) - 2, 6 do
+		surface.DrawRect(x, 2, 4, h - 4)
+	end
+end
+
+function SKIN:PaintScrollBarGrip(panel, w, h)
+	local parent = panel:GetParent()
+	local up, down = parent.btnUp:GetTall(), parent.btnDown:GetTall()
+
+	DisableClipping(true)
+		setColor(panel.Hovered and ix.config.Get("color") or LINE)
+		surface.DrawRect(w * 0.5 - 2, -up, 4, h + up + down)
+	DisableClipping(false)
+end
+
+function SKIN:PaintMenu(panel, w, h)
+	ui.DrawBox(0, 0, w, h, BLACK, LINE, 6)
+end
+
+function SKIN:PaintMenuOption(panel, w, h)
+	if panel.m_bBackground and (panel.Hovered or panel.Highlight) then
+		setColor(ix.config.Get("color"))
+		surface.DrawRect(1, 0, w - 2, h)
+	end
+end
+
+function SKIN:PaintPlaceholderPanel(panel, w, h, barWidth)
+	surface.SetDrawColor(BLACK.r, BLACK.g, BLACK.b, 200)
+	surface.DrawRect(0, 0, w, h)
+
+	surface.SetTexture(-1)
+	surface.SetDrawColor(45, 42, 42, 120)
+
+	local size = math.max(w, h)
+
+	for i = 0, size / 8 do
+		surface.DrawTexturedRectRotated(i * 16, i * 16, 6, size * 3, -45)
+	end
+end
+
+-- tooltips
+
+function SKIN:PaintTooltipBackground(panel, w, h)
+	ui.DrawBox(0, 0, w, h, BLACK, WHITE, 8, 0.95)
+end
+
+SKIN.PaintEntityInfoBackground = SKIN.PaintTooltipBackground
+
+function SKIN:PaintTooltipMinimalBackground(panel, w, h)
+	ui.DrawFill(0, 0, w, h, BLACK, 6, 0.75 * panel.fraction)
+	surface.SetDrawColor(LINE.r, LINE.g, LINE.b, 255 * panel.fraction)
+	surface.DrawRect(0, 0, w, 1)
+end
+
+-- the name of the area you walk into, the line follows the text while it's typed out
+function SKIN:PaintAreaEntry(panel, w, h)
+	local color = panel:GetBackgroundColor() or ix.config.Get("color")
+	local typed = math.Clamp(panel.character / math.max(panel.text:utf8len(), 1), 0, 1)
+
+	surface.SetDrawColor(BLACK.r, BLACK.g, BLACK.b, 90 + panel:GetBackgroundAlpha() * 0.5)
+	surface.DrawRect(0, 0, w * 0.5, h)
+	surface.SetDrawColor(color.r, color.g, color.b, 255)
+	surface.DrawRect(0, 0, 3, h)
+	setColor(LINE)
+	surface.DrawRect(3, h - 1, (w * 0.5 - 3) * typed, 1)
+end
+
+-- the steps when creating a character
+
+function SKIN:PaintSegmentedProgressBackground(panel, w, h)
+	surface.SetDrawColor(BLACK.r, BLACK.g, BLACK.b, 200)
+	surface.DrawRect(0, 0, w, h)
+end
+
+function SKIN:PaintSegmentedProgress(panel, w, h)
+	local font = panel:GetFont() or self.fontSegmentedProgress
+	local segments = panel:GetSegments()
+	local size = w / #segments
+	local filled = panel:GetFraction() * w
+
+	surface.SetDrawColor(panel:GetBarColor() or ix.config.Get("color"))
+	surface.DrawRect(0, 0, filled, h)
+
+	for i, text in ipairs(segments) do
+		local x = (i - 1) * size
+
+		if i > 1 then
+			setColor(LINE)
+			surface.DrawRect(x, 0, 1, h)
+		end
+
+		-- the ones that are still ahead are dimmed
+		draw.SimpleText(text, font, x + size * 0.5, h * 0.5, x < filled and color_white or LINE, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+	end
+
+	setColor(LINE)
+	surface.DrawOutlinedRect(0, 0, w, h)
+end
+
+-- inventory
+
+function SKIN:PaintInventorySlot(panel, w, h)
+	ui.DrawBox(1, 1, w - 2, h - 2, BOX, Color(62, 58, 58), 6, 0.9)
+
+	surface.SetDrawColor(62, 58, 58, 120)
+	surface.DrawRect(w * 0.5 - 2, h * 0.5, 5, 1)
+	surface.DrawRect(w * 0.5, h * 0.5 - 2, 1, 5)
+end
+
+-- the bars in the corner
+
+function SKIN:PaintInfoBarBackground(panel, w, h)
+	surface.SetDrawColor(BLACK.r, BLACK.g, BLACK.b, 210)
+	surface.DrawRect(0, 0, w, h)
+	setColor(LINE, 0.7)
+	surface.DrawOutlinedRect(0, 0, w, h)
+
+	panel.bar:PaintManual()
+
+	DisableClipping(true)
+		panel.label:PaintManual()
+	DisableClipping(false)
+end
+
+function SKIN:PaintInfoBar(panel, w, h, color)
+	-- the last part of a bar blinks
+	local bLow = panel:GetDelta() < 0.2 and panel:GetValue() < 0.2
+	local alpha = bLow and RealTime() % 0.8 < 0.4 and 90 or 255
+
+	surface.SetDrawColor(color.r, color.g, color.b, alpha)
+
+	for x = 0, w - 1, 6 do
+		surface.DrawRect(x, 0, math.min(4, w - x), h)
+	end
+end
+
+-- the full screen menus
+
+function SKIN:PaintMenuBackground(panel, w, h, fraction)
+	fraction = fraction or 1
+
+	ix.util.DrawBlur(panel, fraction * 8, nil, 200)
+
+	surface.SetDrawColor(6, 4, 5, fraction * 225)
+	surface.DrawRect(0, 0, w, h)
+
+	ui.DrawCrosses(w, h, math.floor(h / 6), fraction * 45)
+
+	-- the line next to the buttons
+	setColor(ix.config.Get("color"), fraction)
+	surface.DrawRect(w * 0.25, h * 0.06, 1, h * 0.88)
+	surface.DrawRect(w * 0.25 - 2, h * 0.06, 5, 24)
+
+	local client = LocalPlayer()
+	if !client:GetCharacter() then return end
+
+	local x, y = w - 16, h - 14
+	local bReplika = client:IsReplika()
+
+	draw.SimpleText(bReplika and "REPLIKA-BETRIEBSSYSTEM" or "PERSONALAKTE", "ixSignalisSmall", x, y,
+		Color(LINE.r, LINE.g, LINE.b, fraction * 255), TEXT_ALIGN_RIGHT, TEXT_ALIGN_BOTTOM)
+	draw.SimpleText(ix.config.Get("facilityShortName", "S23") .. " // " .. ix.date.GetFormatted("%H:%M"), "ixSignalisSmall", x, y - 18,
+		Color(LINE.r, LINE.g, LINE.b, fraction * 255), TEXT_ALIGN_RIGHT, TEXT_ALIGN_BOTTOM)
+end
+
+function SKIN:PaintCharacterCreateBackground(panel, w, h)
+	surface.SetDrawColor(6, 4, 5, 200)
+	surface.DrawRect(0, 0, w, h)
+	ui.DrawCrosses(w, h, math.floor(h / 6), 40)
+end
+
+function SKIN:PaintCharacterLoadBackground(panel, w, h)
+	surface.SetDrawColor(6, 4, 5, panel:GetBackgroundFraction() * 200)
+	surface.DrawRect(0, 0, w, h)
+	ui.DrawCrosses(w, h, math.floor(h / 6), panel:GetBackgroundFraction() * 40)
+end
+
+-- chat
+
+function SKIN:PaintChatboxBackground(panel, w, h)
+	if panel:GetActive() then
+		ix.util.DrawBlur(panel, 6)
+		ui.DrawFill(0, 0, w, h, BLACK, 10, 0.85)
+	end
+
+	ui.DrawOutline(0, 0, w, h, panel:GetActive() and ix.config.Get("color") or LINE, 10)
+end
+
+function SKIN:PaintChatboxTabButton(panel, w, h)
+	if panel:GetActive() then
+		setColor(ix.config.Get("color"))
+	else
+		surface.SetDrawColor(BLACK.r, BLACK.g, BLACK.b, 200)
+	end
+
+	surface.DrawRect(0, 0, w, h)
+
+	if !panel:GetActive() and panel:GetUnread() then
+		surface.SetDrawColor(ColorAlpha(self.Colours.Warning, Lerp(panel.unreadAlpha, 0, 160)))
+		surface.DrawRect(0, h - 4, w, 3)
+	end
+
+	setColor(LINE)
+	surface.DrawRect(w - 1, 0, 1, h)
+end
+
+function SKIN:PaintChatboxTabs(panel, w, h)
+	surface.SetDrawColor(BLACK.r, BLACK.g, BLACK.b, 160)
+	surface.DrawRect(0, 0, w, h)
+	setColor(ix.config.Get("color"))
+	surface.DrawRect(0, h - 1, w, 1)
+end
+
+function SKIN:PaintChatboxEntry(panel, w, h)
+	surface.SetDrawColor(BLACK.r, BLACK.g, BLACK.b, 220)
+	surface.DrawRect(0, 0, w, h)
+
+	panel:DrawTextEntryText(WHITE, ix.config.Get("color"), WHITE)
+
+	setColor(LINE)
+	surface.DrawOutlinedRect(0, 0, w, h)
+end
+
+function SKIN:PaintChatboxAutocompleteEntry(panel, w, h)
+	if panel.highlightAlpha > 0 then
+		surface.SetDrawColor(ColorAlpha(ix.config.Get("color"), panel.highlightAlpha * 160))
+		surface.DrawRect(0, 0, w, h)
+	end
+
+	setColor(LINE, 0.4)
+	surface.DrawRect(0, h - 1, w, 1)
+end
+
+function SKIN:DrawChatboxPrefixBox(panel, w, h)
+	ui.DrawBox(0, 0, w, h, panel:GetBackgroundColor(), LINE, 4)
+end
+
+function SKIN:DrawChatboxPreviewBox(x, y, text, color)
+	local textWidth, textHeight = surface.GetTextSize(text)
+	local w, h = textWidth + 8, textHeight + 8
+
+	ui.DrawBox(x, y, w, h, color or ix.config.Get("color"), LINE, 4)
+
+	surface.SetTextColor(color_white)
+	surface.SetTextPos(x + 4, y + 4)
+	surface.DrawText(text)
+
+	return w
+end
+
+-- death: a red flash, then the line goes flat
+
+function SKIN:PaintDeathScreenBackground(panel, w, h, progress)
+	local fade = math.min(progress / 0.12, 1)
+	local red = math.Clamp(1 - progress / 0.3, 0, 1)
+
+	if panel:IsClosing() then
+		red = 0
+	end
+
+	surface.SetDrawColor(110 * red, 0, 2 * red, 255 * fade)
+	surface.DrawRect(0, 0, w, h)
+
+	local alpha = math.Clamp((progress - 0.2) / 0.2, 0, 1)
+	if alpha <= 0 then return end
+
+	ui.DrawCrosses(w, h, math.floor(h / 6), alpha * 35)
+
+	-- the last heartbeats run out to the left
+	local y = h * 0.62
+	local scroll = progress * 6
+	local lastX, lastY
+
+	setColor(ix.config.Get("color"), alpha)
+
+	for x = w * 0.25, w * 0.75, 4 do
+		local beat = (x / w * 6 + scroll)
+		local phase = beat % 1
+		local height = 0
+
+		if beat < 4.6 and phase < 0.12 then
+			height = math.sin(phase / 0.12 * math.pi * 3) * h * 0.05
+		end
+
+		if lastX then
+			surface.DrawLine(lastX, lastY, x, y - height)
+			surface.DrawLine(lastX, lastY + 1, x, y - height + 1)
+		end
+
+		lastX, lastY = x, y - height
+	end
+
+	local bReplika = LocalPlayer():IsReplika()
+
+	draw.SimpleText(L(bReplika and "deathVitalsReplika" or "deathVitalsGestalt"), "ixSignalisSmall", w * 0.25, y + h * 0.06,
+		Color(WHITE.r, WHITE.g, WHITE.b, 160 * alpha))
+
+	-- only for a moment, right before waking up again
+	local promise = math.Clamp((progress - 0.75) / 0.15, 0, 1)
+	local character = LocalPlayer():GetCharacter()
+
+	-- from Ariane, so only for Elster
+	if promise > 0 and character and character.vars.class == "replika_lstr" then
+		draw.SimpleText(L("deathPromise"), "ixSignalisSmall", w * 0.75, y + h * 0.06,
+			Color(SKIN.Colours.Error.r, SKIN.Colours.Error.g, SKIN.Colours.Error.b, 255 * promise), TEXT_ALIGN_RIGHT)
+	end
+end
+
+-- things Helix paints without its skin
+
+-- hovered buttons get a marker on the left
+local BUTTON = vgui.GetControlTable("ixMenuButton")
+
+function BUTTON:PaintBackground(w, h)
+	local fraction = self.currentBackgroundAlpha / math.max(self.backgroundAlpha, 1)
+	if fraction <= 0 then return end
+
+	surface.SetDrawColor(BLACK.r, BLACK.g, BLACK.b, 200 * fraction)
+	surface.DrawRect(0, 0, w * fraction, h)
+	setColor(ix.config.Get("color"))
+	surface.DrawRect(0, 0, 4 * fraction, h)
+end
+
+local NOTICE = vgui.GetControlTable("ixNotice")
+
+function NOTICE:Paint(w, h)
+	local x, y = self:LocalToScreen(0, 0)
+
+	if self.outAnimation < 1 then
+		render.SetScissorRect(x, y, x + w, y + h * self.outAnimation, true)
+	end
+
+	-- it can't get mouse input, so it has to look for the mouse by itself
+	local mouseX, mouseY = gui.MousePos()
+	local bHovered = mouseX >= x and mouseX <= x + w and mouseY >= y and mouseY <= y + h
+
+	if bHovered != self.bHovered then
+		self.bHovered = bHovered
+
+		if bHovered then
+			self:OnMouseHover()
+		else
+			self:OnMouseLeave()
+		end
+	end
+
+	local color = self.bError and SKIN.Colours.Error or ix.config.Get("color")
+	local flash = self.errorAnimation
+
+	ui.DrawBox(0, 0, w, h, Color(Lerp(flash, BLACK.r, color.r), Lerp(flash, BLACK.g, color.g), Lerp(flash, BLACK.b, color.b)), LINE, 6, 0.95)
+
+	setColor(color)
+	surface.DrawRect(0, 0, 4, h)
+	surface.DrawRect(4, h - 2, (w - 10) * (1 - self.duration), 2)
+end
+
+function ix.bar.DrawAction()
+	local fraction = 1 - math.TimeFraction(ix.bar.actionStart, ix.bar.actionEnd, CurTime())
+	if ix.bar.actionEnd <= CurTime() or fraction <= 0 then return end
+
+	local w, h = math.floor(ScrW() * 0.3), 20
+	local x, y = math.floor((ScrW() - w) * 0.5), math.floor(ScrH() * 0.725)
+	local color = ix.config.Get("color")
+
+	-- the text sits in a tag on top of the box
+	surface.SetFont("ixSignalisMedium")
+	local textW, textH = surface.GetTextSize(ix.bar.actionText)
+
+	ui.DrawFill(x, y - textH - 4, textW + 20, textH + 4, color, 6)
+	surface.SetTextColor(BLACK)
+	surface.SetTextPos(x + 6, y - textH - 2)
+	surface.DrawText(ix.bar.actionText)
+
+	ui.DrawBox(x, y, w, h, BLACK, color, 6, 0.95)
+	setColor(WHITE)
+
+	for blockX = x + 4, x + 4 + (w - 14) * fraction, 8 do
+		surface.DrawRect(blockX, y + 4, 6, h - 8)
+	end
+end
+
+-- fonts
+
+-- Bahnschrift is the same DIN lettering as the signs of the game and comes with Windows. The configs are only the defaults,
+-- other fonts picked in the config menu still work.
+function Schema:LoadFonts(font, genericFont)
+	-- Helix would create its fonts after this and replace the ones below
+	gmod.GetGamemode():LoadFonts(font, genericFont)
+
+	surface.CreateFont("ixMenuButtonFont", {font = font, size = ScreenScale(13), extended = true, weight = 400})
+	surface.CreateFont("ixMenuButtonFontSmall", {font = font, size = ScreenScale(9), extended = true, weight = 400})
+	surface.CreateFont("ixMenuButtonFontThick", {font = font, size = ScreenScale(13), extended = true, weight = 700})
+	surface.CreateFont("ixMenuButtonLabelFont", {font = font, size = 28, extended = true, weight = 400})
+	surface.CreateFont("ixMenuButtonHugeFont", {font = font, size = ScreenScale(26), extended = true, weight = 400})
+
+	surface.CreateFont("ixSignalisSmall", {font = "Lucida Console", size = 16, extended = true, antialias = false, weight = 800})
+	surface.CreateFont("ixSignalisMedium", {font = font, size = 24, extended = true, weight = 600})
+
+	return true
+end
+
+-- the character menu
+
+local function paintGlitch(w, h)
+	-- a short tear every few seconds
+	local time = RealTime()
+	local slot = math.floor(time / 0.09)
+	if util.SharedRandom("ixMenuGlitch", 0, 1, slot) > 0.02 then return end
+
+	for i = 1, 6 do
+		local y = util.SharedRandom("ixMenuTear" .. i, 0, h, slot)
+
+		setColor(i % 2 == 0 and WHITE or ix.config.Get("color"), 0.25)
+		surface.DrawRect(util.SharedRandom("ixMenuTearX" .. i, -w * 0.2, w * 0.8, slot), y, w * 0.4, 2)
+	end
+end
+
+function Schema:OnCharacterMenuCreated(panel)
+	local oldPaint = panel.Paint
+
+	panel.Paint = function(this, w, h)
+		oldPaint(this, w, h)
+
+		surface.SetDrawColor(6, 4, 5, 215)
+		surface.DrawRect(0, 0, w, h)
+
+		ui.DrawCrosses(w, h, math.floor(h / 6), 50)
+		ui.DrawSigil(w * 0.76, h * 0.7, h * 0.24, 70)
+
+		setColor(LINE)
+		surface.DrawRect(16, 16, w - 32, 1)
+		surface.DrawRect(16, h - 17, w - 32, 1)
+
+		draw.SimpleText(ix.config.Get("facilityShortName", "S23") .. " // " .. self:GetSignalisDate(), "ixSignalisSmall", 18, 22, LINE)
+		draw.SimpleText("EUSAN NATION", "ixSignalisSmall", w - 18, 22, LINE, TEXT_ALIGN_RIGHT)
+
+		paintGlitch(w, h)
+		ui.DrawScanlines(0, 0, w, h, 60)
+	end
+end
+
+derma.RefreshSkins()

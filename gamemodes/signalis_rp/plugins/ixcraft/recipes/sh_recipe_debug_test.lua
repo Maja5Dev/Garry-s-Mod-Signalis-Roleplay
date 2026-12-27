@@ -9,7 +9,7 @@ RECIPE.requirements = {
 	["bread_slice"] = 2
 }
 RECIPE.results = {
-	["burger"] = 1,
+	["sandwich"] = 1,
 }
 RECIPE.tools = {
 	"kitchen_knife"

@@ -85,7 +85,7 @@ function ITEM.postHooks.Synchronize(item, status)
 
 	-- Finds enabed repeaters within 1/4 the max radio range
 	local loc = itemTable.player:GetPos()
-	local randFreq = 100*math.random(1,9) + 10*math.random(0,9) + math.random(0,9) + 0.1*math.random(1,9)
+	local randFreq = string.format("%.1f", 100*math.random(1,9) + 10*math.random(0,9) + math.random(0,9) + 0.1*math.random(1,9)) -- as text, like the ones typed in
 	local maxRange =  4*ix.config.Get("chatRange",280) -- (ix.config.Get("radioRangeMult") * ix.config.Get("chatRange",280)) * ix.config.Get("walkieMult",0.25)
 	local listenerEnts = ents.FindInSphere(loc, maxRange)
 	local lockedOn = false
@@ -159,7 +159,7 @@ function ITEM.postHooks.Scan(item, status)
 
 	-- Finds players within 1/4 the max radio range
 	local loc = itemTable.player:GetPos()
-	local randFreq = 100*math.random(1,9) + 10*math.random(0,9) + math.random(0,9) + 0.1*math.random(1,9)
+	local randFreq = string.format("%.1f", 100*math.random(1,9) + 10*math.random(0,9) + math.random(0,9) + 0.1*math.random(1,9)) -- as text, like the ones typed in
 	local maxRange =  (ix.config.Get("radioRangeMult") * ix.config.Get("chatRange",280)) * ix.config.Get("walkieMult",0.25)
 	local listenerEnts = ents.FindInSphere(loc, maxRange)
 	local lockedOn = false
@@ -200,7 +200,7 @@ function ITEM.postHooks.Scan(item, status)
 							if radio:GetData("active") and !radio:GetData("duplex", radio.duplex) then
 								local freq,chan = chr:GetData("frequency"),chr:GetData("channel") or otherFreq,"1"
 								if freq == item:GetData("frequency") then
-									freq,chan = otherFreq,"1"
+									freq,chan = otherFreq or randFreq,"1"
 								end
 								itemTable:SetData("frequency",freq)
 								itemTable:SetData("channel",chan)

@@ -245,7 +245,13 @@ function PANEL:Populate(entity)
 	function self.data:OnValueChanged()
 		local data = self:GetValue()
 		local toTable = util.JSONToTable(data)
-		local lootTable = toTable.loot
+
+		if (!toTable) then
+			ix.util.Notify("That is not a valid data string.")
+			return
+		end
+
+		local lootTable = toTable.loot or "[]"
 		toTable.loot = nil
 		data = util.TableToJSON(toTable)
 
@@ -254,6 +260,7 @@ function PANEL:Populate(entity)
 		net.Start("ixLootentEditPropertyData")
 			net.WriteEntity(entity)
 			net.WriteString(data)
+			net.WriteUInt(#lootTable, 16)
 			net.WriteData(lootTable, #lootTable)
 		net.SendToServer()
 	end
@@ -304,8 +311,9 @@ function PANEL:Init()
 
 		net.Start("ixLootentEditPropertyLootTable")
 			net.WriteEntity(self.entity)
-			net.WriteData(rowTable, #rowTable)
 			net.WriteUInt(currency, 32)
+			net.WriteUInt(#rowTable, 16)
+			net.WriteData(rowTable, #rowTable)
 		net.SendToServer()
 	end
 end
@@ -313,6 +321,8 @@ end
 function PANEL:Populate(entity, lootTable)
 	self.entity = entity
 	self.lootTable = lootTable or {}
+	-- saved separately, without this saving the items would set it to 0
+	self.lootTable.currency = entity:GetCurrency()
 
 	self.settingsPanel:AddCategory("Currency")
 	local currency = self.settingsPanel:AddRow(ix.type.number, "Currency")

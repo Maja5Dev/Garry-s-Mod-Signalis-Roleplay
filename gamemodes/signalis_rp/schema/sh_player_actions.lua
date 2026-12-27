@@ -3,11 +3,16 @@ if SERVER then
     util.AddNetworkString("characterSuicide")
 
     net.Receive("characterSuicide", function(len, ply)
-        local itemId = net.ReadUInt(12)
+        local itemId = net.ReadUInt(32)
 
         if ply:Alive() then
             local item = ix.item.instances[itemId]
-            if item and item.functions.Suicide then
+            local character = ply:GetCharacter()
+
+            -- only with something of your own or lying in front of you, clients can send the ID of any item
+            local bInReach = item and IsValid(item.entity) and item.entity:GetPos():DistToSqr(ply:EyePos()) < 128 * 128
+
+            if item and character and item.functions.Suicide and (bInReach or item:GetOwner() == ply) then
                 SuicideItemFunction(item, ply)
             end
         end
@@ -25,7 +30,7 @@ if SERVER then
             item:Unequip(client, false)
             --item:SetData("equip", false)
 
-            local droppedEnt = item:Transfer(nil, nil, nil, self)
+            local droppedEnt = item:Transfer(nil, nil, nil, client)
             if isentity(droppedEnt) then
                 droppedEnt:SetPos(eyepos + (aimvector * 20))
                 droppedEnt:SetAngles(eyeang)
@@ -67,7 +72,7 @@ if CLIENT then
             function()
                 if item != nil then
                     net.Start("characterSuicide")
-                        net.WriteUInt(item:GetID(), 12)
+                        net.WriteUInt(item:GetID(), 32)
                     net.SendToServer()
                 end
             end,

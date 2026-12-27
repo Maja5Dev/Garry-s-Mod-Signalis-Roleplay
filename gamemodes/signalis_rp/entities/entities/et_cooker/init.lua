@@ -96,7 +96,8 @@ end
 -- Utility to start cooking a food item
 function ENT:StartCooking(foodTable, ent)
     local panSlot = self:FindClosestPanSlot(ent, true)
-    if panSlot == nil then
+    -- something is already on that pan
+    if panSlot == nil or self.itemsBeingCooked[panSlot] then
         return
     end
     local pan = self.pans[panSlot]
@@ -127,7 +128,7 @@ function ENT:StartCooking(foodTable, ent)
         count = foodTable.cooked[2],
         pan = pan,
         prop = prop,
-        cookingUntil = CurTime() + foodTable.time + math.random(-30, 30)
+        cookingUntil = CurTime() + foodTable.time * math.Rand(0.8, 1.2)
     }
 end
 
@@ -196,18 +197,26 @@ end
 
 -- Check for finished food and spawn completed items
 function ENT:Think()
-    for panSlot, itemCookingTab in ipairs(self.itemsBeingCooked) do
+    -- kept by pan slot, so there can be gaps between them
+    for panSlot, itemCookingTab in pairs(self.itemsBeingCooked) do
 
-        if itemCookingTab and itemCookingTab.cookingUntil <= CurTime() then
-            --print("panslot: " .. panSlot .. " finished cooking with pan: " .. tostring(itemCookingTab.pan))
-            itemCookingTab.pan:StopSound("cooking")
-            itemCookingTab.prop:Remove()
+        if itemCookingTab.cookingUntil <= CurTime() then
+            local pan, pos = itemCookingTab.pan, self:GetPos() + self:GetAngles():Up() * panPositions[panSlot].up
 
-            for i=1, itemCookingTab.count do
-                ix.item.Spawn(itemCookingTab.item, itemCookingTab.pan:GetPos() + Vector(0, 0, 5 * i))
+            if IsValid(pan) then
+                pan:StopSound("cooking")
+                pos = pan:GetPos()
             end
 
-            table.RemoveByValue(self.itemsBeingCooked, itemCookingTab)
+            if IsValid(itemCookingTab.prop) then
+                itemCookingTab.prop:Remove()
+            end
+
+            for i=1, itemCookingTab.count do
+                ix.item.Spawn(itemCookingTab.item, pos + Vector(0, 0, 5 * i))
+            end
+
+            self.itemsBeingCooked[panSlot] = nil
         end
 
     end

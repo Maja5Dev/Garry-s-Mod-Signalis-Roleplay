@@ -1,13 +1,14 @@
 
 local PLUGIN = PLUGIN
 
-local color_green = Color(50,150,100)
-local color_red = Color(150, 50, 50)
+local color_green = Color(70, 95, 50)
+local color_red = Color(75, 22, 20)
 
 local PANEL = {}
 
 function PANEL:Init()
 	self:Dock(TOP)
+	self:DockMargin(0, 0, 0, 4)
 	self:SetTall(64)
 
 	self:SetText("")
@@ -46,7 +47,10 @@ end
 function PANEL:PaintBackground(width, height)
 	local alpha = self.currentBackgroundAlpha
 
-	derma.SkinFunc("DrawImportantBackground", 0, 0, width, height, ColorAlpha(self.backgroundColor, alpha))
+	local ui = Schema.ui
+
+	ui.DrawBox(0, 0, width, height, ui.black, self:IsHovered() and ui.white or ui.line, 8)
+	ui.DrawFill(1, 1, width - 2, height - 2, ColorAlpha(self.backgroundColor, math.max(alpha, 90)), 8)
 end
 
 vgui.Register("ixCraftingRecipe", PANEL, "ixMenuButton")
@@ -62,8 +66,7 @@ function PANEL:Init()
 	self.categories:Dock(LEFT)
 	self.categories:SetWide(260)
 	self.categories.Paint = function(this, w, h)
-		surface.SetDrawColor(0, 0, 0, 66)
-		surface.DrawRect(0, 0, w, h)
+		Schema.ui.DrawBox(0, 0, w, h, Schema.ui.black, Schema.ui.line, 8, 0.8)
 	end
 	self.categoryPanels = {}
 
@@ -104,8 +107,11 @@ function PANEL:Init()
 		button:SetText(category)
 		button:SizeToContents()
 		button.Paint = function(this, w, h)
-			surface.SetDrawColor(self.selected == this and ix.config.Get("color") or color_transparent)
-			surface.DrawRect(0, 0, w, h)
+			if (self.selected == this) then
+				Schema.ui.DrawFill(1, 0, w - 2, h, ix.config.Get("color"), 8)
+			elseif (this:IsHovered()) then
+				Schema.ui.DrawOutline(1, 0, w - 2, h, Schema.ui.line, 8)
+			end
 		end
 		button.DoClick = function(this)
 			if (self.selected != this) then

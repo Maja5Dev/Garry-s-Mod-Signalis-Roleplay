@@ -13,40 +13,41 @@ do
 	ix.command.Add("Dispatch", COMMAND)
 end
 
+-- The module that is installed and switched on, or nil and whether they have one at all
+function Schema:GetRadioModule(client)
+	local radios = client:GetCharacter():GetInventory():GetItemsByUniqueID("module_radio", true)
+
+	for _, v in ipairs(radios) do
+		if v:GetData("equip", false) and v:GetData("enabled", false) then
+			return v
+		end
+	end
+
+	return nil, #radios > 0
+end
+
+-- Returns a phrase if they can't
+function Schema:SendModuleRadio(client, message)
+	local item, bHasModule = self:GetRadioModule(client)
+
+	if (!item) then
+		return bHasModule and "@radioNotOn" or "@radioRequired"
+	elseif (client:IsRestricted()) then
+		return "@notNow"
+	end
+
+	ix.chat.Send(client, "module_radio", message)
+	ix.chat.Send(client, "module_radio_eavesdrop", message)
+end
+
+-- The extended radio plugin replaces this one, and falls back to the module as well
 do
 	local COMMAND = {}
 	COMMAND.arguments = ix.type.text
 	COMMAND.alias = {"r"}
 
 	function COMMAND:OnRun(client, message)
-		local character = client:GetCharacter()
-		if not character then return end
-
-		local inventory = character:GetInventory()
-		if not inventory then return end
-
-		local radios = inventory:GetItemsByUniqueID("module_radio", true)
-		local item
-
-		for k, v in ipairs(radios) do
-			if v:GetData("equip", false) and v:GetData("enabled", false) then
-				item = v
-				break
-			end
-		end
-
-		if (item) then
-			if (!client:IsRestricted()) then
-				ix.chat.Send(client, "radio", message)
-				ix.chat.Send(client, "radio_eavesdrop", message)
-			else
-				return "@notNow"
-			end
-		elseif (#radios > 0) then
-			return "@radioNotOn"
-		else
-			return "@radioRequired"
-		end
+		return Schema:SendModuleRadio(client, message)
 	end
 
 	ix.command.Add("Radio", COMMAND)
@@ -132,6 +133,7 @@ end
 -- make character bioresonant
 do
 	local COMMAND = {}
+	COMMAND.description = "@cmdAddCharBioresonance"
 	COMMAND.adminOnly = true
 	COMMAND.arguments = {
 		ix.type.character
@@ -165,7 +167,10 @@ do
 			ix.type.character,
 		},
 		OnRun = function(self, client, target, name)
-			if target:GetData("bioresonance", 0) == 0 then
+			local class = ix.class.GetClass(target.vars.class)
+
+			-- some classes are born with it, then there's no data until someone changes it
+			if target:GetData("bioresonance", class and class.isBioresonant and 1 or 0) == 0 then
 				return "@noBioresonance", target:GetName()
 			end
 

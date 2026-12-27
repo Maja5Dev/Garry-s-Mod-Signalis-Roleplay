@@ -6,8 +6,16 @@ ITEM.skin = 0
 
 ITEM.weight = 0.1
 
+-- in seconds
 local glowstickLife = 3600
-glowstickLife = 30
+
+function ITEM:GetDescription()
+	if self:GetData("usedup") then
+		return self.description .. "\nThis one has burned out."
+	end
+
+	return self.description
+end
 
 -- Inventory drawing
 if (CLIENT) then
@@ -37,13 +45,14 @@ if CLIENT then
     hook.Add("Think", "GlowstickLights", function()
         for _, entity in ipairs(ents.FindByClass("ix_item")) do
             local itemTable = entity:GetItemTable()
-            if entity.GetItemTable and entity:GetData("activated") then
+            if itemTable and entity:GetData("activated") then
                 if itemTable.uniqueID == "glowstick" then
                     local dist = LocalPlayer():GetPos():Distance(entity:GetPos())
                     local dlight = DynamicLight(entity:EntIndex())
 
-                    local lifeTimePerc = (entity:GetData("stopIn") - CurTime()) / glowstickLife
-                    local size = (220 - (dist / 9)) * lifeTimePerc
+                    -- keeps most of its light, then fades during the last few minutes
+                    local lifeTimePerc = math.Clamp((entity:GetData("stopIn", 0) - CurTime()) / glowstickLife, 0, 1)
+                    local size = math.max(220 - (dist / 9), 0) * math.min(0.3 + lifeTimePerc * 7, 1)
 
                     if dlight then
                         dlight.pos = entity:GetPos()
@@ -52,7 +61,7 @@ if CLIENT then
                         dlight.b = 255
                         dlight.brightness = 3
                         dlight.decay = 1000
-                        dlight.size = 220 - (dist / 9)
+                        dlight.size = size
                         dlight.dietime = CurTime() + 1
                     end
                 end
@@ -64,9 +73,17 @@ else
         for _, entity in ipairs(ents.FindByClass("ix_item")) do
             if entity.GetItemTable and entity:GetData("activated") then
                 local itemTable = entity:GetItemTable()
-                if itemTable.uniqueID == "glowstick" and entity:GetData("stopIn",  0) < CurTime() then
-                    entity:SetData("activated", false)
-                    entity:SetData("usedup", false)
+                local timeLeft = entity:GetData("stopIn", 0) - CurTime()
+
+                -- CurTime starts over with the map, so one from before a restart can have too much time left
+                if itemTable.uniqueID == "glowstick" and (timeLeft < 0 or timeLeft > glowstickLife) then
+                    -- the entity only has a copy of the data
+                    local item = ix.item.instances[entity.ixItemID]
+
+                    if item then
+                        item:SetData("activated", false)
+                        item:SetData("usedup", true)
+                    end
                 end
             end
         end

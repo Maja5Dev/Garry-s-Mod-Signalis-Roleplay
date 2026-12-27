@@ -19,7 +19,7 @@ KANADE_QUIZ_ANSWERS = {
         right_option = "Our Promise.",
     },
     {
-        question = "In question 4. who has said this sentence?",
+        question = "In question 3. who has said this sentence?",
         right_option = "Ariane",
     }
 }

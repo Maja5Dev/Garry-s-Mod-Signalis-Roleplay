@@ -13,7 +13,11 @@ function PLUGIN:SendNotes(client)
 	local time = CurTime()
 	local character = client:GetCharacter()
 
-	if (!character or (client.ixNextNotes or 0) > time) then
+	if (!character) then
+		return false
+	end
+
+	if ((client.ixNextNotes or 0) > time) then
 		return math.ceil(client.ixNextNotes - time)
 	end
 
@@ -40,7 +44,11 @@ function PLUGIN:UpdateNotes(client, text)
 	local time = CurTime()
 	local character = client:GetCharacter()
 
-	if (!character or (client.ixNextNotes or 0) > time) then
+	if (!character) then
+		return false
+	end
+
+	if ((client.ixNextNotes or 0) > time) then
 		return math.ceil(client.ixNextNotes - time)
 	end
 

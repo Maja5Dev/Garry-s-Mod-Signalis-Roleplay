@@ -117,8 +117,7 @@ function PANEL:AddTrait(traitID)
 		local bPicked = self:IsPicked(traitID)
 		local bBlocked = !bPicked and self:GetConflict(traitID) != nil
 
-		surface.SetDrawColor(ColorAlpha(color, bPicked and 90 or (this:IsHovered() and !bBlocked and 35 or 12)))
-		surface.DrawRect(0, 0, width, height)
+		Schema.ui.DrawFill(0, 0, width, height, ColorAlpha(color, bPicked and 90 or (this:IsHovered() and !bBlocked and 35 or 12)), 6)
 
 		if bPicked then
 			surface.SetDrawColor(color)

@@ -64,6 +64,7 @@ LANGUAGE = {
 	addBioresonance = "%s added bioresonance for character %s.",
 	removeBioresonance = "%s removed bioresonance from character %s.",
 	noBioresonance = "This character does not have bioresonance.",
+	alreadyHasBioresonance = "%s already has bioresonance.",
 	cmdAddCharBioresonance = "Add bioresonance to a character.",
 	cmdRemoveCharBioresonance = "Remove bioresonance from a character.",
 
@@ -71,6 +72,11 @@ LANGUAGE = {
 
 	weaponTooHeavy = "This weapon is too heavy for you to carry.",
 	cannotEquipOutfit = "You cannot equip this outfit.",
+
+	-- death screen
+	deathVitalsGestalt = "VITAL SIGNS: NONE",
+	deathVitalsReplika = "UNIT NOT FUNCTIONAL // PERSONA: NO SIGNAL",
+	deathPromise = "REMEMBER OUR PROMISE",
 
 	EditName = "Edit Name",
 	UpdateIssueDate = "Update Issue Date",

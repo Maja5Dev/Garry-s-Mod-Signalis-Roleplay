@@ -35,7 +35,7 @@ end
 
 net.Receive("ixPopulateLootentEditor", function(length)
 	local entity = net.ReadEntity()
-	local lootTable = net.ReadData(length / 8)
+	local lootTable = net.ReadData(net.ReadUInt(16))
 
 	lootTable = util.Decompress(lootTable)
 

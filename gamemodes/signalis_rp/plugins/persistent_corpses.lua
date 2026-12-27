@@ -86,8 +86,9 @@ if (SERVER) then
 			end
 		end
 
-		for k, _ in ipairs(toRemove) do
-			table.remove(self.corpses, k)
+		-- from the end, so the other positions stay right
+		for i = #toRemove, 1, -1 do
+			table.remove(self.corpses, toRemove[i])
 		end
 	end
 
@@ -187,7 +188,7 @@ if (SERVER) then
 		local width, height = charInventory:GetSize()
 
 		-- create new inventory
-		local inventory = ix.item.CreateInv(width, height, os.time())
+		local inventory = ix.inventory.Create(width, height, os.time())
 		inventory.noSave = true
 
 		if (ix.config.Get("dropItemsOnDeath")) then

@@ -108,9 +108,18 @@ if (SERVER) then
 	end
 
 	net.Receive("ixCraftRecipe", function(length, client)
-		PLUGIN.craft.CraftRecipe(client, net.ReadString())
+		local uniqueID = net.ReadString()
+
+		-- not while dead, unconscious or tied up
+		if (!client:Alive() or IsValid(client.ixRagdoll) or client:IsRestricted()) then
+			return
+		end
+
+		PLUGIN.craft.CraftRecipe(client, uniqueID)
 
 		timer.Simple(0.2, function()
+			if (!IsValid(client)) then return end
+
 			net.Start("ixCraftRefresh")
 			net.Send(client)
 		end)

@@ -112,9 +112,21 @@ if (SERVER) then
 		end)
 	end
 	
+	-- The menu doesn't say which repeater it was opened for, it's the one they are looking at
+	local function getRepeater(client)
+		local entity = client:GetEyeTrace().Entity
+
+		if (IsValid(entity) and entity:GetClass() == "ix_radiorepeater" and client:Alive() and client:GetCharacter()
+			and entity:GetPos():DistToSqr(client:EyePos()) < 160 * 160) then
+			return entity
+		end
+	end
+
 	net.Receive("ixRepeaterPower", function(length, client)
 		local status = net.ReadBool()
-		local radioent = client:GetEyeTrace().Entity
+		local radioent = getRepeater(client)
+		if !radioent then return end
+
 		radioent:SetEnabled(!radioent:GetEnabled())
 		if !radioent:GetEnabled() then
 			radioent:StopSound("repeater_idle")
@@ -126,10 +138,11 @@ if (SERVER) then
 	
 	net.Receive("ixRepeater", function(length, client)
 		local this = net.ReadString()
-		local that = client:GetEyeTrace().Entity
+		local that = getRepeater(client)
+		if !that then return end
 
 		local firstChar = string.sub(this,1,1)
-		local trimThis = string.sub(this,2)
+		local trimThis = string.sub(this,2,16)
 		if firstChar == "I" then
 			that:SetInputFreq(trimThis)
 		elseif firstChar == "O" then
