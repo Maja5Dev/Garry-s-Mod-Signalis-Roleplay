@@ -3,6 +3,7 @@ local PLUGIN = PLUGIN
 local PANEL = {}
 
 AccessorFunc(PANEL, "bEditable", "Editable", FORCE_BOOL)
+AccessorFunc(PANEL, "bInk", "Ink", FORCE_BOOL)
 AccessorFunc(PANEL, "itemID", "ItemID", FORCE_NUMBER)
 
 local turnPageSound = "eternalis/signalis_ui/page_turn.wav"
@@ -10,6 +11,8 @@ local turnPageSound = "eternalis/signalis_ui/page_turn.wav"
 PANEL.page = 1
 PANEL.pages = {}
 PANEL.maxPages = 1
+
+local inkColor = Color(120, 255, 170)
 
 function PANEL:Init()
 	if (IsValid(PLUGIN.panel)) then
@@ -32,12 +35,12 @@ function PANEL:Init()
 		if (self.bEditable) then
 			self:SavePage()
 
-			if (!PLUGIN:IsDocumentSmallEnough(self.pages)) then
-				ix.util.NotifyLocalized("writingTooLong")
+			if (!PLUGIN:IsDocumentSmallEnough(self.pages, self.bInk and PLUGIN.maxInkSize or nil)) then
+				ix.util.NotifyLocalized(self.bInk and "writingInkTooLong" or "writingTooLong")
 				return
 			end
 
-			netstream.Start("ixWritingEdit", self.itemID, self.pages)
+			netstream.Start(self.bInk and "ixWritingInk" or "ixWritingEdit", self.itemID, self.pages)
 		end
 
 		self:Close()
@@ -128,7 +131,7 @@ function PANEL:Init()
 		end
 	end
 	buttonPageRight.DoClick = function()
-		if self.page < self.maxPages and string.len(self.text:GetValue()) > 0 then
+		if self.page < self.maxPages and (self.bInk or string.len(self.text:GetValue()) > 0) then
 			self:SetPage(self.page + 1)
 		end
 	end
@@ -180,6 +183,17 @@ function PANEL:SetEditable(bValue)
 	end
 
 	self.bEditable = bValue
+end
+
+-- Writes in fluorescent ink. The pages start out empty, and what's typed is added to the document instead of replacing it.
+function PANEL:SetInk(bValue)
+	self.bInk = tobool(bValue)
+
+	if (self.bInk) then
+		self:SetTitle("Write in fluorescent ink (it can't be seen or erased once it dries)")
+		self.text:SetTextColor(inkColor)
+		self.text:SetCursorColor(inkColor)
+	end
 end
 
 -- Pre-written pages aren't plain text, so they're left alone unless something was typed over them.

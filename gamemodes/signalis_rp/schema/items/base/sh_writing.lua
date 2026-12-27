@@ -77,10 +77,13 @@ function ITEM:OnInstanced(invID, x, y, item)
 	if !Writing().pagesCache[self:GetID()] then
 		Writing():DeletePages(self:GetID())
 	end
+
+	Writing():DeleteInk(self:GetID())
 end
 
 function ITEM:OnRemoved()
 	Writing():DeletePages(self:GetID())
+	Writing():DeleteInk(self:GetID())
 end
 
 ITEM.functions.View = {
@@ -105,6 +108,18 @@ ITEM.functions.Edit = {
 	end,
 	OnCanRun = function(item)
 		return Writing():CanEditDocument(item.player, item)
+	end
+}
+
+-- Anyone can do this to any document they can get to, the writing can't be seen without an examiner.
+ITEM.functions.InkWrite = {
+	name = "Write in fluorescent ink",
+	OnRun = function(item)
+		Writing():OpenInkEditor(item.player, item)
+		return false
+	end,
+	OnCanRun = function(item)
+		return Writing():HasInkTool(item.player)
 	end
 }
 

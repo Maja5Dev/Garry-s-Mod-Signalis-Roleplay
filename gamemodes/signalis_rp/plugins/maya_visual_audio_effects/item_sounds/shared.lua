@@ -83,6 +83,7 @@ PLUGIN.menuSounds = {
 	View = {base_writing = "read"},
 	Edit = {base_writing = "write"},
 	SetTitle = {base_writing = "write"},
+	InkWrite = {base_writing = "write"},
 	EditName = {base_id_cards = "write"},
 	UpdateIssueDate = {base_id_cards = "write"},
 	combine = {base_containers = "moveToInventory", base_bags = "moveToInventory"}

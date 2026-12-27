@@ -1,7 +1,7 @@
 
 local PLUGIN = PLUGIN
 
-netstream.Hook("ixViewPaper", function(maxPages, startFromPage0, backgroundPhoto, itemID, pages, bEditable)
+netstream.Hook("ixViewPaper", function(maxPages, startFromPage0, backgroundPhoto, itemID, pages, bEditable, inkPages)
 	bEditable = tobool(bEditable)
 
 	if bEditable then
@@ -16,10 +16,26 @@ netstream.Hook("ixViewPaper", function(maxPages, startFromPage0, backgroundPhoto
 		panel.pages = pages
 		panel.maxPages = maxPages
 		panel.startFromPage0 = startFromPage0
+		panel.inkPages = inkPages -- Only sent when the document is under an examiner.
 		if backgroundPhoto then
 			panel.img_bg:SetImage(backgroundPhoto)
 		end
 		panel:SetItemID(itemID)
+	end
+end)
+
+netstream.Hook("ixWritingInkOpen", function(itemID, maxPages)
+	local panel = vgui.Create("ixPaperEdit")
+	panel.maxPages = maxPages
+	panel:SetPages({})
+	panel:SetEditable(true)
+	panel:SetInk(true)
+	panel:SetItemID(itemID)
+end)
+
+netstream.Hook("ixWritingOpenExaminer", function(examiner)
+	if (IsValid(examiner)) then
+		vgui.Create("ixWritingExaminer"):SetExaminer(examiner)
 	end
 end)
 

@@ -12,6 +12,15 @@ PLUGIN.maxDocumentSize = 48000
 -- Having any of these in your inventory lets you write.
 PLUGIN.writingTools = {"pen", "pencil"}
 
+-- Having any of these lets you write in fluorescent ink, which is only visible under an examiner.
+PLUGIN.inkTools = {"fluorescent_pen"}
+
+-- Sent in the same message as the text when a document is examined, so both have to fit in 64KB together.
+PLUGIN.maxInkSize = 12000
+
+PLUGIN.examinerModel = "models/props_lab/desklamp01.mdl"
+PLUGIN.examinerRange = 96
+
 -- How close you have to be to a dropped document to write on it.
 PLUGIN.reachDistance = 128
 
@@ -20,6 +29,7 @@ PLUGIN.photocopierRange = 96
 
 ix.util.Include("sv_hooks.lua")
 ix.util.Include("sv_photocopier.lua")
+ix.util.Include("sv_ink.lua")
 ix.util.Include("cl_hooks.lua")
 
 function PLUGIN:IsPageWritten(page)
@@ -61,7 +71,7 @@ function PLUGIN:CanEditDocument(client, item)
 	return character != nil and item:GetData("owner", 0) == character:GetID()
 end
 
-function PLUGIN:HasWritingTool(client)
+local function HasAnyItem(client, items)
 	local character = client:GetCharacter()
 
 	if (!character) then
@@ -70,13 +80,21 @@ function PLUGIN:HasWritingTool(client)
 
 	local inventory = character:GetInventory()
 
-	for _, uniqueID in ipairs(self.writingTools) do
+	for _, uniqueID in ipairs(items) do
 		if (inventory:HasItem(uniqueID)) then
 			return true
 		end
 	end
 
 	return false
+end
+
+function PLUGIN:HasWritingTool(client)
+	return HasAnyItem(client, self.writingTools)
+end
+
+function PLUGIN:HasInkTool(client)
+	return HasAnyItem(client, self.inkTools)
 end
 
 -- Page numbers are saved as strings so the JSON stays an object even when a page is skipped. Blank pages aren't kept.
@@ -106,6 +124,6 @@ function PLUGIN:DecodePages(text)
 	return pages
 end
 
-function PLUGIN:IsDocumentSmallEnough(pages)
-	return #self:EncodePages(pages) <= self.maxDocumentSize
+function PLUGIN:IsDocumentSmallEnough(pages, maxSize)
+	return #self:EncodePages(pages) <= (maxSize or self.maxDocumentSize)
 end

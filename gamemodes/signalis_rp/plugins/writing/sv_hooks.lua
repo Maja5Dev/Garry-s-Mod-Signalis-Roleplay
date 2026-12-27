@@ -11,10 +11,19 @@ function PLUGIN:OnLoadDatabaseTables()
 		query:Create("pages", "MEDIUMTEXT NOT NULL")
 		query:PrimaryKey("item_id")
 	query:Execute()
+
+	query = mysql:Create("ix_writing_ink")
+		query:Create("item_id", "INT(11) UNSIGNED NOT NULL")
+		query:Create("pages", "MEDIUMTEXT NOT NULL")
+		query:PrimaryKey("item_id")
+	query:Execute()
 end
 
 function PLUGIN:OnWipeTables()
 	local query = mysql:Drop("ix_writing_pages")
+	query:Execute()
+
+	query = mysql:Drop("ix_writing_ink")
 	query:Execute()
 end
 
@@ -127,7 +136,9 @@ end
 -- Pens and pencils are too thin to aim at reliably on the floor, give them a bigger box to pick them up with.
 -- The physics object is left alone, so they still lie flat.
 function PLUGIN:OnItemSpawned(entity)
-	if (table.HasValue(self.writingTools, entity:GetItemID())) then
+	local itemID = entity:GetItemID()
+
+	if (table.HasValue(self.writingTools, itemID) or table.HasValue(self.inkTools, itemID)) then
 		entity:SetSolid(SOLID_BBOX)
 		entity:SetCollisionBounds(Vector(-5, -5, -5), Vector(5, 5, 5))
 	end

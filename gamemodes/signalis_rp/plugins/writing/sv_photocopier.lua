@@ -90,26 +90,38 @@ netstream.Hook("ixWritingPhotocopy", function(client, copier, sourceID, targetID
 	end)
 end)
 
-function PLUGIN:SaveData()
-	local photocopiers = {}
+-- The machines this plugin saves, by the key they're saved under.
+local machines = {
+	photocopiers = "ix_writing_photocopier",
+	examiners = "ix_writing_examiner"
+}
 
-	for _, entity in ipairs(ents.FindByClass("ix_writing_photocopier")) do
-		photocopiers[#photocopiers + 1] = {
-			pos = entity:GetPos(),
-			angles = entity:GetAngles()
-		}
+function PLUGIN:SaveData()
+	local data = {}
+
+	for key, class in pairs(machines) do
+		data[key] = {}
+
+		for _, entity in ipairs(ents.FindByClass(class)) do
+			table.insert(data[key], {
+				pos = entity:GetPos(),
+				angles = entity:GetAngles()
+			})
+		end
 	end
 
-	self:SetData({photocopiers = photocopiers})
+	self:SetData(data)
 end
 
 function PLUGIN:LoadData()
 	local data = self:GetData() or {}
 
-	for _, info in ipairs(data.photocopiers or {}) do
-		local entity = ents.Create("ix_writing_photocopier")
-		entity:SetPos(info.pos)
-		entity:SetAngles(info.angles)
-		entity:Spawn()
+	for key, class in pairs(machines) do
+		for _, info in ipairs(data[key] or {}) do
+			local entity = ents.Create(class)
+			entity:SetPos(info.pos)
+			entity:SetAngles(info.angles)
+			entity:Spawn()
+		end
 	end
 end

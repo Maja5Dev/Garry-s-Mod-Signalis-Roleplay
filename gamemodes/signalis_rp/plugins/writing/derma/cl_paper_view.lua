@@ -7,6 +7,11 @@ AccessorFunc(PANEL, "itemID", "ItemID", FORCE_NUMBER)
 PANEL.page = -1
 PANEL.pages = {}
 
+-- Under an examiner everything is lit violet, and only the fluorescent ink stands out.
+local inkColor = Color(120, 255, 170)
+local inkGlowColor = Color(40, 160, 90, 90)
+local examinedTextColor = Color(130, 110, 190)
+
 local function splitLines(lines, maxSize)
 	surface.SetFont("SignalisDocumentsFontMedium")
 
@@ -57,7 +62,11 @@ function PANEL:Init()
 	img_bg:SetSize(ScrW(), ScrH())
 	img_bg:SetImageColor(Color(255, 255, 255, img_alpha))
 	img_bg.Think = function(this)
-		img_bg:SetImageColor(Color(255, 255, 255, img_alpha))
+		if self.inkPages then
+			img_bg:SetImageColor(Color(120, 80, 255, img_alpha))
+		else
+			img_bg:SetImageColor(Color(255, 255, 255, img_alpha))
+		end
 		if self.page == -1 then
 			if img_alpha < 255 then
 				img_alpha = img_alpha + 2
@@ -77,7 +86,7 @@ function PANEL:Init()
 
 	-- The last page that has anything on it.
 	local function getLastPage()
-		return math.max(table.maxn(self.pages), 1)
+		return math.max(table.maxn(self.pages), table.maxn(self.inkPages or {}), 1)
 	end
 
 	local function formatPage(page)
@@ -196,9 +205,10 @@ function PANEL:Init()
 			v:Remove()
 		end
 
-		if self.pages[self.page] then
-			local textHeight = ScreenScaleH(15) * 1.1
+		local textHeight = ScreenScaleH(15) * 1.1
+		local textColor = self.inkPages and examinedTextColor or color_white
 
+		if self.pages[self.page] then
 			if isstring(self.pages[self.page]) then
 				local preparedLines = string.Split(self.pages[self.page], "\n")
 				preparedLines = splitLines(preparedLines, tW)
@@ -214,7 +224,7 @@ function PANEL:Init()
 							pos = {8, h / 2},
 							xalign = TEXT_ALIGN_LEFT,
 							yalign = TEXT_ALIGN_CENTER,
-							color = color_white
+							color = textColor
 						}, 1, 255)
 					end
 					table.insert(textPanels, textPanel)
@@ -261,13 +271,29 @@ function PANEL:Init()
 								pos = {posX, h / 2},
 								xalign = xalign,
 								yalign = TEXT_ALIGN_CENTER,
-								color = color_white
+								color = textColor
 							}, 1, 255)
 						end
 						table.insert(textPanels, textPanel)
 						self.scrollpanel:AddItem(textPanel)
 					end
 				end
+			end
+		end
+
+		-- Below the normal text, so both can be read.
+		local ink = self.inkPages and self.inkPages[self.page]
+
+		if ink then
+			for _, line in ipairs(splitLines(string.Split(ink, "\n"), tW)) do
+				local textPanel = self.scrollpanel:Add("DPanel")
+				textPanel:SetSize(tW, textHeight)
+				textPanel:Dock(TOP)
+				textPanel.Paint = function(this, w, h)
+					draw.SimpleTextOutlined(line, "SignalisDocumentsFontMedium", 8, h / 2, inkColor, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER, 2, inkGlowColor)
+				end
+				table.insert(textPanels, textPanel)
+				self.scrollpanel:AddItem(textPanel)
 			end
 		end
 	end
