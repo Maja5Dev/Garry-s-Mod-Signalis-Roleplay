@@ -255,7 +255,23 @@ end
 
 local function giveCheck(ply, gives)
     for _, statusName in ipairs(gives) do
-        ply:GiveHealthStatus(statusName, nil, nil, nil, {"kahsReasonMedicine"})
+        local onset = SH_KAHS_HEALTH_STATUSES[statusName].onset
+        local existing = ply:GetHealthStatusByName(statusName)
+
+        if !onset then
+            ply:GiveHealthStatus(statusName, nil, nil, nil, {"kahsReasonMedicine"})
+        elseif !existing then
+            -- no symptoms or reason in chat yet, the tick wakes it up
+            local hStatus = ply:GiveHealthStatus(statusName)
+
+            if hStatus then
+                hStatus.dormant = true
+                hStatus.wakesAt = CurTime() + onset * math.Rand(0.8, 1.2)
+            end
+        elseif !existing.dormant then
+            -- another dose undoes the treatment, one that hasn't kicked in yet stays hidden
+            ply:GiveHealthStatus(statusName)
+        end
     end
 end
 
@@ -1049,6 +1065,15 @@ hook.Add("Tick", "KAHS_Tick", function()
                 end
 
                 continue
+            end
+
+            -- the virus wakes up on its own, see sv_virus.lua
+            if hStatus.dormant and stat.onset and hStatus.wakesAt and hStatus.wakesAt < CurTime() then
+                hStatus.dormant = nil
+                hStatus.wakesAt = nil
+
+                v:KAHS_AddReason({"kahsReasonFeelWorse"}, hStatus.name)
+                v:KAHS_QueueUpdate()
             end
 
             -- no symptoms yet

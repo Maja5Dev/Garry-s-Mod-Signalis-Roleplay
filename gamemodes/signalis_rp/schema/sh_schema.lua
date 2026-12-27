@@ -11,6 +11,7 @@ ix.util.Include("sh_configs.lua")
 ix.util.Include("sh_commands.lua")
 
 ix.util.Include("cl_fft.lua")
+ix.util.Include("cl_radio_transcriptions.lua")
 ix.util.Include("cl_hooks.lua")
 ix.util.Include("sh_chat.lua")
 ix.util.Include("sh_hooks.lua")

@@ -35,5 +35,10 @@ surface.CreateFont("SignalisRadioButtons", fontSettings)
 fontSettings.size = 28
 surface.CreateFont("SignalisRadioButtonsFast", fontSettings)
 
-fontSettings.size = 16
+-- signapoke.ttf, the font files are found by the name inside of them
+fontSettings.font = "Pokémon DP Pro"
+fontSettings.size = 36
 surface.CreateFont("SignalisRadioTranscription", fontSettings)
+
+fontSettings.size = 28
+surface.CreateFont("SignalisRadioTranscriptionEmpty", fontSettings)

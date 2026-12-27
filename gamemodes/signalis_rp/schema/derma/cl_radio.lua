@@ -227,23 +227,35 @@ local function WhileRadioRunning()
 					end
 
 					if freqDist < 25000 then
-						-- If we have a sound and its not looping, and it has ended, then play it
-						if (IsValid(v.sound) and !v.sound:IsLooping() and v.nextSoundPlay < CurTime()) then
+						-- If the recording has ended, remove it so it gets played from the start again
+						if IsValid(v.sound) and v.sound:GetState() == GMOD_CHANNEL_STOPPED then
 							v.sound:Stop()
 							v.sound = nil
 						end
 
 						if !IsValid(v.sound) then
-							-- If the sound is not playing, play it
-							sound.PlayFile(v.snd, "noplay", function(station, errCode, errStr)
-								if IsValid(station) then
-									v.sound = station
-									station:Play()
-									v.nextSoundPlay = CurTime() + v.length
-                                else
-                                    print("Error playing sound!", errCode, errStr)
-                                end
-							end)
+							-- If the sound is not playing, play it, but only once as it takes a moment to load
+							if !v.soundLoading then
+								v.soundLoading = true
+
+								sound.PlayFile(v.snd, "noplay", function(station, errCode, errStr)
+									v.soundLoading = false
+
+									if IsValid(station) then
+										-- The radio could have been turned off in the meantime
+										if !enabled then
+											station:Stop()
+											return
+										end
+
+										v.sound = station
+										station:SetVolume(0) -- the right volume gets set on the next update
+										station:Play()
+	                                else
+	                                    print("Error playing sound!", errCode, errStr)
+	                                end
+								end)
+							end
 						else
 							-- If the sound is paused, play it
 							if IsValid(v.sound) and v.sound:GetState() == GMOD_CHANNEL_PAUSED then
@@ -303,17 +315,25 @@ local is_icon_tuner_enabled = true
 local is_icon_welle_enabled = true
 local receivedSignal = 0
 
-local transcription_height = 112
-local transcription_padding = 8
-local transcription_speed = 12 -- characters per second
+-- The inside of the TRANSKRIPTION box, in pixels of radio_mockup.png (146x255)
+local mockup_width, mockup_height = 146, 255
+local transcription_box = {x = 4, y = 187, w = 138, h = 61}
+local transcription_padding = 18
+local transcription_line_height = 25 -- the font has a lot of empty space above the letters
+local transcription_letter_time = 1 -- seconds of the recording that every letter takes
+local transcription_empty_text = "「NO DATA FEED」"
+local transcription_empty_color = Color(70, 70, 70, 255)
+local transcription_cursor_width = 12
+local transcription_cursor_height = 24
 local transcription_clear_range = 500 -- how far off the frequency can be with the text still perfectly readable
 local transcription_max_range = 10000 -- how far off the frequency can be before nothing is transcribed
-local transcription_noise = {"#", "%", "*", "/", "-", "?", "=", "+", ".", ":"}
 
 local transcription_signal = nil
+local transcription_sound = nil
+local transcription_from = 0 -- the time in the recording since which it is being received
 local transcription_text = nil
 local transcription_width = 0
-local transcription_start = 0
+local transcription_lines_from = 0
 local transcription_lines = {}
 
 -- 1 when every character is readable, 0 when nothing is
@@ -328,42 +348,160 @@ local function GetTranscriptionQuality(sig)
 	return freqQuality * posQuality
 end
 
-local function ResetTranscription()
-	transcription_signal = nil
-	transcription_text = nil
-	transcription_lines = {}
+-- "75.5" or "1:15.5" to seconds
+local function ParseTime(text)
+	local minutes, seconds = text:match("^(%d+):(%d+%.?%d*)$")
+
+	if minutes then
+		return tonumber(minutes) * 60 + tonumber(seconds)
+	end
+
+	return tonumber(text)
 end
 
--- Restarts the transcription when another signal, or another text, starts coming in
-local function UpdateTranscription(sig, width)
-	local text = sig.transcription or ""
-
-	if transcription_signal == sig and transcription_text == text and transcription_width == width then return end
-
-	transcription_signal = sig
-	transcription_text = text
-	transcription_width = width
-	transcription_start = CurTime()
-	transcription_lines = {}
-
-	if text == "" then
-		text = "[NO TRANSCRIPT AVAILABLE]"
-	end
+-- Gives every character the time in the recording at which it is heard.
+-- Letters come one after another every second, markers change when they do:
+-- {75} or {1:15} makes the next letter come at that time of the recording
+-- {75-80} spreads the letters until the next marker evenly over that time
+local function ParseTranscription(text)
+	local chars = {}
+	local time = 0
+	local letterTime = transcription_letter_time
 
 	-- The property editor only has a single line, so \n typed in it is a line break
 	text = utf8.force(text):gsub("\\n", "\n")
 
-	for _, paragraph in ipairs(string.Explode("\n", text)) do
-		for _, line in ipairs(ix.util.WrapText(paragraph, width, "SignalisRadioTranscription")) do
-			local codes = {}
+	local pos = 1
 
-			for _, code in utf8.codes(utf8.force(line)) do
-				codes[#codes + 1] = code
+	while pos <= #text do
+		local from, to, nextPos = text:match("^{([%d%.:]+)%-?([%d%.:]*)}()", pos)
+		local startTime = from and ParseTime(from)
+
+		if startTime then
+			local endTime = ParseTime(to)
+
+			time = startTime
+			letterTime = transcription_letter_time
+
+			if endTime then
+				local letters = text:match("^[^{]*", nextPos):gsub("%s", "")
+
+				letterTime = math.max(endTime - startTime, 0) / math.max(utf8.len(letters) or 1, 1)
 			end
 
-			transcription_lines[#transcription_lines + 1] = codes
+			pos = nextPos
+		else
+			local char = text:match("^[%z\1-\127\194-\244][\128-\191]*", pos)
+
+			chars[#chars + 1] = {char = char, time = time}
+
+			-- Spaces and line breaks aren't heard, so they don't take any time
+			if !char:find("^%s$") then
+				time = time + letterTime
+			end
+
+			pos = pos + #char
 		end
 	end
+
+	return chars
+end
+
+-- Forgets everything that was received, for when the signal is lost
+local function ResetTranscription()
+	transcription_signal = nil
+	transcription_sound = nil
+	transcription_from = 0
+end
+
+-- Keeps track of since when the recording is being received, returns its current time
+local function UpdateReception(sig)
+	if transcription_signal != sig then
+		ResetTranscription()
+		transcription_signal = sig
+
+		-- Tuned in while it was already playing, everything before that was missed
+		if IsValid(sig.sound) then
+			transcription_sound = sig.sound
+			transcription_from = sig.sound:GetTime()
+		end
+	end
+
+	-- It is loading, either for the first time or to play again
+	if !IsValid(sig.sound) then return end
+
+	-- The recording started playing again, so the text starts again too
+	if transcription_sound != sig.sound then
+		transcription_sound = sig.sound
+		transcription_from = 0
+	end
+
+	return sig.sound:GetTime()
+end
+
+-- Splits the text into lines again when it, the space for it, or the start of the reception changes
+local function UpdateTranscription(text, width)
+	if transcription_text == text and transcription_width == width and transcription_lines_from == transcription_from then return end
+
+	transcription_lines_from = transcription_from
+
+	transcription_text = text
+	transcription_width = width
+	transcription_lines = {}
+
+	surface.SetFont("SignalisRadioTranscription")
+
+	local line, lineText = {}, ""
+	local word, wordText = {}, ""
+
+	local function NewLine()
+		transcription_lines[#transcription_lines + 1] = line
+		line, lineText = {}, ""
+	end
+
+	local function AddWord()
+		if #line > 0 and surface.GetTextSize(lineText .. wordText) > width then
+			NewLine()
+		end
+
+		for _, v in ipairs(word) do
+			-- Only happens when the word is longer than an entire line
+			if #line > 0 and surface.GetTextSize(lineText .. v.char) > width then
+				NewLine()
+			end
+
+			line[#line + 1] = v
+			lineText = lineText .. v.char
+		end
+
+		word, wordText = {}, ""
+	end
+
+	for _, v in ipairs(ParseTranscription(text)) do
+		if v.time < transcription_from then continue end
+
+		if v.char == "\n" then
+			AddWord()
+
+			-- No empty lines before the first letter
+			if #line > 0 or #transcription_lines > 0 then
+				NewLine()
+			end
+		elseif v.char:find("^%s$") then
+			AddWord()
+
+			if #line > 0 then
+				line[#line + 1] = v
+				lineText = lineText .. v.char
+			end
+		else
+			word[#word + 1] = v
+			wordText = wordText .. v.char
+		end
+	end
+
+	AddWord()
+	NewLine()
 end
 
 -- A number from 0 to 1 that is always the same for the same seed, so lost characters don't jump around every frame
@@ -371,40 +509,42 @@ local function StableRandom(seed)
 	return (math.sin(seed * 12.9898) * 43758.5453) % 1
 end
 
--- The lines received so far, with characters lost to noise when the reception is bad
-local function GetReceivedLines(quality)
+-- The lines heard until the given time of the recording
+-- Also returns the time of the latest letter
+local function GetReceivedLines(time, quality)
 	local received = {}
-	local charsLeft = math.floor((CurTime() - transcription_start) * transcription_speed)
-	local noiseSeed = math.floor(CurTime() * 6) -- the noise itself changes 6 times a second
 	local index = 0
+	local lastTime = 0
 
-	for _, codes in ipairs(transcription_lines) do
-		if charsLeft <= 0 then break end
-
+	for _, line in ipairs(transcription_lines) do
 		local chars = {}
 
-		for i = 1, math.min(#codes, charsLeft) do
-			local char = utf8.char(codes[i])
-			index = index + 1
+		for i, v in ipairs(line) do
+			if v.time > time then
+				if i > 1 then
+					received[#received + 1] = table.concat(chars)
+				end
 
-			if quality < 1 and char != " " and StableRandom(index) > quality then
-				char = transcription_noise[math.floor(StableRandom(index + noiseSeed * 7) * #transcription_noise) + 1]
+				return received, lastTime
 			end
+
+			local char = v.char
+			index = index + 1
+			lastTime = v.time
 
 			chars[i] = char
 		end
 
-		charsLeft = charsLeft - #codes
 		received[#received + 1] = table.concat(chars)
 	end
 
-	return received
+	return received, lastTime
 end
 
 local frequencyTextEntry = nil
 
 function PANEL:Init()
-	self:SetSize(146 * size, 255 * size + bH + transcription_height)
+	self:SetSize(146 * size, 255 * size + bH)
 	self:SetPos(4, 4)
 	self:SetTitle("Radio module")
 	self:ParentToHUD()
@@ -417,37 +557,6 @@ function PANEL:Init()
 	local btnPanel = self:Add("DPanel")
 	btnPanel:Dock(BOTTOM)
 	btnPanel:SetHeight(bH)
-
-	local transcription_panel = self:Add("DPanel")
-	transcription_panel:Dock(BOTTOM)
-	transcription_panel:SetHeight(transcription_height)
-	transcription_panel.Paint = function(this, w, h)
-		surface.SetDrawColor(radioColor.r, radioColor.g, radioColor.b, 255)
-		surface.DrawRect(4, 4, w - 8, h - 8)
-
-		surface.SetDrawColor(15, 15, 15, 255)
-		surface.DrawRect(6, 6, w - 12, h - 12)
-
-		local signal = enabled and GetClosestSignal()
-		local quality = signal and GetTranscriptionQuality(signal) or 0
-
-		if quality <= 0 then
-			ResetTranscription()
-			return
-		end
-
-		UpdateTranscription(signal, w - 12 - transcription_padding * 2)
-
-		local lines = GetReceivedLines(quality)
-		local lineHeight = draw.GetFontHeight("SignalisRadioTranscription")
-		local maxLines = math.max(math.floor((h - 12 - transcription_padding) / lineHeight), 1)
-		local firstLine = math.max(#lines - maxLines + 1, 1)
-
-		-- Older lines scroll away once the screen is full
-		for i = firstLine, #lines do
-			draw.SimpleText(lines[i], "SignalisRadioTranscription", 6 + transcription_padding, 6 + transcription_padding / 2 + (i - firstLine) * lineHeight, radioColor)
-		end
-	end
 
 	local buttonDecreaseFast = btnPanel:Add("DButton")
 	buttonDecreaseFast:SetText("")
@@ -809,6 +918,64 @@ function PANEL:Init()
 				pos = pos + v
 			end
 		end
+	end
+
+	local transcription_panel = vgui.Create("DPanel", img_bg)
+	transcription_panel.Paint = function(this, w, h)
+		if !enabled then
+			ResetTranscription()
+			return
+		end
+
+		local signal = GetClosestSignal()
+		local quality = signal and GetTranscriptionQuality(signal) or 0
+		local text = signal and GetSignalTranscription(signal) or ""
+
+		local time = nil
+
+		if quality > 0 then
+			time = UpdateReception(signal)
+		else
+			ResetTranscription()
+		end
+
+		-- There is no sound for a moment when the recording loops, that's not a lost signal
+		if quality <= 0 or text == "" or (!time and !transcription_sound) then
+			draw.SimpleText(transcription_empty_text, "SignalisRadioTranscriptionEmpty", w / 2, h / 2, transcription_empty_color, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+			return
+		end
+
+		UpdateTranscription(text, w - transcription_padding * 2 - transcription_cursor_width)
+
+		-- Follows the recording itself, so the letters always match what is being heard
+		time = time or -1
+		local lines, lastTime = GetReceivedLines(time, quality)
+		local fontHeight = draw.GetFontHeight("SignalisRadioTranscription")
+		local maxLines = math.max(math.floor((h - fontHeight) / transcription_line_height) + 1, 1)
+		local firstLine = math.max(#lines - maxLines + 1, 1)
+		local cursorX, cursorY = transcription_padding, 0
+
+		-- Older lines scroll away once the screen is full
+		for i = firstLine, #lines do
+			cursorY = (i - firstLine) * transcription_line_height
+
+			local lineWidth = draw.SimpleText(lines[i], "SignalisRadioTranscription", transcription_padding, cursorY, color_white)
+			cursorX = transcription_padding + lineWidth
+		end
+
+		-- The cursor blinks while there is nothing to write
+		if time - lastTime <= transcription_letter_time or CurTime() % 1 < 0.5 then
+			surface.SetDrawColor(255, 255, 255, 255)
+			surface.DrawRect(cursorX, cursorY + 7, transcription_cursor_width, transcription_cursor_height)
+		end
+	end
+
+	-- The mockup is scaled to fit the window, so the text area has to be scaled the same way
+	img_bg.PerformLayout = function(this, w, h)
+		local scaleX, scaleY = w / mockup_width, h / mockup_height
+
+		transcription_panel:SetPos(math.Round(transcription_box.x * scaleX), math.Round(transcription_box.y * scaleY))
+		transcription_panel:SetSize(math.floor(transcription_box.w * scaleX), math.floor(transcription_box.h * scaleY))
 	end
 
 	frequencyTextEntry = vgui.Create("DTextEntry", self)
