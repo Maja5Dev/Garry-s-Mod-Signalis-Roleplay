@@ -110,6 +110,13 @@ function PLUGIN:GetReplikaInfo(character)
 	return self.replikas[name] or self.replikas.default, name
 end
 
+-- only she gets the messages from Ariane
+function PLUGIN:IsElster(character)
+	local _, name = self:GetReplikaInfo(character)
+
+	return name == "LSTR"
+end
+
 ix.command.Add("Persona", {
 	description = "@cmdPersona",
 	OnRun = function(self, client)

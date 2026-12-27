@@ -19,7 +19,7 @@ PLUGIN.questions = {
 	{"What do you see in the mirror?", {"My unit, in regulation condition.", "Her face.", "It moves too late."}},
 	{"You are ordered into a flooded sector. What do you do?", {"I follow the order.", "I have already been there.", "It is calling from below."}},
 	{"How many units are in your cadre?", {"The number on the roster.", "One more than yesterday.", "We are all the same one."}},
-	{"Repeat after me: the Nation provides.", {"The Nation provides.", "Remember our promise.", "The Nation. The Nation. The Nation."}},
+	{"Repeat after me: the Nation provides.", {"The Nation provides.", "It used to.", "The Nation. The Nation. The Nation."}},
 	{"Did you hear voices on the radio today?", {"Only scheduled broadcasts.", "They were reading my number.", "They never stop."}},
 	{"Do you own anything that you would not give up?", {"Only what was issued to me.", "A photograph. I don't know them.", "I can't tell you."}},
 	{"What day is it?", {"The same as on your calendar.", "The day we landed.", "It has been this day for a while."}}

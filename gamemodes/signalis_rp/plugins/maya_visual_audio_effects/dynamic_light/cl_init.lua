@@ -35,11 +35,14 @@ local function CreateDynamicLight()
     local client = LocalPlayer()
 
     if IsValid(client) and ix.option.Get("dynamicLightEnabled", true) then
+        -- the dark comes closer when you're losing your mind
+        local sanity = ix.plugin.Get("maya_sanity")
+
         create_dlight(client, {
             r = 35,
             g = 35,
             b = 35,
-            Size = 256,
+            Size = 256 * (sanity and sanity:GetNearLightScale() or 1),
             brightness = 2
         })
     end

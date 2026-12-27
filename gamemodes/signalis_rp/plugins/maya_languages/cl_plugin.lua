@@ -91,8 +91,7 @@ function PLUGIN:BuildLanguageHelp(container)
 	info:SetTall(info:GetTall() + 16)
 
 	info.Paint = function(_, width, height)
-		surface.SetDrawColor(ColorAlpha(derma.GetColor("Info", info), 160))
-		surface.DrawRect(0, 0, width, height)
+		Schema.ui.DrawBox(0, 0, width, height, Schema.ui.black, Schema.ui.line, 8, 0.85)
 	end
 
 	-- Hidden languages only show up once the character knows them, staff see everything.
@@ -129,15 +128,16 @@ function PLUGIN:AddHelpRow(container, character, language, bSpeaking)
 	row:SetCursor(bCanSpeak and "hand" or "arrow")
 
 	row.Paint = function(panel, width, height)
-		surface.SetDrawColor(0, 0, 0, (bCanSpeak and panel:IsHovered()) and 120 or 66)
-		surface.DrawRect(0, 0, width, height)
+		local bHovered = bCanSpeak and panel:IsHovered()
+
+		Schema.ui.DrawBox(0, 0, width, height, Schema.ui.black, bHovered and Schema.ui.white or Schema.ui.line, 8, bHovered and 0.95 or 0.7)
 
 		-- The bar on the left shows the fluency tier, the language being spoken gets a full outline.
 		surface.SetDrawColor(GetFluencyColor(fluency))
 		surface.DrawRect(0, 0, 3, height)
 
 		if (bSpeaking) then
-			surface.DrawOutlinedRect(0, 0, width, height)
+			Schema.ui.DrawOutline(0, 0, width, height, GetFluencyColor(fluency), 8)
 		end
 	end
 

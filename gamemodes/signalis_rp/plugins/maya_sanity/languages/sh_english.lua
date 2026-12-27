@@ -19,6 +19,87 @@ LANGUAGE = {
 	optSanityScreenEffects = "Enable low sanity screen effects",
 	optdSanityScreenEffects = "Screen distortion and your view turning on its own when your character is insane.",
 
+	optSanityPeripheral = "Enable hallucinated figures",
+	optdSanityPeripheral = "Things at the edge of your view when your sanity is low, or after too long alone in the dark.",
+
+	-- each stage of the build-up
+	sanityStage1 = "Something is slightly wrong with this place.",
+	sanityStage2 = "You are being watched.",
+	sanityStage3 = "It has been following you for a while now.",
+	sanityStage4 = "It knows that you know.",
+	sanityStage5 = "There is no more room in your head.",
+
+	-- fainting
+	sanityFaintSoon = "Your hands won't stop shaking. Find medicine, or lie down for a while.",
+	sanityFaintVerySoon = "Your vision is going dark. You are about to faint!",
+	sanityFaints = "goes pale and collapses.",
+	sanityDream1 = "THIS SPACE INTENTIONALLY LEFT BLANK",
+	sanityDream2 = "YOU HAVE BEEN HERE BEFORE",
+	sanityDream3 = "IT IS STILL STANDING THERE",
+	sanityDream4 = "YOU NEVER LEFT",
+	sanityDream5 = "NOBODY IS COMING",
+	-- everything with Elster in the name is from Ariane, only LSTRs get those
+	sanityDreamElster1 = "REMEMBER OUR PROMISE",
+	sanityDreamElster2 = "WAKE UP",
+	sanityDreamElster3 = "COME BACK TO ME",
+
+	-- what the whispers say, %s is your own name
+	sanityWhisper = "Someone whispers \"%s\"",
+	sanityWhisper1 = "%s.",
+	sanityWhisper2 = "Don't turn around.",
+	sanityWhisper3 = "They can hear you thinking.",
+	sanityWhisper4 = "It's still standing there.",
+	sanityWhisper5 = "That isn't your face.",
+	sanityWhisper6 = "%s, they are right outside.",
+	sanityWhisper7 = "They know what you did.",
+	sanityWhisper8 = "Count the people in this room again.",
+	sanityWhisper9 = "Achtung. Achtung.",
+	sanityWhisper10 = "You have been here before.",
+	sanityWhisper11 = "You left the door open.",
+	sanityWhisper12 = "It moves when you blink.",
+	sanityWhisperElster1 = "You promised.",
+	sanityWhisperElster2 = "Wake up, %s. Wake up.",
+	sanityWhisperElster3 = "Why did you leave me there?",
+	sanityWhisperElster4 = "Do you remember me, %s?",
+
+	-- added to the descriptions of items
+	sanityRadio1 = "I'm right behind you.",
+	sanityRadio2 = "Don't answer. That isn't me.",
+	sanityRadio3 = "Is anyone there? I can't find the way back.",
+	sanityRadio4 = "I found the body. It's us.",
+	sanityRadio5 = "Great holes secretly are digged where earth's pores ought to suffice.",
+	sanityRadio6 = "They are counting us again.",
+	sanityRadioElster1 = "Wake up. Wake up. Wake up.",
+
+	sanitySpeech1 = "I know you can hear me.",
+	sanitySpeech2 = "They're only pretending to like you.",
+	sanitySpeech3 = "Don't let it see that you noticed.",
+	sanitySpeech4 = "Is it still behind you?",
+	sanitySpeech5 = "We have had this conversation before.",
+	sanitySpeech6 = "You were not supposed to wake up.",
+	sanitySpeech7 = "Stop looking at me.",
+	sanitySpeech8 = "It's wearing me.",
+	sanitySpeechElster1 = "Remember our promise.",
+
+	sanityNotice1 = "Someone took something from your pocket.",
+	sanityNotice2 = "You are being followed.",
+	sanityNotice3 = "Your shift ended six years ago.",
+	sanityNotice4 = "You have died.",
+	sanityNotice5 = "They have been told about you.",
+	sanityNotice6 = "The door behind you is open.",
+
+	sanityPerson1 = "This isn't them.",
+	sanityPerson2 = "You buried them yourself.",
+	sanityPerson3 = "They blink one eye at a time.",
+	sanityPerson4 = "They have your voice.",
+	sanityPerson5 = "They were behind you a moment ago.",
+
+	sanityItem1 = "It's warm. Someone was just holding it.",
+	sanityItem2 = "Your name is scratched into it.",
+	sanityItem3 = "This isn't yours. Put it back.",
+	sanityItem4 = "You remember dying with this in your hands.",
+	sanityItem5 = "There is a hair wrapped around it. White.",
+
 	-- /Sanity
 	sanityLevel1 = "Your mental state: Insane",
 	sanityLevel2 = "Your mental state: On the verge of breaking",

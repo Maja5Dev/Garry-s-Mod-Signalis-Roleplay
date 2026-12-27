@@ -64,6 +64,8 @@ local function getInstalled(sounds)
 	return installed
 end
 
+PLUGIN.GetInstalledSounds = getInstalled
+
 -- nil when none of them are installed
 local function pickSound(name)
 	local set = soundSets[name]
@@ -194,14 +196,15 @@ local function Attack(client)
 end
 
 -- everything that can happen at a sanity level or below it
+-- from: the pressure it takes, see cl_buildup.lua. They start out rare and get more frequent with it
 -- first: seconds until it happens for the first time, delay: seconds between each one after that
 local events = {
-	{level = 3, run = Footsteps, first = {1, 7}, delay = {1, 7}, delayStill = {2, 11}},
-	{level = 2, run = Blood, first = {2, 11}, delay = {2, 4}},
-	{level = 1, run = Noise, first = {13, 35}, delay = {10, 20}},
-	{level = 1, run = Ambient, first = {12, 40}, delay = {20, 120}},
-	{level = 1, run = Breath, first = {5, 13}, delay = {10, 18}},
-	{level = 1, run = Attack, first = {40, 120}, delay = {40, 200}}
+	{level = 3, from = 0.45, run = Footsteps, first = {1, 7}, delay = {1, 7}, delayStill = {2, 11}},
+	{level = 2, from = 0.55, run = Blood, first = {2, 11}, delay = {2, 4}},
+	{level = 1, from = 0.7, run = Noise, first = {13, 35}, delay = {10, 20}},
+	{level = 1, from = 0.75, run = Ambient, first = {12, 40}, delay = {20, 120}},
+	{level = 1, from = 0.8, run = Breath, first = {5, 13}, delay = {10, 18}},
+	{level = 1, from = 0.85, run = Attack, first = {40, 120}, delay = {40, 200}}
 }
 
 function PLUGIN:Think()
@@ -215,16 +218,19 @@ function PLUGIN:Think()
 		forcedTarget = nil
 	end
 
+	local pressure = self:GetPressure()
+	local rarity = Lerp(pressure, 4, 1)
+
 	for _, event in ipairs(events) do
-		if level > event.level then
+		if level > event.level or pressure < event.from then
 			event.next = nil
 		elseif !event.next then
-			event.next = CurTime() + math.Rand(event.first[1], event.first[2])
+			event.next = CurTime() + math.Rand(event.first[1], event.first[2]) * rarity
 		elseif event.next < CurTime() then
 			local still = event.delayStill and client:GetVelocity():Length() < 25
 			local delay = still and event.delayStill or event.delay
 
-			event.next = CurTime() + math.Rand(delay[1], delay[2])
+			event.next = CurTime() + math.Rand(delay[1], delay[2]) * rarity
 			event.run(client)
 		end
 	end

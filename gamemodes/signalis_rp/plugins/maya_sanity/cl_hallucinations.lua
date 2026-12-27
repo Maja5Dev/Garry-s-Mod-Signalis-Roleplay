@@ -15,6 +15,7 @@ local FACE_RANGE = 800
 
 local redScreen -- {start, finish, text}
 local textFlash -- {finish, text, x, y}
+local bigText -- {start, length, lines}
 local falseFace -- {target, model, finish}
 local radio, radioEnd
 local resonanceSound
@@ -50,14 +51,28 @@ function PLUGIN:GetHallucinationLevel()
 end
 
 local function randomLine()
-	return PLUGIN.memoryLines[math.random(#PLUGIN.memoryLines)]
+	return PLUGIN:GetMemoryLine()
 end
 
 local function RedScreen()
 	if !ix.option.Get("sanityScreenEffects", true) then return end
 
-	redScreen = {start = CurTime(), finish = CurTime() + math.Rand(1, 1.8), text = randomLine()}
+	-- gone before you can be sure what it said, or slow for people who don't want flashes
+	local length = ix.option.Get("sanityFlashes", true) and math.Rand(0.15, 0.25) or 1.5
+
+	redScreen = {start = CurTime(), finish = CurTime() + length, text = randomLine()}
 	surface.PlaySound("lowhp/hbeat.wav")
+end
+
+-- for when something shows up, see cl_peripheral.lua. The world stays visible behind it
+function PLUGIN:ShowBigText()
+	if !ix.option.Get("sanityScreenEffects", true) then return end
+
+	if ix.option.Get("sanityFlashes", true) then
+		bigText = {start = CurTime(), length = 0.7, lines = {randomLine(), randomLine()}}
+	else
+		bigText = {start = CurTime(), length = 1.5, lines = {randomLine()}, bCalm = true}
+	end
 end
 
 local function TextFlash()
@@ -233,13 +248,25 @@ function PLUGIN:HUDPaint()
 		if redScreen.finish < CurTime() then
 			redScreen = nil
 		else
-			-- eases in and out instead of flashing
+			-- eases in and out
 			local fraction = math.TimeFraction(redScreen.start, redScreen.finish, CurTime())
 			local alpha = math.sin(fraction * math.pi)
 
 			surface.SetDrawColor(130, 0, 0, 200 * alpha)
 			surface.DrawRect(0, 0, w, h)
 			self:DrawMemoryText(redScreen.text, Color(0, 0, 0, 255 * alpha))
+		end
+	end
+
+	if bigText then
+		local fraction = (CurTime() - bigText.start) / bigText.length
+
+		if fraction >= 1 then
+			bigText = nil
+		else
+			local text = bigText.lines[math.floor(fraction * #bigText.lines) + 1]
+
+			self:DrawMemoryText(text, Color(200, 30, 30, bigText.bCalm and math.sin(fraction * math.pi) * 200 or 230))
 		end
 	end
 

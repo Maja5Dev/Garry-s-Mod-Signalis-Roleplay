@@ -1,5 +1,7 @@
 local PLUGIN = PLUGIN
 
+util.AddNetworkString("ixSanityFaint")
+
 local plymeta = FindMetaTable("Player")
 
 -- unsorted and gamemaster characters are off by default, same as hunger and thirst
@@ -59,6 +61,7 @@ end
 function PLUGIN:PlayerLoadedCharacter(client, character)
 	client.ixSanity = character:GetData("sanity", self.MAX_SANITY)
 	client.ixNextSanity = nil
+	client:SetBreakdown(0)
 	client.ixHasHabit = nil
 	client.ixFetishTimes = nil
 	client.ixLastRead = nil
@@ -77,8 +80,24 @@ function PLUGIN:CharacterPreSave(character)
 	end
 end
 
+local WITNESS_RANGE = 900
+
 function PLUGIN:PlayerDeath(client)
 	client:SetSanity(self.MAX_SANITY)
+	client:SetBreakdown(0)
+
+	local loss = ix.config.Get("sanityWitness", 8)
+	if loss <= 0 then return end
+
+	for _, witness in ipairs(player.GetAll()) do
+		if witness == client or !witness:Alive() or !witness:GetCharacter() or witness:GetMoveType() == MOVETYPE_NOCLIP then continue end
+		if witness:GetPos():DistToSqr(client:GetPos()) > WITNESS_RANGE * WITNESS_RANGE then continue end
+
+		-- hearing it from the next room doesn't count
+		if witness:VisibleVec(client:WorldSpaceCenter()) then
+			witness:AddSanity(-loss)
+		end
+	end
 end
 
 -- a number property of the area they're in, the strongest one where areas overlap
@@ -120,6 +139,11 @@ function PLUGIN:GetPassiveSanityChange(client)
 		change = change - 1
 	end
 
+	-- passed out from sleepiness or lying down, being downed isn't restful
+	if client.IsSleeping and client:IsSleeping() and !client.kahsDowned then
+		change = change + ix.config.Get("sanitySleep", 3)
+	end
+
 	-- Replikas calm down in their own way
 	if client.ixHasHabit then
 		change = change + 0.5
@@ -139,8 +163,77 @@ function PLUGIN:GetPassiveSanityChange(client)
 	return change
 end
 
+-- how close someone is to fainting, from 0 to 1. The player only gets it in steps of 2%
+function plymeta:SetBreakdown(amount)
+	self.ixBreakdown = math.Clamp(amount, 0, 1)
+
+	local value = math.floor(self.ixBreakdown * 50) / 50
+
+	if self:GetLocalVar("breakdown", 0) != value then
+		self:SetLocalVar("breakdown", value)
+	end
+end
+
+local function canFaint(client)
+	-- staff can make people immune with /CharHealthImmunity
+	if client.KAHS_IsImmune and client:KAHS_IsImmune() then return false end
+
+	return !client:InVehicle()
+end
+
+function PLUGIN:Faint(client)
+	local length = ix.config.Get("sanityFaintLength", 30)
+
+	client:SetBreakdown(0)
+	-- the mind gets a break, the same for everyone
+	client:SetSanity((client.ixSanity or self.MAX_SANITY) + ix.config.Get("sanityFaintRecovery", 50))
+	ix.chat.Send(client, "me", L("sanityFaints", client))
+	client:SetRagdolled(true, length)
+
+	net.Start("ixSanityFaint")
+		net.WriteFloat(length)
+	net.Send(client)
+end
+
+-- once a second
+function PLUGIN:UpdateBreakdown(client)
+	local old = client.ixBreakdown or 0
+	local step = 1 / (ix.config.Get("sanityFaintTime", 10) * 60)
+
+	-- lying down helps, and staff in observer don't faint
+	local bInsane = ix.config.Get("sanityFaint", true) and client:IsSanityEnabled()
+		and (client.ixSanity or self.MAX_SANITY) <= self.levels[1]
+		and !IsValid(client.ixRagdoll) and !client.kahsDowned
+		and (client:GetMoveType() != MOVETYPE_NOCLIP or client:InVehicle())
+
+	if !bInsane then
+		if old > 0 then
+			client:SetBreakdown(old - step * 3)
+		end
+
+		return
+	end
+
+	client:SetBreakdown(old + step)
+
+	-- so they have a chance to do something about it
+	if old < 0.5 and client.ixBreakdown >= 0.5 then
+		client:NotifyLocalized("sanityFaintSoon")
+	elseif old < 0.8 and client.ixBreakdown >= 0.8 then
+		client:NotifyLocalized("sanityFaintVerySoon")
+	end
+
+	if client.ixBreakdown >= 1 and canFaint(client) then
+		self:Faint(client)
+	end
+end
+
 timer.Create("ixSanity", 1, 0, function()
 	for _, client in ipairs(player.GetAll()) do
+		if client:Alive() and client:GetCharacter() then
+			PLUGIN:UpdateBreakdown(client)
+		end
+
 		if !client:Alive() or !client:IsSanityEnabled() then continue end
 
 		local interval = ix.config.Get("sanityInterval", 30)

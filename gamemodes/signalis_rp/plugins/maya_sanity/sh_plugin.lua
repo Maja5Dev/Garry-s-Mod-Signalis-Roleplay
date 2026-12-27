@@ -53,6 +53,44 @@ ix.config.Add("sanityForcedAttack", false, "Whether insane people can lose contr
 	category = "Sanity"
 })
 
+ix.config.Add("sanityHallucinations", true, "Whether low sanity makes people see things at the edge of their view, mostly in the dark", nil, {
+	category = "Sanity"
+})
+ix.config.Add("sanityDread", true, "Whether being alone in the dark for minutes makes even sane people see something once in a while", nil, {
+	category = "Sanity"
+})
+ix.config.Add("sanityWhispers", true, "Whether the insane read whispers in their chat that nobody said. They never use the name of another character", nil, {
+	category = "Sanity"
+})
+ix.config.Add("sanityFalseSpeech", true, "Whether the insane sometimes read a whisper from someone nearby who never said it. Only they see it, it's not in the logs", nil, {
+	category = "Sanity"
+})
+ix.config.Add("sanityWitness", 8, "Sanity lost by seeing someone die", nil, {
+	data = {min = 0, max = 100},
+	category = "Sanity"
+})
+ix.config.Add("sanitySleep", 3, "Sanity gained every interval while sleeping", nil, {
+	data = {min = 0, max = 50, decimals = 1},
+	category = "Sanity"
+})
+
+ix.config.Add("sanityFaint", true, "Whether people who stay insane for too long faint", nil, {
+	category = "Sanity"
+})
+ix.config.Add("sanityFaintTime", 10, "Minutes someone can be insane (15 sanity or less) before they faint, the hallucinations build up over the same time. Getting better or lying down makes it go back", nil, {
+	data = {min = 0.5, max = 60, decimals = 1},
+	category = "Sanity"
+})
+ix.config.Add("sanityFaintLength", 30, "Seconds someone stays down after fainting", nil, {
+	data = {min = 10, max = 300},
+	category = "Sanity"
+})
+
+ix.config.Add("sanityFaintRecovery", 50, "How much sanity someone gets back from fainting", nil, {
+	data = {min = 0, max = 100},
+	category = "Sanity"
+})
+
 ix.option.Add("sanityScreenEffects", ix.type.bool, true, {
 	category = "Visual Effects"
 })
@@ -107,6 +145,8 @@ ix.util.Include("cl_plugin.lua")
 ix.util.Include("cl_memories.lua")
 ix.util.Include("cl_hallucinations.lua")
 ix.util.Include("cl_inspection.lua")
+ix.util.Include("cl_buildup.lua")
+ix.util.Include("cl_peripheral.lua")
 
 ix.command.Add("Sanity", {
 	description = "@cmdSanity",

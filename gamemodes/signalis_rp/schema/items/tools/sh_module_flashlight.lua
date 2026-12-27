@@ -129,6 +129,14 @@ if CLIENT then
 
 				light:SetPos(GetLightOrigin(ply, angles))
 				light:SetAngles(angles)
+
+				-- it can fail when you're losing your mind, only you see that
+				if ply == client then
+					local sanity = ix.plugin.Get("maya_sanity")
+
+					light:SetBrightness(LIGHT_BRIGHTNESS * (sanity and sanity:GetLampScale() or 1))
+				end
+
 				light:Update()
 			elseif IsValid(light) then
 				light:Remove()
@@ -187,10 +195,6 @@ ITEM.functions.EquipUn = {
 	end,
 	OnCanRun = function(item)
 		local client = item.player
-
-		if client:Team() != FACTION_REPLIKA then
-			return false
-		end
 
 		return !IsValid(item.entity) and IsValid(client) and item:GetData("equip") == true and
 			hook.Run("CanPlayerUnequipItem", client, item) != false

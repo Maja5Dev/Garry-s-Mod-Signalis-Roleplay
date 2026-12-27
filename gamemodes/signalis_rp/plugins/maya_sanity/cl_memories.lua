@@ -8,9 +8,35 @@ local HEARTBEAT_SOUND = "lowhp/hbeat.wav"
 
 -- shared with the hallucinations
 PLUGIN.memoryLines = {
-	"REMEMBER OUR PROMISE", "WAKE UP", "ERINNERE DICH", "DO YOU REMEMBER ME", "THIS IS NOT YOUR FACE",
-	"ACHTUNG", "WHO ARE YOU", "COME BACK", "ICH BIN NICHT ICH", "FIND HER"
+	"THIS IS NOT YOUR FACE", "ACHTUNG", "WHO ARE YOU", "ICH BIN NICHT ICH", "IT SEES YOU",
+	"DO NOT TURN AROUND", "YOU NEVER LEFT", "NO WAY OUT"
 }
+
+-- from Ariane, only for Elster
+PLUGIN.elsterLines = {
+	"REMEMBER OUR PROMISE", "WAKE UP", "ERINNERE DICH", "DO YOU REMEMBER ME", "COME BACK", "FIND HER"
+}
+
+function PLUGIN:GetMemoryLine()
+	local lines = self.memoryLines
+
+	-- mostly hers
+	if self:IsElster(LocalPlayer():GetCharacter()) and math.random(3) != 1 then
+		lines = self.elsterLines
+	end
+
+	return lines[math.random(#lines)]
+end
+
+-- how many phrases there are for this character, the ones from Ariane come last
+function PLUGIN:GetPhraseCount(count, elsterCount)
+	return self:IsElster(LocalPlayer():GetCharacter()) and count + elsterCount or count
+end
+
+-- sanityWhisper1, sanityWhisper2... and then sanityWhisperElster1
+function PLUGIN:GetPhrase(name, index, count)
+	return index > count and name .. "Elster" .. index - count or name .. index
+end
 
 surface.CreateFont("ixMemoryText", {
 	font = "Lucida Console",
@@ -209,7 +235,7 @@ local function buildCuts(severity)
 			cut.kind = "other"
 		elseif roll <= 9 then
 			cut.kind = "text"
-			cut.text = PLUGIN.memoryLines[math.random(#PLUGIN.memoryLines)]
+			cut.text = PLUGIN:GetMemoryLine()
 		else
 			cut.kind = "black"
 		end
@@ -232,7 +258,7 @@ end
 -- without the flashing: the other face slowly appears and goes away again
 local function buildCalmCuts()
 	return {
-		{length = 3.5, kind = "other", corruption = 0.05, calm = true, text = PLUGIN.memoryLines[math.random(#PLUGIN.memoryLines)],
+		{length = 3.5, kind = "other", corruption = 0.05, calm = true, text = PLUGIN:GetMemoryLine(),
 			shot = {fov = 26, side = 4, up = 0, roll = 0, background = 0}}
 	}
 end
