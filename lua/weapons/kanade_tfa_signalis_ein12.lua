@@ -20,7 +20,7 @@ SWEP.Type					= "Pump-Action Shotgun"
 
 
 --[[WEAPON HANDLING]]--
-SWEP.Primary.Sound = Sound("TFA_COD13_SPAS12.1") -- This is the sound of the weapon, when you shoot.
+SWEP.Primary.Sound = Sound("eternalis/environment/weapons/shotgun/shotgun_shot_01.wav") -- This is the sound of the weapon, when you shoot.
 SWEP.Primary.SilencedSound = Sound("TFA_COD13_SPAS12.2") -- This is the sound of the weapon, when silenced.
 SWEP.Primary.PenetrationMultiplier = 1 --Change the amount of something this gun can penetrate through
 SWEP.Primary.Damage = 12 -- Damage, in standard damage points.
