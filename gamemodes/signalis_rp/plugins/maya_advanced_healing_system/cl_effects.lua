@@ -37,18 +37,21 @@ local function getTargets()
         local status = SH_KAHS_HEALTH_STATUSES[v.name]
 
         if status and !v.dormant and (!v.stopsIn or v.stopsIn > CurTime()) then
+            -- progressive ones get stronger with their level
+            local strength = status.progressive and (v.level or 0) / 100 or 1
+
             if status.aim_sway then
-                targets.aim_sway = math.max(targets.aim_sway, status.aim_sway)
+                targets.aim_sway = math.max(targets.aim_sway, status.aim_sway * strength)
             end
 
             if status.effects then
                 for k, value in pairs(status.effects) do
                     if isnumber(value) and targets[k] then
-                        targets[k] = math.max(targets[k], value)
+                        targets[k] = math.max(targets[k], value * strength)
                     end
                 end
 
-                if status.effects.tint and (status.effects.tint_amount or 0) >= targets.tint_amount then
+                if status.effects.tint and (status.effects.tint_amount or 0) * strength >= targets.tint_amount then
                     tintColor = status.effects.tint
                 end
             end

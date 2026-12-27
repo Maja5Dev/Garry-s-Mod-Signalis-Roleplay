@@ -84,6 +84,21 @@ local function PlayMusicTrack(fileName, defaultLength, volume)
     end
 end
 
+-- On the verge of breaking or worse (needs the sanity plugin) only the tense tracks play
+local function PickTenseSong(client)
+    if not client.GetSanityLevel or client:GetSanityLevel() > 2 then return end
+
+    local songs = {}
+
+    for _, song in ipairs(SIGNALIS_MUSIC_TRACKLIST) do
+        if song.tense and song.sound ~= musicSystem.lastMusicName then
+            table.insert(songs, song)
+        end
+    end
+
+    return songs[math.random(#songs)]
+end
+
 -- Main music handling function
 local function HandleMusic()
     -- Ensure the music system and options are enabled
@@ -102,7 +117,7 @@ local function HandleMusic()
                 ResetSongQueue()
             end
 
-            local nextSong = table.remove(musicSystem.songQueue, math.random(1, #musicSystem.songQueue))
+            local nextSong = PickTenseSong(client) or table.remove(musicSystem.songQueue, math.random(1, #musicSystem.songQueue))
             if nextSong then
                 musicSystem.musicInfo = {
                     nextPlay = 0,

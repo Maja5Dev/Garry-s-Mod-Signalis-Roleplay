@@ -10,6 +10,11 @@ ITEM.addHealth = 50
 ITEM.applySound = "items/medshot4.wav"
 ITEM.replikaOnly = false
 
+-- sanity it gives back, needs the sanity plugin
+ITEM.addSanity = 0
+-- whether low sanity alone is enough of a reason to use it
+ITEM.sanityMedicine = false
+
 -- bottles with a label that can be peeled off or swapped for another medicine's,
 -- the label only changes what it looks like, what's inside still decides what it does
 ITEM.labelable = false
@@ -44,6 +49,19 @@ function ITEM:GetBodygroups()
 
 	-- body, cover, label, pills: 1 hides it
 	return "00" .. (self:GetData("label") == false and "1" or "0") .. (self:GetData("empty") and "1" or "0")
+end
+
+-- whether it's sanity medicine and client has sanity to get back
+function ITEM:HelpsSanity(client)
+	local sanity = self.sanityMedicine and client.GetSanity and client:GetSanity()
+
+	return isnumber(sanity) and sanity < 100
+end
+
+function ITEM:RestoreSanity(client)
+	if self.addSanity > 0 and client.AddSanity then
+		client:AddSanity(self.addSanity)
+	end
 end
 
 -- bottles stay behind empty, everything else gets used up
@@ -295,7 +313,7 @@ ITEM.functions.Apply = {
 
 		-- wounds can still be treated at high health
 		local healthPercentage = client:Health() / client:GetMaxHealth()
-		if healthPercentage >= 0.9 and !(medication_parentclass and client:KAHS_CanUseHealingItem(medication_parentclass)) then
+		if healthPercentage >= 0.9 and !itemTable:HelpsSanity(client) and !(medication_parentclass and client:KAHS_CanUseHealingItem(medication_parentclass)) then
 			client:NotifyLocalized("healthTooHigh")
 			client:SendErrorSound()
 			return false
@@ -314,6 +332,7 @@ ITEM.functions.Apply = {
 				client:EmitSound(applySound)
 			end
 
+			itemTable:RestoreSanity(client)
 			SendHealingEffect(client)
 
 			client:SetHealth(math.Clamp(client:Health() + addHealth, 0, client:GetMaxHealth()))
