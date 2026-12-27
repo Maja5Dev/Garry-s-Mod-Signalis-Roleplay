@@ -242,8 +242,8 @@ local function WhileRadioRunning()
 									v.soundLoading = false
 
 									if IsValid(station) then
-										-- The radio could have been turned off in the meantime
-										if !enabled then
+										-- The radio or the signal could have been turned off in the meantime
+										if !enabled or v.removed then
 											station:Stop()
 											return
 										end
