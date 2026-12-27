@@ -57,6 +57,18 @@ function terminal.order(client, entity, value)
 
 	if (!pallet or !PLUGIN:IsUsedHere(pallet) or !CanManage(client) or !HasPower(client, entity)) then return end
 
+	local supply = ix.plugin.Get("supply_department")
+	local entry = supply and supply.entries["pallet_" .. value]
+
+	-- With a Supply Department around this only asks them for it
+	if (entry and supply:HandlesFood()) then
+		if (supply:AddRequest(client, entry)) then
+			entity:EmitSound(SWITCH_SOUND, 65)
+		end
+
+		return
+	end
+
 	if (PLUGIN:GetOrdersLeft() < 1) then
 		client:NotifyLocalized("foodNoOrdersLeft")
 		return

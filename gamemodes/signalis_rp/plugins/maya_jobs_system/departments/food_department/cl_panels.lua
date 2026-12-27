@@ -54,6 +54,8 @@ local function AddList(panel, GetData, AddRows)
 	return list
 end
 
+PLUGIN.AddList = AddList -- also used by the supply department
+
 local function AddRowText(row, text, color)
 	local label = row:Add("DLabel")
 	label:Dock(FILL)
@@ -61,6 +63,8 @@ local function AddRowText(row, text, color)
 	label:SetTextColor(color or color_white)
 	label:SetText(text)
 end
+
+PLUGIN.AddRowText = AddRowText
 
 local function Enabled(phrase)
 	return function()
@@ -79,9 +83,20 @@ local function StockText(uniqueID, info)
 end
 
 function builders.ix_food_terminal(panel, entity)
+	local supply = ix.plugin.Get("supply_department")
+
+	-- Whether orders go through Supply, which can change while the window is open
+	local function IsRequest(id)
+		return supply != nil and supply.entries["pallet_" .. id] != nil and supply:HandlesFood()
+	end
+
 	AddStatus(panel, entity)
 
 	panel:AddReading("foodUIOrdersLeft", function()
+		if (supply and supply:HandlesFood()) then
+			return L("foodUISupply")
+		end
+
 		return tostring(GetNetVar("foodOrders", {}).left or ix.config.Get("foodDailyPallets"))
 	end)
 
@@ -95,13 +110,25 @@ function builders.ix_food_terminal(panel, entity)
 		end
 
 		panel:AddButton(nil, "order", id, function()
-			return L("foodUIOrder", L("foodPallet_" .. id)), true
+			return L(IsRequest(id) and "foodUIRequest" or "foodUIOrder", L("foodPallet_" .. id)), true
 		end)
 
 		panel:AddText(table.concat(names, ", "))
 	end
 
 	panel:AddText(L("foodUIOnTheWay"))
+
+	AddList(panel, function()
+		return GetNetVar("supplyInfo", {}).requests
+	end, function(requests, AddRow)
+		for _, request in ipairs(requests) do
+			local entry = supply and supply.entries[request[2]]
+
+			if (entry and entry.pallet) then
+				AddRowText(AddRow(), L("foodPallet_" .. entry.pallet) .. " - " .. L("supplyUIPending"))
+			end
+		end
+	end)
 
 	AddList(panel, function()
 		return GetNetVar("foodOrders")
