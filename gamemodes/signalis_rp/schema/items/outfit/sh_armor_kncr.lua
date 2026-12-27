@@ -1,6 +1,6 @@
 
 ITEM.name = "KNCR Armor"
-ITEM.description = "Bullet-Resistant Armor Plating."
+ITEM.description = "Bullet-Resistant Armor Plating for Kranich units."
 ITEM.category = "Clothing"
 ITEM.model = "models/eternalis/items/equipment/stcr_armor.mdl"
 ITEM.outfitCategory = "body"
