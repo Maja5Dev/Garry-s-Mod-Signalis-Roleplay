@@ -62,7 +62,12 @@ local nextChangeVolume = 0
 local nextStaticSoundPlay = 0
 
 function GetAllSignals()
-    local list = table.Copy(signals) -- hardcoded ones
+    local list = {}
+
+    -- hardcoded ones, not copied because they keep track of their own sound
+    for _, v in ipairs(signals) do
+        list[#list + 1] = v
+    end
 
     for _, ent in ipairs(ents.FindByClass("signalis_radio_signal")) do
         if ent.GetSignal then
@@ -88,24 +93,19 @@ local function KillAllSounds()
 	end
 end
 
+-- The signal nearest to the tuned frequency, out of those that reach the player
 function GetClosestSignal()
-	local closestSignal = nil
-    
-	for k,v in pairs(signals) do
-		if v.sound != nil and IsValid(v.sound) and v.lastDistance != nil and (closestSignal == nil or v.lastDistance < closestSignal.lastDistance) then
+	local closestSignal, closestDistance
+	local playerPos = LocalPlayer():GetPos()
+
+	for _, v in ipairs(GetAllSignals()) do
+		local freqDist = math.abs(frequency - v.frequency)
+
+		if playerPos:Distance(v.pos) < v.posMaxDistance and (closestDistance == nil or freqDist < closestDistance) then
 			closestSignal = v
+			closestDistance = freqDist
 		end
 	end
-
-    for _, ent in ipairs(ents.FindByClass("signalis_radio_signal")) do
-        if ent.GetSignal then
-            local ent_distance = math.abs(frequency - ent:GetSignal().frequency)
-
-            if (closestSignal == nil or ent_distance < closestSignal.lastDistance) then
-                closestSignal = ent:GetSignal()
-            end
-        end
-    end
 
 	return closestSignal
 end
@@ -302,12 +302,109 @@ end
 local is_icon_tuner_enabled = true
 local is_icon_welle_enabled = true
 local receivedSignal = 0
-local transcription_text = ""
+
+local transcription_height = 112
+local transcription_padding = 8
+local transcription_speed = 12 -- characters per second
+local transcription_clear_range = 500 -- how far off the frequency can be with the text still perfectly readable
+local transcription_max_range = 10000 -- how far off the frequency can be before nothing is transcribed
+local transcription_noise = {"#", "%", "*", "/", "-", "?", "=", "+", ".", ":"}
+
+local transcription_signal = nil
+local transcription_text = nil
+local transcription_width = 0
+local transcription_start = 0
+local transcription_lines = {}
+
+-- 1 when every character is readable, 0 when nothing is
+local function GetTranscriptionQuality(sig)
+	local freqDist = math.abs(frequency - sig.frequency)
+	local freqQuality = 1 - math.Clamp((freqDist - transcription_clear_range) / (transcription_max_range - transcription_clear_range), 0, 1)
+
+	-- Only the outer third of the signal's range makes the text worse
+	local posDist = LocalPlayer():GetPos():Distance(sig.pos)
+	local posQuality = math.Clamp((1 - posDist / sig.posMaxDistance) * 3, 0, 1)
+
+	return freqQuality * posQuality
+end
+
+local function ResetTranscription()
+	transcription_signal = nil
+	transcription_text = nil
+	transcription_lines = {}
+end
+
+-- Restarts the transcription when another signal, or another text, starts coming in
+local function UpdateTranscription(sig, width)
+	local text = sig.transcription or ""
+
+	if transcription_signal == sig and transcription_text == text and transcription_width == width then return end
+
+	transcription_signal = sig
+	transcription_text = text
+	transcription_width = width
+	transcription_start = CurTime()
+	transcription_lines = {}
+
+	if text == "" then
+		text = "[NO TRANSCRIPT AVAILABLE]"
+	end
+
+	-- The property editor only has a single line, so \n typed in it is a line break
+	text = utf8.force(text):gsub("\\n", "\n")
+
+	for _, paragraph in ipairs(string.Explode("\n", text)) do
+		for _, line in ipairs(ix.util.WrapText(paragraph, width, "SignalisRadioTranscription")) do
+			local codes = {}
+
+			for _, code in utf8.codes(utf8.force(line)) do
+				codes[#codes + 1] = code
+			end
+
+			transcription_lines[#transcription_lines + 1] = codes
+		end
+	end
+end
+
+-- A number from 0 to 1 that is always the same for the same seed, so lost characters don't jump around every frame
+local function StableRandom(seed)
+	return (math.sin(seed * 12.9898) * 43758.5453) % 1
+end
+
+-- The lines received so far, with characters lost to noise when the reception is bad
+local function GetReceivedLines(quality)
+	local received = {}
+	local charsLeft = math.floor((CurTime() - transcription_start) * transcription_speed)
+	local noiseSeed = math.floor(CurTime() * 6) -- the noise itself changes 6 times a second
+	local index = 0
+
+	for _, codes in ipairs(transcription_lines) do
+		if charsLeft <= 0 then break end
+
+		local chars = {}
+
+		for i = 1, math.min(#codes, charsLeft) do
+			local char = utf8.char(codes[i])
+			index = index + 1
+
+			if quality < 1 and char != " " and StableRandom(index) > quality then
+				char = transcription_noise[math.floor(StableRandom(index + noiseSeed * 7) * #transcription_noise) + 1]
+			end
+
+			chars[i] = char
+		end
+
+		charsLeft = charsLeft - #codes
+		received[#received + 1] = table.concat(chars)
+	end
+
+	return received
+end
 
 local frequencyTextEntry = nil
 
 function PANEL:Init()
-	self:SetSize(146 * size, 255 * size + bH)
+	self:SetSize(146 * size, 255 * size + bH + transcription_height)
 	self:SetPos(4, 4)
 	self:SetTitle("Radio module")
 	self:ParentToHUD()
@@ -320,6 +417,37 @@ function PANEL:Init()
 	local btnPanel = self:Add("DPanel")
 	btnPanel:Dock(BOTTOM)
 	btnPanel:SetHeight(bH)
+
+	local transcription_panel = self:Add("DPanel")
+	transcription_panel:Dock(BOTTOM)
+	transcription_panel:SetHeight(transcription_height)
+	transcription_panel.Paint = function(this, w, h)
+		surface.SetDrawColor(radioColor.r, radioColor.g, radioColor.b, 255)
+		surface.DrawRect(4, 4, w - 8, h - 8)
+
+		surface.SetDrawColor(15, 15, 15, 255)
+		surface.DrawRect(6, 6, w - 12, h - 12)
+
+		local signal = enabled and GetClosestSignal()
+		local quality = signal and GetTranscriptionQuality(signal) or 0
+
+		if quality <= 0 then
+			ResetTranscription()
+			return
+		end
+
+		UpdateTranscription(signal, w - 12 - transcription_padding * 2)
+
+		local lines = GetReceivedLines(quality)
+		local lineHeight = draw.GetFontHeight("SignalisRadioTranscription")
+		local maxLines = math.max(math.floor((h - 12 - transcription_padding) / lineHeight), 1)
+		local firstLine = math.max(#lines - maxLines + 1, 1)
+
+		-- Older lines scroll away once the screen is full
+		for i = firstLine, #lines do
+			draw.SimpleText(lines[i], "SignalisRadioTranscription", 6 + transcription_padding, 6 + transcription_padding / 2 + (i - firstLine) * lineHeight, radioColor)
+		end
+	end
 
 	local buttonDecreaseFast = btnPanel:Add("DButton")
 	buttonDecreaseFast:SetText("")
@@ -604,21 +732,6 @@ function PANEL:Init()
 			if signal and signal.lastDistance and signal.lastDistance < 30000 and signal.is_burst then
 				originalBurstPaint(this, w, h)
 			end
-		end
-	end
-
-	local transcription_panel = vgui.Create("DImage", img_bg)
-	transcription_panel:Dock(FILL)
-	transcription_panel.Paint = function(this, w, h)
-		if enabled then
-			draw.Text({
-				text = transcription_text,
-				font = "SignalisRadioTranscription",
-				pos = {8, 8},
-				xalign = TEXT_ALIGN_TOP,
-				yalign = TEXT_ALIGN_LEFT,
-				color = color_black
-			}, 1, 255)
 		end
 	end
 

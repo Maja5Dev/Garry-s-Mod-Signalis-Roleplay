@@ -15,6 +15,7 @@ function ENT:SetupDataTables()
     self:NetworkVar("Bool", "Burst", { KeyName = "is_burst", Edit = { type = "Boolean", order = 4 } })
     self:NetworkVar("Float", "Strength", { KeyName = "strength", Edit = { type = "Float", min = 0, max = 1, order = 5 } })
     self:NetworkVar("Float", "MaxDistance", { KeyName = "posmaxdistance", Edit = { type = "Float", min = 0, max = 50000, order = 6 } })
+    self:NetworkVar("String", "Transcription", { KeyName = "transcription", Edit = { type = "Generic", title = "Transcription", order = 7 } })
 
     if SERVER then
         self:SetFrequency(84000)
@@ -64,6 +65,7 @@ function ENT:GetSignal()
     s.strength       = self:GetStrength()
     s.pos            = self:GetPos()
     s.posMaxDistance = self:GetMaxDistance()
+    s.transcription  = self:GetTranscription()
 
     return s
 end
