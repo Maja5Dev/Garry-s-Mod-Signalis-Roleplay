@@ -13,9 +13,6 @@ ix.util.Include("cl_plugin.lua")
 ix.config.Add("JobsSystemEnabled", true, "Whether or to enable the Jobs System", nil, {
 	category = "Jobs System"
 })
---ix.config.Add("BotanicalDepartment", true, "Whether or to use the Botanical Department rather than the Food one", nil, {
---    category = "Jobs System"
---})
 
 ix.lang.AddTable("english", {
 	cmdAssignJob = "Assign someone a job.",

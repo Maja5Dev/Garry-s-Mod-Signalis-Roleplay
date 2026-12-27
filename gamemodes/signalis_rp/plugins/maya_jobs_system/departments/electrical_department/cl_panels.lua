@@ -81,7 +81,7 @@ function PANEL:SetEntity(entity)
 
 	self:AddNameEntry()
 
-	if (PLUGIN:IsElectrician(LocalPlayer())) then
+	if (PLUGIN:IsConnectable(entity) and PLUGIN:IsElectrician(LocalPlayer())) then
 		self:AddWires()
 	end
 end

@@ -44,6 +44,10 @@ SH_DEPARTMENTS = {
                 title = "Cook",
                 importance = JI_REGULAR_WORKER,
             },
+            food_worker = { -- a Botanist in facilities with a Hydroponics Department, see the food department plugin
+                title = "Food Stocker",
+                importance = JI_REGULAR_WORKER,
+            },
         }
     },
 
