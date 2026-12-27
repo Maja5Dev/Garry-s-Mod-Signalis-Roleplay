@@ -50,6 +50,7 @@ ix.command.Add("Cold", {
 	adminOnly = true,
     privilege = "Manage Cold Status",
 	arguments = ix.type.text,
+	suggestions = {"character"},
 	OnRun = function(self, client, name)
 		return setCold(name, true)
 	end
@@ -60,6 +61,7 @@ ix.command.Add("ColdClear", {
 	adminOnly = true,
     privilege = "Manage Cold Status",
 	arguments = ix.type.text,
+	suggestions = {"character"},
 	OnRun = function(self, client, name)
 		return setCold(name, false)
 	end
