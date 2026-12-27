@@ -215,6 +215,8 @@ Status fields:
 - speed_mul: movement speed multiplier while you have the status (stacks, floored by the MinSpeed config)
 - stamina_mul: stamina regen multiplier, drain gets divided by it, above 1 makes you last longer
 - causes: {status = chance}, gives that status now and then while you have this one, 1 in chance every 0.1s
+- needs_config: nobody can have it while this config is off, for statuses that belong to another system
+- no_timer: another plugin gives and removes it, so resting doesn't start a countdown on it
 - coughs: makes you cough every so often
 - contagious: only shown in the help menu, sv_virus.lua does the spreading
 - no_sprint / no_jump: blocks sprinting / jumping
@@ -933,5 +935,65 @@ SH_KAHS_HEALTH_STATUSES = {
         natural_heal_time = 2000,
         effects = {desaturate = 0.2},
         serious = KAHS_MILD
+    },
+
+-- TIREDNESS, given and removed by maya_sleep.lua, the numbers are first guesses
+    tired = {
+        name = "Tired",
+        category = "kahsCategoryMind",
+        description = "You could use some sleep.",
+        known = true,
+        needs_config = "sleepSystemEnabled",
+        no_timer = true,
+        icon = "eye",
+        health_drop_by = false,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = false,
+        stamina_mul = 0.9,
+        reduced_by = {"sleeping"},
+        effects = {vignette = 0.1},
+        serious = KAHS_MILD
+    },
+
+    very_tired = {
+        name = "Very Tired",
+        category = "kahsCategoryMind",
+        description = "Your eyes keep closing and it gets hard to focus.",
+        known = true,
+        needs_config = "sleepSystemEnabled",
+        no_timer = true,
+        icon = "eye",
+        speed_mul = 0.95,
+        health_drop_by = false,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = false,
+        stamina_mul = 0.75,
+        aim_sway = 0.3,
+        reduced_by = {"sleeping"},
+        effects = {blur = 0.15, vignette = 0.2, desaturate = 0.1},
+        serious = KAHS_MILD
+    },
+
+    exhausted = {
+        name = "Exhausted",
+        category = "kahsCategoryMind",
+        description = "You can barely stay awake and might pass out. You need to sleep.",
+        known = true,
+        needs_config = "sleepSystemEnabled",
+        no_timer = true,
+        icon = "eye",
+        speed_mul = 0.85,
+        no_sprint = true,
+        health_drop_by = false,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = false,
+        stamina_mul = 0.5,
+        aim_sway = 0.6,
+        reduced_by = {"sleeping"},
+        effects = {blur = 0.3, vignette = 0.35, desaturate = 0.2},
+        serious = KAHS_SEMI_SERIOUS
     },
 }

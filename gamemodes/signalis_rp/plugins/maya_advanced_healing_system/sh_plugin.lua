@@ -142,6 +142,10 @@ end
 
 function KAHS_IsStatusAllowed(statusName)
     local key = KAHS_STATUS_CONFIGS[statusName]
+    local status = SH_KAHS_HEALTH_STATUSES[statusName]
+
+    -- belongs to another system that's turned off
+    if status and status.needs_config and !ix.config.Get(status.needs_config, false) then return false end
 
     return key != nil and ix.config.Get(key, true)
 end
