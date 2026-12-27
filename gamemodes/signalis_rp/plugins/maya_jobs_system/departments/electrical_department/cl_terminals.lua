@@ -224,6 +224,11 @@ function PANEL:SetInfo(info)
 		self:AddGrid(info.grid)
 	end
 
+	for _, line in ipairs(info.report) do
+		self:AddText(L(line.phrase, unpack(line.arguments or {})), (line.bAlert or line.bTitle) and COLOR_ALERT or nil,
+			line.bTitle and "ixMediumFont" or nil)
+	end
+
 	self:AddText(L("commMessages"), COLOR_ALERT, "ixMediumFont"):DockMargin(8, 12, 8, 0)
 
 	for _, message in ipairs(info.messages) do

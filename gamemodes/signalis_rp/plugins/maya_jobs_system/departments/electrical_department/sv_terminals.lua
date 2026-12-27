@@ -93,6 +93,10 @@ function PLUGIN:SendTerminal(client, terminal)
 		if (department == self.department) then
 			info.grid = self:GetGridReport()
 		end
+
+		-- Other departments add what their terminals show, as {phrase = , arguments = {}, bAlert = , bTitle = }
+		info.report = {}
+		hook.Run("BuildTerminalReport", department, info.report)
 	end
 
 	net.Start("ixCommTerminalOpen")

@@ -28,19 +28,25 @@ local function NeedItem(client, uniqueID)
 end
 
 -- Something that takes a while. Check runs before and after, since anything can happen in the meantime.
-local function DoTimed(client, entity, phrase, time, Check, OnDone)
+local function DoTimed(client, entity, phrase, time, Check, OnDone, bQuiet)
 	if ((client.ixElectricalBusy or 0) > CurTime() or !Check()) then return end
 
 	client.ixElectricalBusy = CurTime() + time + 1
 	client:SetAction(L(phrase, client), time)
-	entity:EmitSound(REPAIR_SOUND, 65)
+
+	if (!bQuiet) then
+		entity:EmitSound(REPAIR_SOUND, 65)
+	end
 
 	client:DoStaredAction(entity, function()
 		client.ixElectricalBusy = nil
 
 		if (client:GetCharacter() and Check()) then
 			OnDone()
-			entity:EmitSound(DONE_SOUND, 65)
+
+			if (!bQuiet) then
+				entity:EmitSound(DONE_SOUND, 65)
+			end
 		end
 	end, time, function()
 		if (IsValid(client)) then
@@ -262,6 +268,11 @@ function junction.repair(client, entity)
 	end
 end
 
+-- Used by other departments for their own machines. They add their actions to PLUGIN.actions by class.
+PLUGIN.DoTimed = DoTimed
+PLUGIN.NeedItem = NeedItem
+PLUGIN.ToNumber = ToNumber
+
 PLUGIN.actions = {
 	ix_power_reactor = reactor,
 	ix_power_battery = battery,
@@ -271,7 +282,7 @@ PLUGIN.actions = {
 }
 
 -- Set often while a slider is dragged, so they aren't worth a log line each
-local quiet = {controlRods = true, coolant = true, lightRadius = true}
+local quiet = {controlRods = true, coolant = true, lightRadius = true, heat = true}
 
 net.Receive("ixElectricalAction", function(_, client)
 	local entity = net.ReadEntity()
@@ -283,7 +294,7 @@ net.Receive("ixElectricalAction", function(_, client)
 	local actions = PLUGIN.actions[entity:GetClass()]
 	local Run = actions and (actions[action] or shared[action])
 
-	if (!Run or !PLUGIN:IsElectrician(client) or !PLUGIN:IsInReach(client, entity)) then return end
+	if (!Run or !PLUGIN:CanUseAction(client, entity, action) or !PLUGIN:IsInReach(client, entity)) then return end
 
 	Run(client, entity, value)
 

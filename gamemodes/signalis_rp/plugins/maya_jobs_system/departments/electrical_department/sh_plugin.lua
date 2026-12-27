@@ -78,6 +78,23 @@ function PLUGIN:IsElectrician(client)
 	return self:GetDepartment(client:GetCharacter()) == self.department
 end
 
+-- Machines of other departments (powerKind "machine") are looked after by their own workers, which their
+-- CanOperate(client) decides. Only the wires on them belong to the electrical department.
+local wireActions = {wire = true, cut = true, splice = true}
+
+function PLUGIN:CanUseAction(client, entity, action)
+	if (entity.CanOperate and !wireActions[action]) then
+		return entity:CanOperate(client)
+	end
+
+	return self:IsElectrician(client)
+end
+
+-- Machines that only need power once they are wired up
+function PLUGIN:WorksUnwired(entity)
+	return !entity.powerKind or entity.powerKind == "terminal" or entity.powerKind == "machine"
+end
+
 function PLUGIN:IsInReach(client, entity)
 	local position = client:EyePos()
 

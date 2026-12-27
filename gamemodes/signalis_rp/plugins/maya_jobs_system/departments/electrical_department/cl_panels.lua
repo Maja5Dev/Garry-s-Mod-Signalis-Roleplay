@@ -80,7 +80,10 @@ function PANEL:SetEntity(entity)
 	end
 
 	self:AddNameEntry()
-	self:AddWires()
+
+	if (PLUGIN:IsElectrician(LocalPlayer())) then
+		self:AddWires()
+	end
 end
 
 function PANEL:Send(action, value)
@@ -115,6 +118,8 @@ function PANEL:AddButton(parent, action, value, Update, bClose)
 	button:SetTall(28)
 	button:SetWide(90)
 
+	local bAllowed = PLUGIN:CanUseAction(LocalPlayer(), self.entity, action)
+
 	button.DoClick = function()
 		self:Send(action, value)
 
@@ -126,6 +131,7 @@ function PANEL:AddButton(parent, action, value, Update, bClose)
 
 	button.Think = function(this)
 		local text, bEnabled = Update()
+		bEnabled = bEnabled and bAllowed
 
 		if (this:GetText() != text) then
 			this:SetText(text)
@@ -202,6 +208,8 @@ function PANEL:AddWires()
 end
 
 function PANEL:UpdateWires()
+	if (!self.wireList) then return end
+
 	self.wireList:Clear()
 
 	local index = self.entity:EntIndex()
@@ -385,6 +393,9 @@ function PANEL.builders.ix_power_junction(self, entity)
 		self:AddSlider("powerUILightRadius", nil, "lightRadius", entity:GetLightRadius(), 2048)
 	end
 end
+
+-- Other departments add the panels of their machines to this, by class
+PLUGIN.panelBuilders = PANEL.builders
 
 vgui.Register("ixElectricalPanel", PANEL, "DFrame")
 

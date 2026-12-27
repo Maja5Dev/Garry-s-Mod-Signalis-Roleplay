@@ -8,6 +8,7 @@ ENT.Category = "Signalis Electrical"
 ENT.Spawnable = false
 ENT.AdminOnly = true
 ENT.DisableDuplicator = true
+ENT.bElectricalSaved = true
 ENT.bNoPersist = true -- the electrical department plugin saves these itself
 
 function ENT:SetupDataTables()
@@ -62,6 +63,10 @@ if (SERVER) then
 		end
 
 		ix.plugin.Get("electrical_department"):AddNode(self)
+
+		if (self.OnInitialized) then
+			self:OnInitialized()
+		end
 	end
 
 	function ENT:Use(activator)

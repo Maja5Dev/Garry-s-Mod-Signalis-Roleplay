@@ -123,7 +123,9 @@ if (CLIENT) then
 	function PLUGIN:HUDPaint()
 		local client = LocalPlayer()
 		local character = client:GetCharacter()
-		local bCold = character and client:Alive() and character:GetData("cold", false)
+		-- facilityCold comes from the maintenance department, while the heating is broken
+		local bCold = character and client:Alive()
+			and (character:GetData("cold", false) or client:GetLocalVar("facilityCold", false))
 
 		intensity = math.Approach(intensity, bCold and 1 or 0, FrameTime() * 0.5)
 
