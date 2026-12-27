@@ -80,6 +80,44 @@ SH_KAHS_MEDICAMENTS = {
         worsens = {"opiate_addiction", "opiate_withdrawal"}
     },
 
+    -- poisons, pour them into another bottle or swap the label to hide them
+    rat_poison = {
+        name = "Rat poison",
+        items = {"rat_poison"},
+        use_time = 2,
+        gives = {"rat_poison_poisoning"}
+    },
+    cyanide = {
+        name = "Cyanide",
+        items = {"cyanide"},
+        use_time = 2,
+        gives = {"cyanide_poisoning"}
+    },
+    thallium = {
+        name = "Thallium",
+        items = {"thallium"},
+        use_time = 2,
+        gives = {"thallium_poisoning"}
+    },
+    arsenic = {
+        name = "Arsenic",
+        items = {"arsenic"},
+        use_time = 2,
+        gives = {"arsenic_poisoning"}
+    },
+    strychnine = {
+        name = "Strychnine",
+        items = {"strychnine"},
+        use_time = 2,
+        gives = {"strychnine_poisoning"}
+    },
+    digitalis = {
+        name = "Digitalis",
+        items = {"digitalis"},
+        use_time = 2,
+        gives = {"digitalis_poisoning"}
+    },
+
     -- others
     bandage = {
         name = "Bandage",
@@ -218,6 +256,7 @@ Status fields:
 - needs_config: nobody can have it while this config is off, for statuses that belong to another system
 - no_timer: another plugin gives and removes it, so resting doesn't start a countdown on it
 - coughs: makes you cough every so often
+- onset: seconds until the first symptoms when medicine gives it, nobody can tell before that without a diagnosis
 - contagious: only shown in the help menu, sv_virus.lua does the spreading
 - no_sprint / no_jump: blocks sprinting / jumping
 - aim_sway: how much your aim drifts while your weapon is raised
@@ -585,6 +624,167 @@ SH_KAHS_HEALTH_STATUSES = {
         natural_heal_time = 240,
         effects = {blur = 0.2, vignette = 0.25, desaturate = 0.1},
         serious = KAHS_MILD
+    },
+
+    -- poisons, from the medicaments of the same name
+    rat_poison_poisoning = {
+        name = "Rat Poisoning",
+        category = "kahsCategorySubstances",
+        description = "Your blood no longer clots. You bruise at a touch and bleed on the inside.",
+        symptom = "Easy Bruising",
+        symptom_description = "Bruises you don't remember getting, and your gums are bleeding.",
+        symptom_icon = "bruise",
+        diagnose_level = 3,
+        icon = "bleeding",
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = true,
+        dmg_type = DMG_POISON,
+        onset = 300,
+        speed_mul = 0.9,
+        health_drop_by = 1,
+        health_drop_delay = 6,
+        stamina_mul = 0.8,
+        -- ~1min on average
+        causes = {bloodloss = 600, bruises = 600},
+        reduced_by = {"bloodbag", "bloodbag_replika"},
+        healed_by = {"medkit"},
+        natural_heal_time = 900,
+        effects = {desaturate = 0.3, pulse = 0.15},
+        serious = KAHS_SERIOUS
+    },
+
+    cyanide_poisoning = {
+        name = "Cyanide Poisoning",
+        category = "kahsCategorySubstances",
+        description = "Your blood carries air your body can't use. It kills within minutes.",
+        symptom = "Gasping",
+        symptom_description = "You breathe and breathe and it does nothing.",
+        symptom_icon = "lungs",
+        diagnose_level = 3,
+        icon = "lungs",
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = true,
+        dmg_type = DMG_POISON,
+        onset = 20,
+        speed_mul = 0.6,
+        no_sprint = true,
+        health_drop_by = 1,
+        health_drop_delay = 0.8,
+        stamina_mul = 0.4,
+        healed_by = {"medkit"},
+        effects = {vignette = 0.7, pulse = 0.5, blur = 0.4, sway = 1.5},
+        serious = KAHS_SERIOUS
+    },
+
+    thallium_poisoning = {
+        name = "Thallium Poisoning",
+        category = "kahsCategorySubstances",
+        description = "A heavy metal that eats away at your nerves. Slow, and easily mistaken for something else.",
+        symptom = "Tingling Limbs",
+        symptom_description = "Your hands and feet burn and tingle, and your hair comes out in the comb.",
+        symptom_icon = "bolt",
+        diagnose_level = 4,
+        icon = "bolt",
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = true,
+        dmg_type = DMG_POISON,
+        onset = 900,
+        speed_mul = 0.8,
+        health_drop_by = 1,
+        health_drop_delay = 10,
+        stamina_mul = 0.7,
+        aim_sway = 0.8,
+        -- ~2min on average
+        causes = {pain = 1200},
+        reduced_by = {"medkit", "ivbag"},
+        natural_heal_time = 1800,
+        effects = {sway = 0.6, desaturate = 0.25},
+        serious = KAHS_SERIOUS
+    },
+
+    arsenic_poisoning = {
+        name = "Arsenic Poisoning",
+        category = "kahsCategorySubstances",
+        description = "Your stomach burns and your body is slowly giving out.",
+        symptom = "Stomach Cramps",
+        symptom_description = "Your stomach burns and cramps, with a metal taste in your mouth.",
+        symptom_icon = "other",
+        diagnose_level = 3,
+        icon = "infected",
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = true,
+        dmg_type = DMG_POISON,
+        onset = 120,
+        speed_mul = 0.8,
+        health_drop_by = 1,
+        health_drop_delay = 4,
+        stamina_mul = 0.6,
+        -- ~1min on average
+        causes = {pain = 600},
+        reduced_by = {"ivbag"},
+        healed_by = {"medkit"},
+        natural_heal_time = 1200,
+        effects = {tint = Color(170, 200, 60), tint_amount = 0.15, sway = 1, blur = 0.2},
+        serious = KAHS_SERIOUS
+    },
+
+    strychnine_poisoning = {
+        name = "Strychnine Poisoning",
+        category = "kahsCategorySubstances",
+        description = "Every muscle cramps at once. Sedatives calm the convulsions.",
+        symptom = "Muscle Spasms",
+        symptom_description = "Your muscles twitch and lock up on their own.",
+        symptom_icon = "bolt",
+        diagnose_level = 3,
+        icon = "bolt",
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = true,
+        dmg_type = DMG_POISON,
+        onset = 45,
+        speed_mul = 0.6,
+        no_sprint = true,
+        no_jump = true,
+        health_drop_by = 1,
+        health_drop_delay = 2,
+        aim_sway = 2,
+        -- ~1min on average
+        causes = {paralysis = 600},
+        reduced_by = {"sedative", "levetiracetam"},
+        healed_by = {"medkit"},
+        natural_heal_time = 600,
+        effects = {sway = 2.5, pulse = 0.3},
+        serious = KAHS_SERIOUS
+    },
+
+    digitalis_poisoning = {
+        name = "Digitalis Poisoning",
+        category = "kahsCategorySubstances",
+        description = "Your heart loses its rhythm. It skips, races and might just stop.",
+        symptom = "Skipping Heart",
+        symptom_description = "Your heart skips and stumbles, and everything has a yellow glow.",
+        symptom_icon = "heart",
+        diagnose_level = 3,
+        icon = "heart",
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = true,
+        dmg_type = DMG_POISON,
+        onset = 90,
+        speed_mul = 0.75,
+        no_sprint = true,
+        health_drop_by = 1,
+        health_drop_delay = 3,
+        stamina_mul = 0.4,
+        reduced_by = {"ivbag"},
+        healed_by = {"medkit"},
+        natural_heal_time = 900,
+        effects = {pulse = 0.5, vignette = 0.3, tint = Color(255, 220, 80), tint_amount = 0.12},
+        serious = KAHS_SERIOUS
     },
 
     -- legs and arms come from falls and hits to that hitgroup
