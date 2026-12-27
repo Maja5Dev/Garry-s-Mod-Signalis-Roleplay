@@ -124,17 +124,20 @@ if SERVER then
 		return 0
 	end
 
-	local function getDrainRate(client, func)
+	local function getDrainRate(client, func, trait)
 		local rpg = ix.haven and ix.haven.rpg
-		return rpg and rpg[func] and rpg[func](client:GetCharacter()) or 1
+		local rate = rpg and rpg[func] and rpg[func](client:GetCharacter()) or 1
+
+		-- from the traits plugin
+		return client.GetTraitMultiplier and rate * client:GetTraitMultiplier(trait) or rate
 	end
 
 	local function getNextHungerCheck(client)
-		return CurTime() + ix.config.Get("Hunger decay speed", HUNGER_DECAY_SPEED) / getDrainRate(client, "GetHungerDrainRateMult") + math.random(-2, 5)
+		return CurTime() + ix.config.Get("Hunger decay speed", HUNGER_DECAY_SPEED) / getDrainRate(client, "GetHungerDrainRateMult", "hunger") + math.random(-2, 5)
 	end
 
 	local function getNextThirstCheck(client)
-		return CurTime() + ix.config.Get("Thirst decay speed", THIRST_DECAY_SPEED) / getDrainRate(client, "GetThirstDrainRateMult") + math.random(-2, 5)
+		return CurTime() + ix.config.Get("Thirst decay speed", THIRST_DECAY_SPEED) / getDrainRate(client, "GetThirstDrainRateMult", "thirst") + math.random(-2, 5)
 	end
 
 	function player_meta:SyncHungerAndThirst()

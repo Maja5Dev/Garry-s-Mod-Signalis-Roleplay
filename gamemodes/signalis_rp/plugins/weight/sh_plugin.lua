@@ -46,7 +46,12 @@ function ix.weight.BaseWeight(character)
 		base = base + class.add_max_weight
 	end
 
-	return base
+	-- from the traits plugin
+	if character.GetTraitBonus then
+		base = base + character:GetTraitBonus("carry")
+	end
+
+	return math.max(base, 1)
 end
 
 function ix.weight.CanCarry(weight, carry, character) -- Calculate if you are able to carry something.

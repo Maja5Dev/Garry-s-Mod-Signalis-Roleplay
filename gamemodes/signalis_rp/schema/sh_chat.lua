@@ -1,4 +1,13 @@
 ﻿
+-- from the traits plugin, 1 when it's not there
+local function getTraitMultiplier(client, name)
+    return client.GetTraitMultiplier and client:GetTraitMultiplier(name) or 1
+end
+
+local function hasTraitField(client, name)
+    return client.GetTraitField and client:GetTraitField(name) != nil
+end
+
 hook.Add("InitializedConfig", "BioresonanceTelepathy", function()
 
     -- Thinking
@@ -19,7 +28,10 @@ hook.Add("InitializedConfig", "BioresonanceTelepathy", function()
 
             local dist = speaker:GetPos():Distance(listener:GetPos())
 
-            if dist <= ix.config.Get("chatRange", 280) * 1.2 then
+            local range = ix.config.Get("chatRange", 280) * 1.2
+                * getTraitMultiplier(speaker, "think_leak") * getTraitMultiplier(listener, "think_hearing")
+
+            if dist <= range then
                 return true
             end
 
@@ -76,7 +88,7 @@ hook.Add("InitializedConfig", "BioresonanceTelepathy", function()
         CanHear = function(self, speaker, listener)
             local dist = speaker:GetPos():Distance(listener:GetPos())
 
-            if dist <= ix.config.Get("chatRange", 280) * 1.2 then
+            if dist <= ix.config.Get("chatRange", 280) * 1.2 * getTraitMultiplier(speaker, "telepathy") then
                 return true
             end
 
@@ -105,10 +117,10 @@ hook.Add("InitializedConfig", "BioresonanceTelepathy", function()
             return Color(color.r, color.g - 60, color.b - 60)
         end,
         CanHear = function(self, speaker, listener)
-            if listener:IsBioresonant() then
+            if listener:IsBioresonant() or hasTraitField(listener, "hears_telepathy") or hasTraitField(speaker, "leaks_telepathy") then
                 local dist = speaker:GetPos():Distance(listener:GetPos())
 
-                if dist <= ix.config.Get("chatRange", 280) * 1.2 then
+                if dist <= ix.config.Get("chatRange", 280) * 1.2 * getTraitMultiplier(speaker, "telepathy") then
                     return true
                 end
             end
