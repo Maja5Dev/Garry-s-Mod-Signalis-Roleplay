@@ -64,7 +64,7 @@ if CLIENT then
     hook.Remove("Tick", "Maya_FootstepSystem_Tick")
 
     local function FindFootstepSounds(mat, surface)
-        for _, sndTable in pairs(KANADE_FOOTSTEP_LIST) do
+        for _, sndTable in pairs(SH_FOOTSTEP_LIST) do
             -- Search by MAT
             if istable(sndTable.mat) then
                 for k,v in pairs(sndTable.mat) do
@@ -172,6 +172,8 @@ if CLIENT then
                 volume = volume * ply:GetNetVar("traitFootsteps", 1)
 
                 EmitSound(sound, pos, ply:EntIndex(), CHAN_AUTO, math.Clamp(volume, 0, 1), soundLevel, 0, pitch)
+
+                util.ScreenShake(Vector(0, 0, 0), 0.1, 5, 1, 0)
             end
         end
     end

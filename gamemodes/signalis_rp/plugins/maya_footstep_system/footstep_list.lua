@@ -1,7 +1,46 @@
 ﻿
 local path = "eternalis/player/footsteps/"
 
-KANADE_FOOTSTEP_LIST = {
+SH_FOOTSTEP_LIST = {
+    {
+        surface = "rubber",
+        sounds = {
+            path.."bms/plaster_step1.wav",
+            path.."bms/plaster_step2.wav",
+            path.."bms/plaster_step3.wav",
+            path.."bms/plaster_step4.wav",
+            path.."bms/plaster_step5.wav",
+            path.."bms/plaster_step6.wav",
+            path.."bms/plaster_step7.wav",
+            path.."bms/plaster_step8.wav",
+        },
+    },
+    {
+        mat = MAT_CARPET,
+        surface = "carpet",
+        /*
+        sounds = {
+            path.."carpet_1.wav",
+            path.."carpet_2.wav",
+            path.."carpet_3.wav",
+            path.."carpet_4.wav",
+            path.."carpet_5.wav",
+            path.."carpet_6.wav",
+            path.."carpet_7.wav",
+            path.."carpet_8.wav"
+        },
+        */
+        sounds = {
+            path.."bms/carpet_step1.wav",
+            path.."bms/carpet_step2.wav",
+            path.."bms/carpet_step3.wav",
+            path.."bms/carpet_step4.wav",
+            path.."bms/carpet_step5.wav",
+            path.."bms/carpet_step6.wav",
+            path.."bms/carpet_step7.wav",
+            path.."bms/carpet_step8.wav",
+        },
+    },
     {
         mat = MAT_DIRT,
         surface = "dirt",
@@ -53,34 +92,89 @@ KANADE_FOOTSTEP_LIST = {
         }
     },
     {
-        -- might want to get better sounds cuz these sounds like the player has big boots and the tiles are dirty
         mat = MAT_TILE,
         surface = "tile",
+        /*
         sounds = {
             path.."tile1.wav",
             path.."tile2.wav",
             path.."tile3.wav",
             path.."tile4.wav"
+        },
+        sounds = {
+            path.."bms/plaster_step1.wav",
+            path.."bms/plaster_step2.wav",
+            path.."bms/plaster_step3.wav",
+            path.."bms/plaster_step4.wav",
+            path.."bms/plaster_step5.wav",
+            path.."bms/plaster_step6.wav",
+            path.."bms/plaster_step7.wav",
+            path.."bms/plaster_step8.wav",
+        },
+        */
+        sounds = {
+            path.."bms/rubber_step1.wav",
+            path.."bms/rubber_step2.wav",
+            path.."bms/rubber_step3.wav",
+            path.."bms/rubber_step4.wav",
+            path.."bms/rubber_step5.wav",
+            path.."bms/rubber_step6.wav",
+            path.."bms/rubber_step7.wav",
+            path.."bms/rubber_step8.wav",
         }
     },
     {
         mat = MAT_GRATE,
         surface = "grate",
+        /*
         sounds = {
             path.."metalgrate1.wav",
             path.."metalgrate2.wav",
             path.."metalgrate3.wav",
             path.."metalgrate4.wav"
         }
+        */
+        sounds = {
+            path.."bms/metalgrate_step1.wav",
+            path.."bms/metalgrate_step2.wav",
+            path.."bms/metalgrate_step3.wav",
+            path.."bms/metalgrate_step4.wav",
+            path.."bms/metalgrate_step5.wav",
+            path.."bms/metalgrate_step6.wav",
+            path.."bms/metalgrate_step7.wav",
+            path.."bms/metalgrate_step8.wav"
+        }
     },
     {
         mat = MAT_CONCRETE,
         surface = {"concrete", "rock"},
+        /*
         sounds = {
             path.."concrete1.wav",
             path.."concrete2.wav",
             path.."concrete3.wav",
             path.."concrete4.wav"
+        }
+        sounds = {
+            path.."bms/concrete_step1.wav",
+            path.."bms/concrete_step2.wav",
+            path.."bms/concrete_step3.wav",
+            path.."bms/concrete_step4.wav",
+            path.."bms/concrete_step5.wav",
+            path.."bms/concrete_step6.wav",
+            path.."bms/concrete_step7.wav",
+            path.."bms/concrete_step8.wav"
+        }
+        */
+        sounds = {
+            path.."bms/concrete_grit_step1.wav",
+            path.."bms/concrete_grit_step2.wav",
+            path.."bms/concrete_grit_step3.wav",
+            path.."bms/concrete_grit_step4.wav",
+            path.."bms/concrete_grit_step5.wav",
+            path.."bms/concrete_grit_step6.wav",
+            path.."bms/concrete_grit_step7.wav",
+            path.."bms/concrete_grit_step8.wav"
         }
     },
     {
@@ -181,20 +275,6 @@ KANADE_FOOTSTEP_LIST = {
             "physics/glass/glass_sheet_impact_soft1.wav",
             "physics/glass/glass_sheet_impact_soft2.wav",
             "physics/glass/glass_sheet_impact_soft3.wav"
-        }
-    },
-    {
-        mat = MAT_CARPET,
-        surface = "carpet",
-        sounds = {
-            path.."carpet1.wav",
-            path.."carpet2.wav",
-            path.."carpet3.wav",
-            path.."carpet4.wav",
-            path.."carpet5.wav",
-            path.."carpet6.wav",
-            path.."carpet7.wav",
-            path.."carpet8.wav"
         }
     }
 }
