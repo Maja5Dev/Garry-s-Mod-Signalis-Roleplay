@@ -1,6 +1,6 @@
 
 ITEM.name = "Reagent test kit"
-ITEM.model = Model("models/eternalis/items/medical/syringe.mdl")
+ITEM.model = Model("models/signalis_rp/tuberack01.mdl")
 ITEM.description = "A sample syringe and a strip of reagent papers. Tells you what's really inside a bottle of medicine."
 ITEM.category = "Medical"
 ITEM.price = 30

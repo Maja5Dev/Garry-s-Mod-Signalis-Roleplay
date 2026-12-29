@@ -1,7 +1,6 @@
 
 ITEM.name = "Diagnostic kit"
--- TODO: give it its own model, every medical one is already used
-ITEM.model = Model("models/eternalis/items/medical/health_kit_small.mdl")
+ITEM.model = Model("models/signalis_rp/chlore_box.mdl")
 ITEM.description = "A stethoscope, a penlight and a thermometer in a small case. With some medical knowledge you can work out what's really wrong with someone."
 ITEM.category = "Medical"
 ITEM.price = 60
