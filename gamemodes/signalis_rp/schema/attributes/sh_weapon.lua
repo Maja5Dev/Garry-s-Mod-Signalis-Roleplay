@@ -20,6 +20,11 @@ ATTRIBUTE.noStartBonus = function(class)
     return class.weapon_noStartBonus
 end
 
+-- traits and items can push the level past the lowest or highest one
+local function getLevel(character)
+    return math.Clamp(math.Round(character:GetAttribute("weapon", 0)), 0, 6)
+end
+
 local spread_multipliers_for_level = {
     [0] = 1.8,
     [1] = 1.5,
@@ -33,14 +38,7 @@ local spread_multipliers_for_level = {
 ATTRIBUTE.CalculateSpread = function(character, spread)
     if !ix.config.Get("weaponProficiencySpread", true) then return spread end
 
-    local attrib = character:GetAttribute("weapon", 0)
-
-    if spread_multipliers_for_level[attrib] == nil then
-        print("Invalid spread weapon attribute value: " .. attrib)
-        return spread
-    end
-
-    return spread * spread_multipliers_for_level[attrib]
+    return spread * spread_multipliers_for_level[getLevel(character)]
 end
 
 local recoil_multipliers_for_level = {
@@ -56,14 +54,7 @@ local recoil_multipliers_for_level = {
 ATTRIBUTE.CalculateRecoil = function(character, recoil)
     if !ix.config.Get("weaponProficiencyRecoil", true) then return recoil end
 
-    local attrib = character:GetAttribute("weapon", 0)
-
-    if recoil_multipliers_for_level[attrib] == nil then
-        print("Invalid recoil weapon attribute value: " .. attrib)
-        return recoil
-    end
-
-    return recoil * recoil_multipliers_for_level[attrib]
+    return recoil * recoil_multipliers_for_level[getLevel(character)]
 end
 
 local anim_time_multipliers_for_level = {
@@ -81,14 +72,7 @@ ATTRIBUTE.CalculateAnimTime = function(character, animation, time)
 
     if string.find(animation, "idle") || string.find(animation, "fire") || string.find(animation, "ready") then return time end
 
-    local attrib = character:GetAttribute("weapon", 0)
-
-    -- Get the multiplier for the current attribute value
-    local multiplier = anim_time_multipliers_for_level[attrib] or 1  -- Default to 1 if attribute is out of bounds
-
-    --print("time: " .. time ..  " multiplier: " .. multiplier .. " (attrib: ".. attrib ..")")
-
-    return time * multiplier
+    return time * anim_time_multipliers_for_level[getLevel(character)]
 end
 
 -- lua_run print(Entity(1):GetCharacter():GetAttribute("weapon", 0))
