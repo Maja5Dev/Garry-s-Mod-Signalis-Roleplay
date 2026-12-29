@@ -5,6 +5,7 @@ ITEM.description = "Single-use injection syringe. Instantly restores a large amo
 ITEM.price = 60
 
 ITEM.weight = 0.2
+ITEM.equipSlot = "injector"
 
 ITEM.addHealth = 120
 ITEM.applySound = "eternalis/items/heal.wav"

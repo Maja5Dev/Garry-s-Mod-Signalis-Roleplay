@@ -5,6 +5,7 @@ ITEM.description = "Radio receiver module that operates between 50 and 250 KHz. 
 ITEM.skin = 0
 
 ITEM.weight = 0.3
+ITEM.equipSlot = "module"
 
 ITEM.isBag = true
 ITEM.dontShowView = true
@@ -24,11 +25,8 @@ if CLIENT then
 	net.Receive("ixUnequippedRadioModule", function()
 		local index = net.ReadString()
 
-		if index then
-			local panel = ix.gui["inv"..index]
-			if (IsValid(panel)) then
-				panel:Remove()
-			end
+		if index and IsValid(ix.gui.radioModule) then
+			ix.gui.radioModule:Remove()
 		end
 	end)
 
@@ -117,6 +115,21 @@ ITEM:Hook("drop", function(item)
 	end
 end)
 
+-- The panel finds the module by its inventory, so it's opened again when an equipped one moves into its slot
+function ITEM:OnTransferred(curInv, inventory)
+	local client = self:GetData("equip") and inventory.GetOwner and inventory:GetOwner()
+
+	if (IsValid(client)) then
+		net.Start("ixUnequippedRadioModule")
+			net.WriteString(curInv:GetID())
+		net.Send(client)
+
+		net.Start("ixEquippedRadioModule")
+			net.WriteString(inventory:GetID())
+		net.Send(client)
+	end
+end
+
 ITEM.functions.EquipUn = {
 	name = "Unequip",
 	tip = "equipTip",
@@ -188,7 +201,11 @@ end
 ----------------------------------------- PANEL -----------------------------------------
 
 function CreateRadioPanel(index)
-	local panel = ix.gui["inv"..index]
+	-- it's a string when it comes from the server
+	index = tonumber(index)
+
+	-- not ix.gui["inv"..index], Helix would try to put the items of that inventory into it
+	local panel = ix.gui.radioModule
 	if (IsValid(panel)) then
 		panel:Remove()
 	end
@@ -201,7 +218,7 @@ function CreateRadioPanel(index)
 		panel:MoveToFront()
 		panel.index = index
 
-		ix.gui["inv"..index] = panel
+		ix.gui.radioModule = panel
 	end
 end
 

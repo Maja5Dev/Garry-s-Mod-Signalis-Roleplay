@@ -5,6 +5,7 @@ ITEM.description = "An old photographic memory module. Allows recording of up to
 ITEM.skin = 0
 
 ITEM.weight = 0.3
+ITEM.equipSlot = "module"
 
 -- Inventory drawing
 if (CLIENT) then

@@ -4,6 +4,7 @@ ITEM.description = "A shiny handheld radio%s.\nIt is currently turned %s%s."
 ITEM.cost = 50
 ITEM.classes = {CLASS_EMP, CLASS_EOW}
 ITEM.flag = "v"
+ITEM.equipSlot = "radio"
 
 local radioTypes = {"walkietalkie","longrange","duplexradio","duplexwalkie","hybridradio","hybridwalkie"}
 ITEM.radiotypes = radioTypes --  Compatible radio types

@@ -7,3 +7,4 @@ ITEM.category = "Keys"
 ITEM.description = "Base key item"
 
 ITEM.weight = 0.1
+ITEM.equipSlot = "keys"

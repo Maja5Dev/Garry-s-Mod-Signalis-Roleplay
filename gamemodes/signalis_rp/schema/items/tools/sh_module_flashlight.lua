@@ -5,6 +5,7 @@ ITEM.description = "Shoulder-mounted flashlight module. Powered by internal Repl
 ITEM.skin = 0
 
 ITEM.weight = 0.6
+ITEM.equipSlot = "module"
 
 -- Inventory drawing
 if (CLIENT) then

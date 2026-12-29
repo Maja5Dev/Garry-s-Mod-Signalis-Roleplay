@@ -8,6 +8,7 @@ ITEM.width = 1
 ITEM.height = 1
 
 ITEM.weight = 0.1
+ITEM.equipSlot = "id"
 
 function ITEM:GetDescription()
     local desc = string.format(self.description, self:GetData("name", "nobody"))

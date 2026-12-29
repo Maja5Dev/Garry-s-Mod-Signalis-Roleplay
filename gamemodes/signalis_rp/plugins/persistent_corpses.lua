@@ -203,6 +203,21 @@ if (SERVER) then
 					end
 				end
 			end
+
+			-- what's worn has no position in the inventory, so it goes where there's space left
+			local equipment = ix.equipment and ix.equipment.GetInventory(character)
+
+			if (equipment) then
+				for _, item in pairs(equipment:GetItems(true)) do
+					if (item.bDropOnDeath) then
+						if (item:GetData("equip")) then
+							self:RemoveEquippableItem(client, item)
+						end
+
+						item:Transfer(inventory:GetID())
+					end
+				end
+			end
 		end
 
 		entity.ixInventory = inventory
