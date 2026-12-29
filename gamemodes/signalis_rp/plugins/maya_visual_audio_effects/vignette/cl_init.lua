@@ -5,9 +5,11 @@ ix.option.Add("vignetteEffectEnabled", ix.type.bool, true, {
 	category = "Visual Effects"
 })
 
-ix.option.Add("vignetteEffectAlpha", ix.type.number, 160, {
-	category = "Visual Effects", min = 10, max = 255
-})
+-- how dark it is with full sanity and with none left
+local ALPHA_SANE = 100
+local ALPHA_INSANE = 180
+
+local alpha = ALPHA_SANE
 
 -- comes with the game, it's only dark in one corner so it's drawn once for each of them
 local material = Material("vgui/zoom")
@@ -19,7 +21,14 @@ hook.Add("PostPixelationEffect", "ixVignetteEffect", function()
 	local w, h = ScrW(), ScrH()
 	local x, y = w / 2, h / 2
 
-	surface.SetDrawColor(0, 0, 0, ix.option.Get("vignetteEffectAlpha", 160))
+	-- nil when the character's sanity isn't tracked
+	local client = LocalPlayer()
+	local sanity = client.GetSanity and client:GetSanity() or 100
+
+	-- sanity changes in steps, so fade to the new strength
+	alpha = math.Approach(alpha, math.Remap(math.Clamp(sanity, 0, 100), 0, 100, ALPHA_INSANE, ALPHA_SANE), FrameTime() * 20)
+
+	surface.SetDrawColor(0, 0, 0, alpha)
 	surface.SetMaterial(material)
 
 	-- moved by a pixel, or there would be gaps at the edges of the screen
