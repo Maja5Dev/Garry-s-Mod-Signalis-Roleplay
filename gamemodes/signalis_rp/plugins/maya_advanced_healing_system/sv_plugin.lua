@@ -256,13 +256,57 @@ function plymeta:KAHS_CanUseHealingItem(medication_parentclass)
     return #self:KAHS_FindTreatable(medication_parentclass) > 0
 end
 
+-- seconds of racing heart before an overdose knocks them out
+local KAHS_OVERDOSE_DELAY = 1
+
+local function playHeartbeat(ply, delay, beats, pitch)
+    local path, pitchMul = KAHS_GetHeartbeatSound()
+
+    timer.Create("kahs_heartbeat_" .. ply:EntIndex(), delay, beats, function()
+        if IsValid(ply) and ply:Alive() then
+            ply:EmitSound(path, 60, pitch * pitchMul)
+        end
+    end)
+end
+
+-- another dose of a stimulant while the last one still works
+local function overdose(ply, statusName)
+    local length = ix.config.Get("AdvancedHealingSystemOverdoseTime", 20)
+    if length <= 0 then return false end
+
+    playHeartbeat(ply, 0.2, KAHS_OVERDOSE_DELAY / 0.2, 130)
+    ply:NotifyLocalized("kahsOverdose")
+
+    timer.Create("kahs_overdose_" .. ply:EntIndex(), KAHS_OVERDOSE_DELAY, 1, function()
+        -- the status is gone if they died, switched characters or got it treated in the meantime
+        if !IsValid(ply) or !ply:Alive() or !ply:GetHealthStatusByName(statusName) then return end
+        if ply.kahsDowned or ply:KAHS_IsImmune() then return end
+
+        -- sitting in a vehicle counts as noclip too, so check that first
+        if ply:InVehicle() then
+            ply:ExitVehicle()
+        elseif ply:GetMoveType() == MOVETYPE_NOCLIP then
+            return
+        end
+
+        ply:SetRagdolled(true, length)
+        ix.log.Add(ply, "kahs", ply:Nick() .. " passed out from a stimulant overdose")
+    end)
+
+    return true
+end
+
 local function giveCheck(ply, gives)
     for _, statusName in ipairs(gives) do
         local onset = SH_KAHS_HEALTH_STATUSES[statusName].onset
         local existing = ply:GetHealthStatusByName(statusName)
 
         if !onset then
-            ply:GiveHealthStatus(statusName, nil, nil, nil, {"kahsReasonMedicine"})
+            local hStatus = ply:GiveHealthStatus(statusName, nil, nil, nil, {"kahsReasonMedicine"})
+
+            if hStatus and SH_KAHS_HEALTH_STATUSES[statusName].stimulates and !(existing and overdose(ply, statusName)) then
+                playHeartbeat(ply, 0.5, 5, 110)
+            end
         elseif !existing then
             -- no symptoms or reason in chat yet, the tick wakes it up
             local hStatus = ply:GiveHealthStatus(statusName)
@@ -464,7 +508,9 @@ net.Receive("kahs_heal", function(len, ply)
 
     local inventory = character:GetInventory()
     local item = ix.item.instances[itemID]
-    if !item or item.invID != inventory:GetID() or item:GetData("empty") then return end
+    -- in a pocket or bag is fine too
+    if !item or !inventory:GetItemByID(itemID) or item:GetData("empty") then return end
+    if ix.condition and ix.condition.IsBroken(item) then return end
 
     local medication = item.uniqueID
     local medication_parentclass = KAHS_GetMedicament(medication)
@@ -472,7 +518,7 @@ net.Receive("kahs_heal", function(len, ply)
     if medication_parentclass then
         KAHS_StartTreatment(ply, target, medication_parentclass, function()
             -- they could have dropped it while treating
-            if !ix.item.instances[item.id] or item.invID != inventory:GetID() then return end
+            if !ix.item.instances[item.id] or !inventory:GetItemByID(item.id) then return end
 
             -- sanity medicine works without a status to treat
             local onlySanity = item:HelpsSanity(target) and !target:KAHS_CanUseHealingItem(medication_parentclass)

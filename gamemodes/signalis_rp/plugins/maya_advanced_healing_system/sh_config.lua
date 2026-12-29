@@ -78,6 +78,12 @@ SH_KAHS_MEDICAMENTS = {
         revives = true,
         gives = {"adrenaline_rush"}
     },
+    stimulant = {
+        name = "Stimulant",
+        items = {"stim_replika", "stim_gestalt", "stim_army"},
+        use_time = 2,
+        gives = {"adrenaline_rush"}
+    },
     heroin = {
         name = "Heroin",
         items = {"syringe_heroin"},
@@ -135,6 +141,53 @@ SH_KAHS_MEDICAMENTS = {
         name = "Splint",
         items = {"splint", "fracture_splint"},
         use_time = 6
+    },
+    tourniquet = {
+        name = "Tourniquet",
+        items = {"tourniquet"},
+        use_time = 4
+    },
+    hemostatic = {
+        name = "Hemostatic",
+        items = {"hemostatic"},
+        use_time = 3
+    },
+    burn_ointment = {
+        name = "Burn ointment",
+        items = {"burn_ointment"},
+        use_time = 4
+    },
+    naloxone = {
+        name = "Naloxone",
+        items = {"naloxone"},
+        use_time = 3
+    },
+    surgical_kit = {
+        name = "Surgical kit",
+        items = {"surgical_kit"},
+        use_time = 12,
+        revives = true
+    },
+    suture_kit = {
+        name = "Suture kit",
+        items = {"suture_kit"},
+        use_time = 10
+    },
+    tweezers = {
+        name = "Tweezers",
+        items = {"tweezers"},
+        use_time = 8
+    },
+    nicotine = {
+        name = "Cigarettes",
+        -- smoking them does it, see the smoking plugin
+        items = {}
+    },
+    defibrillator = {
+        name = "Defibrillator",
+        items = {"defibrillator"},
+        use_time = 5,
+        revives = true
     },
     bloodbag_replika = {
         name = "Bloodbag Replika",
@@ -234,7 +287,16 @@ Medication types:
 - cough_syrup
 - sedative (also alprazolam)
 - adrenaline
+- stimulant
 - heroin
+- tourniquet / hemostatic
+- burn_ointment
+- naloxone
+- surgical_kit
+- suture_kit
+- tweezers
+- nicotine (only from smoking)
+- defibrillator (only revives)
 - bloodbag / bloodbag_replika / ivbag (also the IV bags and blood syringes)
 */
 
@@ -257,12 +319,13 @@ Turning one off stops anything from giving it and clears it from whoever has it.
 
 /*
 Status fields:
-- speed_mul: movement speed multiplier while you have the status (stacks, floored by the MinSpeed config)
+- speed_mul: movement speed multiplier while you have the status, above 1 makes you faster (stacks, floored by the MinSpeed config)
 - stamina_mul: stamina regen multiplier, drain gets divided by it, above 1 makes you last longer
 - causes: {status = chance}, gives that status now and then while you have this one, 1 in chance every 0.1s
 - needs_config: nobody can have it while this config is off, for statuses that belong to another system
 - no_timer: another plugin gives and removes it, so resting doesn't start a countdown on it
 - coughs: makes you cough every so often
+- stimulates: medicine that gives it makes your heart race, another dose while you still have it knocks you out
 - onset: seconds until the first symptoms when medicine gives it, nobody can tell before that without a diagnosis
 - contagious: only shown in the help menu, sv_virus.lua does the spreading
 - no_sprint / no_jump: blocks sprinting / jumping
@@ -344,7 +407,7 @@ SH_KAHS_HEALTH_STATUSES = {
         can_kill = true,
         dmg_type = DMG_BULLET,
         stamina_mul = 0.97,
-        healed_by = {"medkit", "repair_spray"},
+        healed_by = {"medkit", "repair_spray", "surgical_kit"},
         effects = {pulse = 0.2},
         serious = KAHS_SERIOUS
     },
@@ -366,8 +429,8 @@ SH_KAHS_HEALTH_STATUSES = {
         can_kill = true,
         dmg_type = DMG_SLASH,
         stamina_mul = 0.97,
-        reduced_by = {"bandage", "morphine"},
-        healed_by = {"medkit", "repair_spray", "repair_patch"},
+        reduced_by = {"bandage", "morphine", "tourniquet", "hemostatic"},
+        healed_by = {"medkit", "repair_spray", "repair_patch", "surgical_kit", "suture_kit"},
         serious = KAHS_SEMI_SERIOUS
     },
 
@@ -389,7 +452,7 @@ SH_KAHS_HEALTH_STATUSES = {
         dmg_type = DMG_SLASH,
         stamina_mul = 0.97,
         reduced_by = {"time", "sleeping"},
-        healed_by = {"bandage", "morphine", "medkit", "repair_spray", "repair_patch"},
+        healed_by = {"bandage", "morphine", "medkit", "repair_spray", "repair_patch", "suture_kit"},
         natural_heal_time = 1600,
         serious = KAHS_SEMI_SERIOUS
     },
@@ -412,7 +475,7 @@ SH_KAHS_HEALTH_STATUSES = {
         dmg_type = DMG_CLUB,
         stamina_mul = 0.97,
         reduced_by = {"morphine"},
-        healed_by = {"medkit"},
+        healed_by = {"medkit", "surgical_kit"},
         effects = {pulse = 0.15},
         serious = KAHS_SERIOUS
     },
@@ -434,8 +497,8 @@ SH_KAHS_HEALTH_STATUSES = {
         can_kill = true,
         dmg_type = DMG_BULLET,
         stamina_mul = 0.95,
-        reduced_by = {"morphine"},
-        healed_by = {"medkit", "repair_spray"},
+        reduced_by = {"morphine", "tourniquet", "hemostatic", "suture_kit"},
+        healed_by = {"medkit", "repair_spray", "surgical_kit"},
         effects = {pulse = 0.25},
         serious = KAHS_SERIOUS
     },
@@ -458,7 +521,7 @@ SH_KAHS_HEALTH_STATUSES = {
         dmg_type = DMG_BULLET,
         stamina_mul = 0.95,
         reduced_by = {"morphine"},
-        healed_by = {"medkit"},
+        healed_by = {"medkit", "surgical_kit", "tweezers"},
         serious = KAHS_SERIOUS
     },
 
@@ -479,7 +542,7 @@ SH_KAHS_HEALTH_STATUSES = {
         can_kill = true,
         dmg_type = DMG_BURN,
         reduced_by = {"time"},
-        healed_by = {"bandage", "medkit", "repair_spray", "repair_patch"},
+        healed_by = {"bandage", "medkit", "repair_spray", "repair_patch", "burn_ointment"},
         natural_heal_time = 1200,
         effects = {pulse = 0.15, glow = Color(255, 110, 30), glow_amount = 0.2},
         serious = KAHS_MILD
@@ -502,7 +565,7 @@ SH_KAHS_HEALTH_STATUSES = {
         can_kill = true,
         dmg_type = DMG_BURN,
         reduced_by = {"time"},
-        healed_by = {"bandage", "medkit", "repair_spray", "repair_patch"},
+        healed_by = {"bandage", "medkit", "repair_spray", "repair_patch", "burn_ointment"},
         natural_heal_time = 1600,
         effects = {pulse = 0.2, glow = Color(190, 210, 50), glow_amount = 0.2},
         serious = KAHS_SEMI_SERIOUS
@@ -548,6 +611,7 @@ SH_KAHS_HEALTH_STATUSES = {
         dmg_type = DMG_POISON,
         worsened_by = {"morphine", "heroin"},
         reduced_by = {"methadone"},
+        healed_by = {"naloxone"},
         effects = {blur = 0.7, sway = 3, desaturate = 0.3, vignette = 0.4, breathe = 0.6, drowsy = 0.9},
         serious = KAHS_SERIOUS
     },
@@ -577,6 +641,46 @@ SH_KAHS_HEALTH_STATUSES = {
         serious = KAHS_SEMI_SERIOUS
     },
 
+    -- both given and removed by the smoking plugin
+    nicotine_addiction = {
+        name = "Nicotine addiction",
+        category = "kahsCategorySubstances",
+        description = "Your body is used to cigarettes and wants another one before long. It only goes away if you stop smoking for hours.",
+        symptom = "Restless Hands",
+        symptom_description = "You keep reaching for something in your pocket.",
+        symptom_icon = "other",
+        diagnose_level = 1,
+        icon = "lungs",
+        no_timer = true,
+        health_drop_by = false,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = false,
+        stamina_mul = 0.95,
+        serious = KAHS_MILD
+    },
+
+    nicotine_withdrawal = {
+        name = "Nicotine withdrawal",
+        category = "kahsCategorySubstances",
+        description = "Irritable, unfocused and shaky. A cigarette would fix it, for now.",
+        symptom = "Irritability",
+        symptom_description = "Everything gets on your nerves and your hands won't stay still.",
+        symptom_icon = "mood",
+        diagnose_level = 1,
+        icon = "mood",
+        progressive = true,
+        health_drop_by = false,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = false,
+        stamina_mul = 0.85,
+        aim_sway = 0.7,
+        healed_by = {"nicotine"},
+        effects = {shiver = 0.35, desaturate = 0.25},
+        serious = KAHS_MILD
+    },
+
     -- given by the medicine itself, see "gives" on the medicaments
     opiate_high = {
         name = "Opiate high",
@@ -594,6 +698,7 @@ SH_KAHS_HEALTH_STATUSES = {
         can_kill = false,
         aim_sway = 0.8,
         reduced_by = {"time", "sleeping"},
+        healed_by = {"naloxone"},
         natural_heal_time = 300,
         effects = {blur = 0.35, sway = 1.2, desaturate = 0.2, tint = Color(255, 200, 150), tint_amount = 0.1, glow = Color(255, 170, 90), glow_amount = 0.25, warp = 0.4, drowsy = 0.4},
         serious = KAHS_MILD
@@ -602,7 +707,7 @@ SH_KAHS_HEALTH_STATUSES = {
     adrenaline_rush = {
         name = "Adrenaline rush",
         category = "kahsCategorySubstances",
-        description = "Your heart pounds. You barely run out of breath, but your hands shake.",
+        description = "Your heart pounds. You move faster and barely run out of breath, but your hands shake. Another dose on top of it knocks you out.",
         symptom = "Racing Heart",
         symptom_description = "Your heart pounds and your hands won't stay still.",
         symptom_icon = "heart",
@@ -612,7 +717,9 @@ SH_KAHS_HEALTH_STATUSES = {
         can_get_infected = false,
         bleeds = false,
         can_kill = false,
+        speed_mul = 1.2,
         stamina_mul = 2.5,
+        stimulates = true,
         aim_sway = 0.4,
         reduced_by = {"time", "sedative"},
         natural_heal_time = 90,
@@ -904,8 +1011,8 @@ SH_KAHS_HEALTH_STATUSES = {
         bleeds = false,
         can_kill = true,
         dmg_type = DMG_SLASH,
-        reduced_by = {"time", "bloodbag", "bloodbag_replika"},
-        healed_by = {"bandage", "medkit", "repair_spray", "repair_patch"},
+        reduced_by = {"time", "bloodbag", "bloodbag_replika", "tourniquet"},
+        healed_by = {"bandage", "medkit", "repair_spray", "repair_patch", "hemostatic"},
         natural_heal_time = 1000,
         effects = {desaturate = 0.6, vignette = 0.3, breathe = 0.4, specks = Color(225, 228, 220), specks_amount = 0.5},
         serious = KAHS_SERIOUS
@@ -1224,6 +1331,26 @@ SH_KAHS_HEALTH_STATUSES = {
         reduced_by = {"time", "sleeping", "sedative"},
         effects = {blur = 0.4, sway = 1.5, vignette = 0.5, warp = 0.6, specks = Color(200, 40, 40), specks_amount = 0.7},
         serious = KAHS_SEMI_SERIOUS
+    },
+
+    -- raised and lowered by the panic plugin
+    panic = {
+        name = "Panic",
+        category = "kahsCategoryMind",
+        description = "Your heart races and your hands shake. Get somewhere quiet, stay close to calm people or smoke a cigarette.",
+        known = true,
+        icon = "heart",
+        progressive = true,
+        medicine_drop = 50,
+        health_drop_by = false,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = false,
+        stamina_mul = 0.8,
+        aim_sway = 1.4,
+        reduced_by = {"sedative", "alcohol", "nicotine"},
+        effects = {pulse = 0.35, shiver = 0.4, vignette = 0.4},
+        serious = KAHS_MILD
     },
 
 -- SELF RP STATUSES

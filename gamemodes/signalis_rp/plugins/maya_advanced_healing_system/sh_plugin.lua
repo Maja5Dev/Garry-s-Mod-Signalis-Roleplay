@@ -29,6 +29,16 @@ PLUGIN.author = "Maya"
 PLUGIN.description = "Makes the healing system more advanced."
 PLUGIN.license = [[meow]]
 
+-- not everyone has the real heartbeat, the other one comes with Half-Life 2
+-- returns the path and what to multiply the pitch with
+function KAHS_GetHeartbeatSound()
+    if file.Exists("sound/lowhp/hbeat.wav", "GAME") then
+        return "lowhp/hbeat.wav", 1
+    end
+
+    return "physics/body/body_medium_impact_soft1.wav", 0.6
+end
+
 -- shared so the client sees the real values too
 ix.config.Add("AdvancedHealingSystemEnabled", true, "Whether or to enable the advanced healing system.", nil, {
     category = "Advanced Healing System"
@@ -67,6 +77,11 @@ ix.config.Add("AdvancedHealingSystemDamageStatuses", true, "Whether getting hurt
     category = "Advanced Healing System"
 })
 ix.config.Add("AdvancedHealingSystemSideEffects", true, "Whether medicine can give side effects like opiate addiction", nil, {
+    category = "Advanced Healing System"
+})
+
+ix.config.Add("AdvancedHealingSystemOverdoseTime", 20, "Seconds someone is unconscious after taking another stimulant while the last one still works, 0 turns it off", nil, {
+    data = {min = 0, max = 120},
     category = "Advanced Healing System"
 })
 
@@ -358,7 +373,7 @@ ix.command.Add("Health", {
     end
 })
 
--- slows the player down from their statuses, done here instead of SetRunSpeed
+-- slows the player down or speeds them up from their statuses, done here instead of SetRunSpeed
 -- so class speed, stamina and the speed configs don't overwrite it
 hook.Add("SetupMove", "KAHS_SetupMove", function(ply, mv, cmd)
     if ply:GetMoveType() == MOVETYPE_NOCLIP then return end
@@ -371,9 +386,9 @@ hook.Add("SetupMove", "KAHS_SetupMove", function(ply, mv, cmd)
         maxSpeed = math.min(maxSpeed, ply:GetWalkSpeed())
     end
 
-    if mul < 1 or maxSpeed != mv:GetMaxClientSpeed() then
+    if mul != 1 or maxSpeed != mv:GetMaxClientSpeed() then
         mv:SetMaxClientSpeed(maxSpeed * mul)
-        mv:SetMaxSpeed(math.min(mv:GetMaxSpeed(), maxSpeed * mul))
+        mv:SetMaxSpeed(math.min(mv:GetMaxSpeed() * math.max(mul, 1), maxSpeed * mul))
     end
 end)
 

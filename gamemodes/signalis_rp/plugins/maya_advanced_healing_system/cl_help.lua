@@ -28,6 +28,8 @@ local function GetStatusTraits(status)
 
     if status.speed_mul and status.speed_mul < 1 then
         table.insert(traits, L("kahsHelpSlows", math.Round(status.speed_mul * 100)))
+    elseif status.speed_mul and status.speed_mul > 1 then
+        table.insert(traits, L("kahsHelpSpeedsUp", math.Round(status.speed_mul * 100)))
     end
 
     if status.no_sprint then table.insert(traits, L("kahsHelpNoSprint")) end

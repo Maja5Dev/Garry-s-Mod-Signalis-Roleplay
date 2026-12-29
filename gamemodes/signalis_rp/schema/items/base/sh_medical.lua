@@ -15,6 +15,9 @@ ITEM.addSanity = 0
 -- whether low sanity alone is enough of a reason to use it
 ITEM.sanityMedicine = false
 
+-- whether it needs a health status to treat, low health alone isn't enough
+ITEM.onlyTreats = false
+
 -- bottles with a label that can be peeled off or swapped for another medicine's,
 -- the label only changes what it looks like, what's inside still decides what it does
 ITEM.labelable = false
@@ -311,6 +314,12 @@ ITEM.functions.Apply = {
 		-- the advanced healing system plugin can be turned off
 		local medication_parentclass = KAHS_GetMedicament and ix.config.Get("AdvancedHealingSystemEnabled", true) and KAHS_GetMedicament(itemTable.uniqueID)
 
+		if itemTable.onlyTreats and !(medication_parentclass and client:KAHS_CanUseHealingItem(medication_parentclass)) then
+			client:NotifyLocalized("kahsNothingToTreat")
+			client:SendErrorSound()
+			return false
+		end
+
 		-- wounds can still be treated at high health
 		local healthPercentage = client:Health() / client:GetMaxHealth()
 		if healthPercentage >= 0.9 and !itemTable:HelpsSanity(client) and !(medication_parentclass and client:KAHS_CanUseHealingItem(medication_parentclass)) then
@@ -360,6 +369,6 @@ ITEM.functions.Apply = {
 	end,
 	-- nothing left in an empty bottle
 	OnCanRun = function(item)
-		return !item:GetData("empty")
+		return !item:GetData("empty") and !(ix.condition and ix.condition.IsBroken(item))
 	end
 }

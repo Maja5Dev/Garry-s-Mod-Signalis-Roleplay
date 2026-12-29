@@ -53,6 +53,7 @@ LANGUAGE = {
 	kahsNotDowned = "They are not downed.",
 	kahsRevived = "%s is back on their feet.",
 	kahsStillDowned = "They still can't get up, they need proper first aid.",
+	kahsOverdose = "Your heart is racing out of control...",
 
 	-- health menu
 	kahsDiagnostics = "Diagnostics",
@@ -118,6 +119,7 @@ LANGUAGE = {
 	kahsHelpTime = "time",
 	kahsHelpSleeping = "rest",
 	kahsHelpSlows = "slows you to %d%%",
+	kahsHelpSpeedsUp = "speeds you up to %d%%",
 	kahsHelpNoSprint = "no sprinting",
 	kahsHelpNoJump = "no jumping",
 	kahsHelpAimSway = "shaky aim",
