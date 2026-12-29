@@ -1,7 +1,6 @@
 
 ITEM.name = "Air filter"
--- TODO: give it its own model
-ITEM.model = Model("models/eternalis/items/technical/canister.mdl")
+ITEM.model = Model("models/signalis_rp/gasmix.mdl")
 ITEM.description = "A fresh filter cartridge for oxygen generators and ventilation units."
 ITEM.skin = 0
 

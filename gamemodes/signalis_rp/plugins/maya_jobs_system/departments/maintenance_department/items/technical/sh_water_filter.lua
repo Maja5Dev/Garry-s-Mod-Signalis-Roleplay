@@ -1,7 +1,6 @@
 
 ITEM.name = "Water filter"
--- TODO: give it its own model
-ITEM.model = Model("models/eternalis/items/technical/canister.mdl")
+ITEM.model = Model("models/signalis_rp/eten_can.mdl")
 ITEM.description = "A fresh filter cartridge for water treatment units."
 ITEM.skin = 0
 

@@ -161,9 +161,9 @@ ix.config.Add("maintenanceDirtMax", 100, "The most dirty spots there can be at o
 
 -- Models are only used for newly spawned entities.
 for key, info in pairs({
-	maintenanceOxygenModel = {"models/props_wasteland/laundry_washer001a.mdl", "oxygen generators"},
+	maintenanceOxygenModel = {"models/signalis_rp/oxy_station.mdl", "oxygen generators"},
 	maintenanceVentilationModel = {"models/props_wasteland/laundry_dryer002.mdl", "ventilation units"},
-	maintenanceTreatmentModel = {"models/props_wasteland/laundry_washer003.mdl", "water treatment units"},
+	maintenanceTreatmentModel = {"models/signalis_rp/mix_machine.mdl", "water treatment units"},
 	maintenanceBoilerModel = {"models/props_c17/furnitureboiler001a.mdl", "water boilers"},
 	maintenanceHeaterModel = {"models/props_c17/furnitureradiator001a.mdl", "heaters"},
 	maintenanceSinkModel = {"models/props_c17/furnituresink001a.mdl", "sinks"},
