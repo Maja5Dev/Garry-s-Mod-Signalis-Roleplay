@@ -1,7 +1,6 @@
 
 ITEM.name = "Apple"
--- TODO: give it its own model
-ITEM.model = Model("models/foodnhouseholditems/tomato.mdl")
+ITEM.model = Model("models/signalis_rp/apple.mdl")
 ITEM.width = 1
 ITEM.height = 1
 ITEM.description = "An apple. It's a little sour."

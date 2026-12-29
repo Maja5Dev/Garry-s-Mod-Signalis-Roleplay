@@ -15,6 +15,7 @@ PLUGIN.itemKinds = {
 	tomato = "chilled",
 	lettuce = "chilled",
 	cabbage = "chilled",
+	carrot = "chilled",
 	bellpepper = "chilled",
 	corn = "chilled",
 	melon = "chilled",
@@ -46,6 +47,9 @@ PLUGIN.pallets = {
 	groceries = {variant = "food", crates = {
 		{"tomato", 10}, {"lettuce", 8}, {"onion", 8}, {"cheese", 3}, {"bread", 5}, {"baked_potato", 6}
 	}},
+	vegetables = {variant = "food", crates = {
+		{"potato", 12}, {"carrot", 12}, {"cabbage", 5}, {"cucumber", 8}, {"onion", 8}, {"garlic", 8}
+	}},
 	meat = {variant = "food", crates = {
 		{"steak_raw", 8}, {"tritip_raw", 5}, {"bacon_raw", 10}, {"fish_bass_raw", 4}, {"bratwurst", 8},
 		{"ration_meat_tin", 6}
@@ -63,7 +67,7 @@ PLUGIN.pallets = {
 
 	vegetable_seeds = {variant = "hydroponics", crates = {
 		{"seed_packet_tomato", 3}, {"seed_packet_cabbage", 3}, {"seed_packet_cucumber", 3}, {"seed_packet_onion", 2},
-		{"seed_packet_garlic", 2}, {"plant_nutrients", 4}
+		{"seed_packet_garlic", 2}, {"seed_packet_potato", 2}, {"plant_nutrients", 4}
 	}},
 	fruit_seeds = {variant = "hydroponics", crates = {
 		{"seed_packet_apple", 3}, {"seed_packet_banana", 3}, {"seed_packet_melon", 3}, {"seed_packet_orange", 3},
@@ -81,6 +85,7 @@ PLUGIN.crops = {
 	seed_packet_cabbage = {item = "cabbage", amount = 8, time = 0.8},
 	seed_packet_onion = {item = "onion", amount = 20, time = 0.7},
 	seed_packet_garlic = {item = "garlic", amount = 20, time = 0.7},
+	seed_packet_potato = {item = "potato", amount = 20, time = 0.8},
 	seed_packet_melon = {item = "melon", amount = 6, time = 1},
 	seed_packet_orange = {item = "orange", amount = 14, time = 1.2},
 	seed_packet_apple = {item = "apple", amount = 14, time = 1.2},

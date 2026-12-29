@@ -2,7 +2,7 @@
 ITEM.name = "Watermelon"
 ITEM.width = 2
 ITEM.height = 2
-ITEM.model = Model("models/foodnhouseholditems/watermelon_unbreakable.mdl")
+ITEM.model = Model("models/signalis_rp/melon.mdl")
 ITEM.description = "A watermelon. It's juicy and sweet."
 
 ITEM.addHunger = -30

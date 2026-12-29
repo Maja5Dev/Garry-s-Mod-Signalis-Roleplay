@@ -1,6 +1,6 @@
 
 ITEM.name = "Tomato"
-ITEM.model = Model("models/foodnhouseholditems/tomato.mdl")
+ITEM.model = Model("models/signalis_rp/tomato.mdl")
 ITEM.width = 1
 ITEM.height = 1
 ITEM.description = "A tomato. You don't know if it's fresh."

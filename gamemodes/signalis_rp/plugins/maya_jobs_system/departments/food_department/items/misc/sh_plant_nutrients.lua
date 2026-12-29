@@ -1,7 +1,6 @@
 
 ITEM.name = "Plant nutrients"
--- TODO: give it its own model
-ITEM.model = Model("models/bleach/bleach.mdl")
+ITEM.model = Model("models/signalis_rp/gas_can.mdl")
 ITEM.description = "Concentrated nutrient solution for hydroponic trays. Not for drinking."
 ITEM.skin = 0
 

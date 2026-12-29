@@ -1,6 +1,6 @@
 
 ITEM.name = "Watermelon slice"
-ITEM.model = Model("models/foodnhouseholditems/watermelon_slice.mdl")
+ITEM.model = Model("models/signalis_rp/melon_slice.mdl")
 ITEM.description = "A slice of watermelon. It's juicy and sweet."
 
 ITEM.addHunger = -15

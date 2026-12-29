@@ -85,6 +85,7 @@ LANGUAGE = {
 	foodCanFilled = "You filled the watering can.",
 
 	foodPallet_groceries = "Groceries",
+	foodPallet_vegetables = "Vegetables",
 	foodPallet_meat = "Meat and Fish",
 	foodPallet_bakery = "Bakery and Fruit",
 	foodPallet_drinks = "Drinks",

@@ -1,7 +1,6 @@
 
 ITEM.name = "Garlic"
--- TODO: give it its own model
-ITEM.model = Model("models/griim/foodpack/egg.mdl")
+ITEM.model = Model("models/signalis_rp/garlic.mdl")
 ITEM.width = 1
 ITEM.height = 1
 ITEM.description = "A bulb of garlic. Better in a meal than on its own."

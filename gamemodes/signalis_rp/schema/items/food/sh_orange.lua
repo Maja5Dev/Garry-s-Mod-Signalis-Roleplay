@@ -1,6 +1,6 @@
 
 ITEM.name = "Orange"
-ITEM.model = Model("models/foodnhouseholditems/orange.mdl")
+ITEM.model = Model("models/signalis_rp/orange.mdl")
 ITEM.width = 1
 ITEM.height = 1
 ITEM.description = "An orange. You don't know if it's fresh."

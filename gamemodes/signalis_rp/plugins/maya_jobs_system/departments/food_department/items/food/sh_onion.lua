@@ -1,7 +1,6 @@
 
 ITEM.name = "Onion"
--- TODO: give it its own model
-ITEM.model = Model("models/foodnhouseholditems/orange.mdl")
+ITEM.model = Model("models/signalis_rp/onion.mdl")
 ITEM.width = 1
 ITEM.height = 1
 ITEM.description = "An onion. Better in a meal than on its own."

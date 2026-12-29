@@ -9,4 +9,7 @@ ITEM.addHealth = 10
 ITEM.addStamina = 0
 ITEM.eatSound = "foodsounds/eating2.wav"
 
+ITEM.sealedCan = true
+ITEM.emptyItem = "metal_can"
+
 ITEM.weight = 0.4

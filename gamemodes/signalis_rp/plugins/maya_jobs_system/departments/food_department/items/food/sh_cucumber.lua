@@ -1,7 +1,6 @@
 
 ITEM.name = "Cucumber"
--- TODO: give it its own model
-ITEM.model = Model("models/foodnhouseholditems/pepper1.mdl")
+ITEM.model = Model("models/signalis_rp/cucumber.mdl")
 ITEM.width = 1
 ITEM.height = 1
 ITEM.description = "A cucumber. It's mostly water."
