@@ -179,3 +179,101 @@ ix.container.Register("models/important_case/important_case.mdl", {
 	width = 5,
 	height = 3,
 })
+
+ix.container.Register("models/signalis_rp/sig_filecab.mdl", {
+	name = "Filing Cabinet",
+	description = "A metal cabinet for files and documents.",
+	width = 4,
+	height = 6,
+})
+
+ix.container.Register("models/signalis_rp/sig_office_rack.mdl", {
+	name = "Office Shelf",
+	description = "A shelf for folders and office supplies.",
+	width = 5,
+	height = 5,
+})
+
+ix.container.Register("models/signalis_rp/sig_fridgerb.mdl", {
+	name = "Refrigerator",
+	description = "A tall refrigerator for storing food.",
+	width = 5,
+	height = 8,
+})
+
+ix.container.Register("models/signalis_rp/sig_fridgers.mdl", {
+	name = "Small Refrigerator",
+	description = "A small refrigerator for storing food.",
+	width = 4,
+	height = 4,
+})
+
+ix.container.Register("models/signalis_rp/sig_cabinet.mdl", {
+	name = "Cabinet",
+	description = "A low cabinet.",
+	width = 6,
+	height = 3,
+})
+
+ix.container.Register("models/signalis_rp/sig_medcabwall.mdl", {
+	name = "Medicine Cabinet",
+	description = "A wall cabinet for medical supplies.",
+	width = 4,
+	height = 4,
+})
+
+ix.container.Register("models/signalis_rp/sig_books_rack.mdl", {
+	name = "Bookshelf",
+	description = "A wide shelf full of books.",
+	width = 7,
+	height = 5,
+})
+
+ix.container.Register("models/signalis_rp/storagetrunk01a.mdl", {
+	name = "Storage Trunk",
+	description = "A big, sturdy trunk.",
+	width = 6,
+	height = 5,
+})
+
+ix.container.Register("models/signalis_rp/rhbzcrate.mdl", {
+	name = "Red Case",
+	description = "A red equipment case.",
+	width = 5,
+	height = 3,
+})
+
+ix.container.Register("models/signalis_rp/strncrate.mdl", {
+	name = "Grey Case",
+	description = "A grey equipment case.",
+	width = 5,
+	height = 3,
+})
+
+ix.container.Register("models/signalis_rp/equipment_crate.mdl", {
+	name = "Equipment Crate",
+	description = "A crate for heavy equipment.",
+	width = 6,
+	height = 4,
+})
+
+ix.container.Register("models/signalis_rp/trashcan.mdl", {
+	name = "Trash Can",
+	description = "A tall blue trash can.",
+	width = 2,
+	height = 4,
+})
+
+ix.container.Register("models/signalis_rp/pallet_crates_small.mdl", {
+	name = "Pallet of Crates",
+	description = "AEON crates strapped to a pallet.",
+	width = 6,
+	height = 6,
+})
+
+ix.container.Register("models/signalis_rp/pallet_crates_large.mdl", {
+	name = "Large Pallet of Crates",
+	description = "A wide stack of AEON crates strapped to a pallet.",
+	width = 8,
+	height = 6,
+})
