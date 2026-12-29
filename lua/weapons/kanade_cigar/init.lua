@@ -44,6 +44,8 @@ function Releaseciga(ply)
 			net.WriteInt(ply.cigaCount, 8)
 			net.WriteInt(ply.cigaID + (ply:GetActiveWeapon().juiceID or 0), 8)
 			net.Broadcast()
+
+			hook.Run("PlayerSmoked", ply, ply:GetActiveWeapon(), ply.cigaCount)
 		end
 	end
 	if ply.cigaArm then
