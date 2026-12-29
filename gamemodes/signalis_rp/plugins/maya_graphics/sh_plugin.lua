@@ -16,7 +16,7 @@ ix.option.Add("graphicsShadows", ix.type.number, 1, {
 	category = "Visual Effects", min = 0, max = 3
 })
 ix.option.Add("graphicsOcclusion", ix.type.number, 1, {
-	category = "Visual Effects", min = 0, max = 2, decimals = 1
+	category = "Visual Effects", min = 0, max = 4, decimals = 1
 })
 ix.option.Add("graphicsDust", ix.type.bool, true, {
 	category = "Visual Effects"

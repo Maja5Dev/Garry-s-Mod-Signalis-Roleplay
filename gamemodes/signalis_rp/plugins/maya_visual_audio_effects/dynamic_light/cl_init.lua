@@ -3,6 +3,11 @@ ix.option.Add("dynamicLightEnabled", ix.type.bool, true, {
     category = "Visual Effects"
 })
 
+-- off: the weapon and hands stay as dark as the place you are in
+ix.option.Add("dynamicLightWeapons", ix.type.bool, true, {
+    category = "Visual Effects"
+})
+
 local function CalcDlightSize(size, pos)
     local dist = LocalPlayer():GetPos():Distance(pos)
     return math.Clamp(size - (dist / 6), 0, size)
@@ -74,9 +79,75 @@ end
 
 hook.Add("Think", "KVE_CreateDynamicLight_Think", CreateDynamicLight)
 
+-- The weapon and hands without the light. Turning the light off for only them makes them flicker, because the game reuses the
+-- lighting within a frame. So the lighting is measured without the light before anything is drawn, and they're drawn with that.
+
+-- in the order of the BOX_ enums
+local DIRECTIONS = {
+    [0] = Vector(1, 0, 0), Vector(-1, 0, 0),
+    Vector(0, 1, 0), Vector(0, -1, 0),
+    Vector(0, 0, 1), Vector(0, 0, -1)
+}
+-- so it doesn't jump when you walk from one place to another
+local SMOOTHING = 8
+
+local lighting
+local lastMeasure = -1
+local bOverriding = false
+
+local function stopOverride()
+    if !bOverriding then return end
+
+    bOverriding = false
+    render.SuppressEngineLighting(false)
+end
+
+local function startOverride()
+    if !light or !lighting or ix.option.Get("dynamicLightWeapons", true) then return end
+
+    bOverriding = true
+    render.SuppressEngineLighting(true)
+    render.SetLocalModelLights()
+
+    for i = 0, 5 do
+        local color = lighting[i]
+        render.SetModelLighting(i, color.x, color.y, color.z)
+    end
+end
+
+local function measureLighting()
+    if lastMeasure == FrameNumber() then return end
+
+    -- the last frame was too long ago to continue from it
+    local bContinue = lighting and lastMeasure == FrameNumber() - 1
+    local pos = LocalPlayer():EyePos()
+    local fraction = math.min(FrameTime() * SMOOTHING, 1)
+
+    lastMeasure = FrameNumber()
+    lighting = lighting or {}
+    light.nomodel = true
+
+    for i = 0, 5 do
+        local color = render.ComputeLighting(pos, DIRECTIONS[i])
+        lighting[i] = bContinue and LerpVector(fraction, lighting[i], color) or color
+    end
+
+    light.nomodel = false
+end
+
 -- models are lit when they're drawn, so for them it can be different in every view
 hook.Add("PreDrawOpaqueRenderables", "KVE_DynamicLight_PreDrawOpaqueRenderables", function(bDepth, bSkybox, b3DSkybox)
-    if bDepth or bSkybox or b3DSkybox or !light then return end
+    stopOverride()
+
+    if !light then return end
+
+    -- has to be the first thing in the frame, whatever is drawn first
+    if !ix.option.Get("dynamicLightWeapons", true) then
+        measureLighting()
+    end
+
+    -- bSkybox is also true for the normal view whenever the 2D sky could be visible
+    if bDepth or b3DSkybox then return end
 
     local bMirror, distance = isMirrorView()
 
@@ -87,9 +158,13 @@ hook.Add("PreDrawOpaqueRenderables", "KVE_DynamicLight_PreDrawOpaqueRenderables"
     light.nomodel = bMirror
 end)
 
--- they're the last thing that's drawn, it's turned on again in the next frame
-hook.Add("PreDrawViewModels", "KVE_DynamicLight_PreDrawViewModels", function()
-    if light then
-        light.nomodel = true
-    end
-end)
+-- the hands are drawn after the PostDrawViewModel hooks, so they need their own
+hook.Add("PreDrawViewModel", "KVE_DynamicLight_PreDrawViewModel", function() startOverride() end)
+hook.Add("PostDrawViewModel", "KVE_DynamicLight_PostDrawViewModel", function() stopOverride() end)
+hook.Add("PreDrawPlayerHands", "KVE_DynamicLight_PreDrawPlayerHands", function() startOverride() end)
+hook.Add("PostDrawPlayerHands", "KVE_DynamicLight_PostDrawPlayerHands", function() stopOverride() end)
+-- the ones above are skipped when a weapon hides its model
+hook.Add("PreDrawHUD", "KVE_DynamicLight_PreDrawHUD", stopOverride)
+
+-- it's not used anymore, but a lua refresh would keep the old one running
+hook.Remove("PreDrawViewModels", "KVE_DynamicLight_PreDrawViewModels")

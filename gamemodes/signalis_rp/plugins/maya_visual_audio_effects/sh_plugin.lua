@@ -42,3 +42,6 @@ ix.util.Include("ui_sounds/cl_init.lua")
 
 ix.util.Include("view_sway/shared.lua")
 ix.util.Include("view_sway/cl_init.lua")
+
+ix.util.Include("vignette/shared.lua")
+ix.util.Include("vignette/cl_init.lua")

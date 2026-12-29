@@ -56,7 +56,7 @@ local function UpdateSway(client)
 	local step = math.sin(stride * 2) -- the head dips once for every step
 
 	swayRight = side * walk * Lerp(run, 0.12, 0.25)
-	swayUp = step * walk * Lerp(run, 0.4, 0.9) + math.sin(idleTime * 0.9) * idle * 0.2
+	swayUp = step * walk * Lerp(run, 0.7, 1.5) + math.sin(idleTime * 0.9) * idle * 0.2
 
 	-- idle speeds don't line up with each other, so the loop isn't noticeable
 	swayAngles.p = step * walk * Lerp(run, 0.15, 0.35) + math.sin(idleTime * 0.9 + 0.6) * idle * 0.25

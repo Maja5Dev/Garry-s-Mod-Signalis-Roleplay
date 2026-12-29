@@ -6,8 +6,9 @@ local PLUGIN = PLUGIN
 -- how far around a pixel it looks, in units
 local RADIUS = 32
 local STRENGTH = 2
-local FADE_START = 1200
-local FADE_LENGTH = 800
+-- the depth ends at 4000, so it has to be gone before that
+local FADE_START = 2700
+local FADE_LENGTH = 1000
 
 -- point sample, clamp s, clamp t. The first pass has depth in its colors, which can't be mixed
 local TARGET_FLAGS = bit.bor(1, 4, 8)
@@ -116,8 +117,9 @@ local function isMainView()
 end
 
 -- Before glass, sprites and the weapon in your hands, those aren't in the depth and would get the shade of what's behind
+-- bSkybox is also true for the normal view whenever the 2D sky could be visible, so only the 3D one can be skipped
 function PLUGIN:PostDrawOpaqueRenderables(bDepth, bSkybox, b3DSkybox)
-	if bDepth or bSkybox or b3DSkybox or !self:IsOcclusionEnabled() then return end
+	if bDepth or b3DSkybox or !self:IsOcclusionEnabled() then return end
 	if lastFrame == FrameNumber() or !isMainView() then return end
 
 	lastFrame = FrameNumber()

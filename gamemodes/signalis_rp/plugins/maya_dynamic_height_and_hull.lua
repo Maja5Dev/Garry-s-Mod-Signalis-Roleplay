@@ -345,7 +345,6 @@ if CLIENT then
 		if weapon.UseHands then
 			local hands = LocalPlayer():GetHands()
 			if IsValid(hands) then 
-				hands:DrawModel()
 				if ply:SkinCount() == ply:GetHands():SkinCount() then
 					hands:SetSkin(LocalPlayer():GetSkin())
 				end
