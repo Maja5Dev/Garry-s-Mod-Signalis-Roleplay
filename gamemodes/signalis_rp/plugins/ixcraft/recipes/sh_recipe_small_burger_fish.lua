@@ -2,6 +2,7 @@
 RECIPE.name = "Small fish burger"
 RECIPE.description = "Craft a small fish burger."
 RECIPE.model = "models/foodnhouseholditems/burgergtaiv.mdl"
+RECIPE.category = "Food"
 RECIPE.requirements = {
 	["tomato"] = 1, -- 10
 	["lettuce"] = 1, -- 5

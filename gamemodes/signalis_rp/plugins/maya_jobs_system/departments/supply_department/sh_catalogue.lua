@@ -30,6 +30,9 @@ PLUGIN.categories = {
 		{id = "pallet_bakery", name = "Pallet of Bakery and Fruit", cost = 120, pallet = "bakery"},
 		{id = "pallet_drinks", name = "Pallet of Drinks", cost = 100, pallet = "drinks"},
 		{id = "pallet_rations", name = "Pallet of Rations", cost = 180, pallet = "rations"},
+		{id = "pallet_baking", name = "Pallet of Baking Ingredients", cost = 110, pallet = "baking"},
+		{id = "pallet_fresh", name = "Pallet of Fresh Ingredients", cost = 130, pallet = "fresh"},
+		{id = "pallet_pantry", name = "Pallet of Coffee, Tea and Seasoning", cost = 90, pallet = "pantry"},
 		{id = "pallet_vegetable_seeds", name = "Pallet of Vegetable Seeds", cost = 80, pallet = "vegetable_seeds"},
 		{id = "pallet_fruit_seeds", name = "Pallet of Fruit Seeds", cost = 80, pallet = "fruit_seeds"},
 		{id = "pallet_nutrients", name = "Pallet of Plant Nutrients", cost = 80, pallet = "nutrients"}
@@ -58,6 +61,19 @@ PLUGIN.categories = {
 		{id = "raw_materials", name = "Raw Materials", cost = 60, items = {{"coal", 3}, {"fabric", 4}, {"metal_can", 8}}}
 	}},
 
+	{id = "materials", name = "Crafting Materials", entries = {
+		{id = "metal", name = "Metal", cost = 80, items = {{"scrap_metal", 12}, {"metal_sheet", 8}}},
+		{id = "crafting_raw_materials", name = "Plastic, Glass and Wood", cost = 60, items = {{"plastic", 12}, {"glass", 6}, {"wood", 8}}},
+		{id = "fabric", name = "Fabric and Cardboard", cost = 50, items = {{"fabric", 10}, {"cardboard", 10}}},
+		{id = "electronic_components", name = "Electronic Components", cost = 100, items = {{"electronic_parts", 10}, {"circuit_board", 4}, {"copper_wire", 8}, {"battery_cell", 6}, {"magnetic_tape", 4}}},
+		{id = "chemicals", name = "Industrial Chemicals", cost = 80, items = {{"chemicals", 10}, {"paint", 4}}},
+		{id = "pharmaceuticals", name = "Pharmaceutical Supplies", cost = 90, items = {{"medicinal_compound", 10}, {"empty_bottle", 10}, {"repair_foam", 4}}},
+		{id = "crafting_tools", name = "Workshop Tools", cost = 60, items = {{"pliers", 2}, {"soldering_iron", 2}, {"sewing_kit", 2}}},
+		{id = "reloading", name = "Reloading Supplies", cost = 180, bRestricted = true, items = {{"gunpowder", 6}, {"bullet_casings", 5}, {"primers", 5}, {"lead", 5}}},
+		{id = "pyrotechnics", name = "Pyrotechnic Compound", cost = 100, bRestricted = true, items = {{"pyrotechnic_compound", 6}}},
+		{id = "armor_plates", name = "Armor Plates", cost = 200, bRestricted = true, items = {{"armor_plate", 6}}}
+	}},
+
 	{id = "general", name = "General Goods", entries = {
 		{id = "cleaning", name = "Cleaning Supplies", cost = 40, items = {{"broom", 3}, {"bleach", 3}}},
 		{id = "gardening", name = "Watering Cans", cost = 30, items = {{"watering_can", 3}}},
@@ -66,7 +82,7 @@ PLUGIN.categories = {
 		{id = "storage", name = "Boxes", cost = 50, items = {{"cardboard_box", 3}, {"storage_box", 2}, {"storage_box_medical", 1}}},
 		{id = "light", name = "Emergency Lights", cost = 50, items = {{"glowstick", 8}, {"flare", 4}}},
 		{id = "protection", name = "Protective Gear", cost = 120, items = {{"gasmask", 3}, {"helmet_tier1", 3}}},
-		{id = "leisure", name = "Leisure Goods", cost = 60, items = {{"cigarettes", 5}, {"magazine", 3}, {"book", 2}, {"music_player", 1}}},
+		{id = "leisure", name = "Leisure Goods", cost = 60, items = {{"cigarettes", 5}, {"tobacco", 3}, {"krauterlikor", 2}, {"magazine", 3}, {"book", 2}, {"music_player", 1}}},
 		{id = "hygiene", name = "Hygiene Supplies", cost = 30, items = {{"toilet_paper", 8}, {"paper_towels", 4}}},
 		{id = "trunks", name = "Trunks and Baskets", cost = 70, items = {{"storage_trunk", 1}, {"plastic_basket", 3}}},
 		{id = "recreation", name = "Games and Plushies", cost = 60, items = {{"die_d6", 4}, {"die_d20", 1}, {"teddybear", 1}, {"plush_shark", 1}}},

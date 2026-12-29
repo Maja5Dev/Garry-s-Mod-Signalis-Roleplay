@@ -80,6 +80,64 @@ function RECIPE:OnCanSee(client)
 	return true
 end
 
+-- Whether an item can be used up as a requirement. Anything that would be a nasty surprise to lose, or that is already
+-- used up, doesn't count.
+function RECIPE:CanUseItem(item)
+	if (item:GetData("equip") or item:GetData("empty") or item:GetData("usedup") or item.bBeingUsed) then
+		return false
+	end
+
+	-- a cable reel that has been laid out partly
+	if (item.cableLength and item:GetData("cable", item.cableLength) < item.cableLength) then
+		return false
+	end
+
+	-- a box with something in it
+	local bagID = item.isBag and item:GetData("id")
+
+	if (bagID) then
+		local bag = ix.item.inventories[bagID]
+
+		if (!bag or !table.IsEmpty(bag:GetItems())) then
+			return false
+		end
+	end
+
+	-- paper that has been written on
+	if (item.base == "base_writing") then
+		local writing = ix.plugin.list["writing"]
+
+		if (item:GetData("owner", 0) != 0 or (writing and writing:GetWrittenPages(item) > 0)) then
+			return false
+		end
+	end
+
+	return true
+end
+
+-- The items in an inventory that would be used up, and what there isn't enough of
+function RECIPE:FindRequirements(inventory)
+	local items, found, missing = {}, {}, {}
+
+	for _, item in pairs(inventory:GetItems()) do
+		local uniqueID = item.uniqueID
+		local amount = self.requirements and self.requirements[uniqueID]
+
+		if (amount and (found[uniqueID] or 0) < amount and self:CanUseItem(item)) then
+			found[uniqueID] = (found[uniqueID] or 0) + 1
+			items[#items + 1] = item
+		end
+	end
+
+	for uniqueID, amount in pairs(self.requirements or {}) do
+		if ((found[uniqueID] or 0) < amount) then
+			missing[#missing + 1] = uniqueID
+		end
+	end
+
+	return items, missing
+end
+
 function RECIPE:OnCanCraft(client)
 	local character = client:GetCharacter()
 
@@ -96,28 +154,23 @@ function RECIPE:OnCanCraft(client)
 	end
 
 	local inventory = character:GetInventory()
-	local bHasItems, bHasTools
+	local bHasTools
 	local missing = ""
 
 	if (self.flag and !character:HasFlags(self.flag)) then
 		return false, "@CraftMissingFlag", self.flag
 	end
 
-	for uniqueID, amount in pairs(self.requirements or {}) do
-		if (inventory:GetItemCount(uniqueID) < amount) then
+	local _, missingItems = self:FindRequirements(inventory)
+
+	if (#missingItems > 0) then
+		for k, uniqueID in ipairs(missingItems) do
 			local itemTable = ix.item.Get(uniqueID)
-			bHasItems = false
 
-			missing = missing..(itemTable and itemTable.name or uniqueID)..", "
+			missingItems[k] = itemTable and itemTable.name or uniqueID
 		end
-	end
 
-	if (missing != "") then
-		missing = missing:sub(1, -3)
-	end
-
-	if (bHasItems == false) then
-		return false, "@CraftMissingItem", missing
+		return false, "@CraftMissingItem", table.concat(missingItems, ", ")
 	end
 
 	for _, uniqueID in pairs(self.tools or {}) do
@@ -133,6 +186,10 @@ function RECIPE:OnCanCraft(client)
 
 	if (bHasTools == false) then
 		return false, "@CraftMissingTool", missing
+	end
+
+	if (self.station and !PLUGIN.craft.IsNearStation(client, self.station)) then
+		return false, "@CraftMissingStation", PLUGIN.craft.GetStationName(self.station)
 	end
 
 	if (self.postHooks and self.postHooks["OnCanCraft"]) then
@@ -165,23 +222,8 @@ if (SERVER) then
 		local character = client:GetCharacter()
 		local inventory = character:GetInventory()
 
-		if (self.requirements) then
-			local removedItems = {}
-
-			for _, itemTable in pairs(inventory:GetItems()) do
-				local uniqueID = itemTable.uniqueID
-
-				if (self.requirements[uniqueID]) then
-					local amountRemoved = removedItems[uniqueID] or 0
-					local amount = self.requirements[uniqueID]
-
-					if (amountRemoved < amount) then
-						itemTable:Remove()
-
-						removedItems[uniqueID] = amountRemoved + 1
-					end
-				end
-			end
+		for _, itemTable in ipairs((self:FindRequirements(inventory))) do
+			itemTable:Remove()
 		end
 
 		if (ix.condition) then

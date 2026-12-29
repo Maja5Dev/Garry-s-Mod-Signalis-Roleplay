@@ -31,6 +31,17 @@ function PLUGIN:PopulateRecipeTooltip(tooltip, recipe)
 	description:SetText(recipe.GetDescription and recipe:GetDescription() or L(recipe.description))
 	description:SizeToContents()
 
+	if (recipe.station) then
+		local station = tooltip:AddRow("station")
+		station:SetText(L("CraftStation"))
+		station:SetBackgroundColor(Color(110,80,150))
+		station:SizeToContents()
+
+		local stationName = tooltip:AddRow("stationName")
+		stationName:SetText("- "..self.craft.GetStationName(recipe.station))
+		stationName:SizeToContents()
+	end
+
 	if (recipe.tools) then
 		local tools = tooltip:AddRow("tools")
 		tools:SetText(L("CraftTools"))

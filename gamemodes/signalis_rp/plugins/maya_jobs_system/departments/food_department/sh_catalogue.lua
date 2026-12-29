@@ -9,6 +9,7 @@ PLUGIN.itemKinds = {
 	bacon_raw = "frozen",
 	bacon_raw_big = "frozen",
 	fish_bass_raw = "frozen",
+	chicken_leg_raw = "frozen",
 
 	bratwurst = "chilled",
 	cheese = "chilled",
@@ -24,7 +25,14 @@ PLUGIN.itemKinds = {
 	banana = "chilled",
 	cucumber = "chilled",
 	garlic = "chilled",
-	onion = "chilled"
+	onion = "chilled",
+	butter = "chilled",
+	milk = "chilled",
+	egg_raw = "chilled",
+	salami = "chilled",
+	strawberry = "chilled",
+	forest_berries = "chilled",
+	lemon = "chilled"
 }
 
 function PLUGIN:GetItemKind(uniqueID)
@@ -63,6 +71,17 @@ PLUGIN.pallets = {
 	rations = {variant = "food", crates = {
 		{"ration_c", 6}, {"ration_s", 6}, {"ration_f99", 6}, {"ration_k4", 6}, {"ration_beef_tin", 6},
 		{"ration_knaeckebrot", 8}
+	}},
+
+	-- These can't be grown, so they're for both kinds of facility
+	baking = {crates = {
+		{"flour", 10}, {"sugar", 8}, {"salt", 6}, {"butter", 8}, {"milk", 10}, {"egg_raw", 10}
+	}},
+	fresh = {crates = {
+		{"potato", 10}, {"chicken_leg_raw", 8}, {"salami", 6}, {"strawberry", 8}, {"forest_berries", 8}, {"lemon", 8}
+	}},
+	pantry = {crates = {
+		{"coffee", 4}, {"tea_leaves_black", 6}, {"tea_leaves_green", 6}, {"tea_leaves_chamomile", 6}, {"cocoa", 6}, {"vinegar", 4}
 	}},
 
 	vegetable_seeds = {variant = "hydroponics", crates = {

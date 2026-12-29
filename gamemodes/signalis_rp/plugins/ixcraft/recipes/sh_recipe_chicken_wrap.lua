@@ -2,6 +2,7 @@
 RECIPE.name = "Chicken wrap"
 RECIPE.description = "Craft a chicken wrap."
 RECIPE.model = "models/foodnhouseholditems/chicken_wrap.mdl"
+RECIPE.category = "Food"
 RECIPE.requirements = {
 	["tomato"] = 1, -- 10
 	["lettuce"] = 1, -- 5

@@ -44,6 +44,7 @@ RECIPE.results = {
 	["item_uniqueID"] = {["min"] = 1, ["max"] = 10} -- table of min and max value
 }
 RECIPE.tools = {"item_uniqueID", "item_uniqueID"}
+RECIPE.station = "workbench" -- the station this has to be made at, a file in /stations/ or one of PLUGIN.craft.stationEntities
 RECIPE.flag = "F" -- flag to restrict visibility and a requirement
 ```
 Station Format:

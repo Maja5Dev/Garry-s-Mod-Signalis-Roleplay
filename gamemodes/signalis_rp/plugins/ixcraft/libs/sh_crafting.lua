@@ -38,6 +38,33 @@ function PLUGIN.craft.LoadFromDir(directory, pathType)
 	end
 end
 
+-- Entities that work as a station without being one of ours
+PLUGIN.craft.stationEntities = {
+	cooker = {class = "et_cooker", name = "Cooker"}
+}
+
+PLUGIN.craft.stationDistance = 128
+
+function PLUGIN.craft.GetStationName(uniqueID)
+	local station = PLUGIN.craft.stationEntities[uniqueID] or PLUGIN.craft.stations[uniqueID]
+
+	return station and station.name or uniqueID
+end
+
+function PLUGIN.craft.IsNearStation(client, uniqueID)
+	local entityStation = PLUGIN.craft.stationEntities[uniqueID]
+	local class = entityStation and entityStation.class or "ix_station_"..uniqueID
+	local distance = PLUGIN.craft.stationDistance ^ 2
+
+	for _, v in ipairs(ents.FindByClass(class)) do
+		if (client:GetPos():DistToSqr(v:GetPos()) < distance) then
+			return true
+		end
+	end
+
+	return false
+end
+
 function PLUGIN.craft.GetCategories(client)
 	local categories = {}
 
@@ -59,12 +86,13 @@ end
 function PLUGIN.craft.FindByName(recipe)
 	recipe = recipe:lower()
 	local uniqueID
+	local length = 0
 
+	-- the longest name that fits, so "fluorescent pen" doesn't find the pen
 	for k, v in pairs(PLUGIN.craft.recipes) do
-		if (recipe:find(v.name:lower())) then
+		if (#v.name > length and recipe:find(v.name:lower(), 1, true)) then
 			uniqueID = k
-
-			break
+			length = #v.name
 		end
 	end
 

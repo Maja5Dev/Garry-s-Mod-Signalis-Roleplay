@@ -2,6 +2,7 @@
 RECIPE.name = "Big tritip burger"
 RECIPE.description = "Craft a big tritip burger."
 RECIPE.model = "models/foodnhouseholditems/burgergtasa.mdl"
+RECIPE.category = "Food"
 RECIPE.requirements = {
 	["tomato"] = 1, -- 10
 	["lettuce"] = 2, -- 10
