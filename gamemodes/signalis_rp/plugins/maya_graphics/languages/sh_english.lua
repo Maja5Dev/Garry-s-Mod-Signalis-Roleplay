@@ -10,5 +10,13 @@ LANGUAGE = {
 	optGraphicsBloom = "Bloom",
 	optdGraphicsBloom = "How much bright things bleed into their surroundings, 0 turns it off.",
 	optGraphicsAdaptation = "Enable eye adaptation",
-	optdGraphicsAdaptation = "Bright rooms are blinding for a moment when you come out of the dark, and the other way around."
+	optdGraphicsAdaptation = "Bright rooms are blinding for a moment when you come out of the dark, and it takes a while until you can see in the dark.",
+	optGraphicsNightVision = "Enable realistic darkness",
+	optdGraphicsNightVision = "Without light your eyes lose the colors, get noisy and smear things that move.",
+	optGraphicsGlare = "Enable glare",
+	optdGraphicsGlare = "Lamps dazzle you when you look into them, more so when your eyes are used to the dark.",
+	optGraphicsAfterimages = "Enable afterimages",
+	optdGraphicsAfterimages = "Spots stay in your view after looking into a lamp or shooting in the dark.",
+	optGraphicsEyeIntensity = "Eye effects intensity",
+	optdGraphicsEyeIntensity = "How strong the eye adaptation, darkness, glare and afterimages are."
 }

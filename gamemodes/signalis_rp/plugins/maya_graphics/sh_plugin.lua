@@ -27,9 +27,22 @@ ix.option.Add("graphicsBloom", ix.type.number, 1, {
 ix.option.Add("graphicsAdaptation", ix.type.bool, true, {
 	category = "Visual Effects"
 })
+ix.option.Add("graphicsNightVision", ix.type.bool, true, {
+	category = "Visual Effects"
+})
+ix.option.Add("graphicsGlare", ix.type.bool, true, {
+	category = "Visual Effects"
+})
+ix.option.Add("graphicsAfterimages", ix.type.bool, true, {
+	category = "Visual Effects"
+})
+ix.option.Add("graphicsEyeIntensity", ix.type.number, 1, {
+	category = "Visual Effects", min = 0.1, max = 2, decimals = 1
+})
 
 ix.util.Include("sv_plugin.lua")
 ix.util.Include("cl_lamps.lua")
+ix.util.Include("cl_eyes.lua")
 ix.util.Include("cl_plugin.lua")
 ix.util.Include("cl_shaders.lua")
 ix.util.Include("cl_occlusion.lua")

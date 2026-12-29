@@ -17,6 +17,15 @@ CLASS.models = {
 		gender = "female"
 	}
 }
+
+-- the normal hair, then longer and fluffier step by step
+ix.class.AddOutfit(CLASS.models, {
+	mdl = "models/rotfront/abtr.mdl",
+	hullMins = Vector(-12, -12, 0),
+	hullMaxs = Vector(12, 12, 75),
+	gender = "female"
+}, {}, 5)
+
 CLASS.health = 115
 CLASS.physical_damage_taken = 0.85
 CLASS.bullet_damage_taken = 0.85

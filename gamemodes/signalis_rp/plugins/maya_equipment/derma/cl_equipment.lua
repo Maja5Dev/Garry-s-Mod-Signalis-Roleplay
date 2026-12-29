@@ -9,14 +9,18 @@ local MATERIAL_PATH = "ui/equipment/"
 local MOVE_SOUND = "eternalis/items/interact/item_put.wav"
 
 -- in pixels of the drawing
-local ART_W, ART_H = 300, 485
+local ART_W, ART_H = 300, 466
 -- the orange part of a box with its name
 local BOX_HEADER = 9
 -- where the character model goes: x, y, width, height
 local MODEL_AREA = {66, 18, 168, 288}
 local TOGGLE_X, TOGGLE_Y = 245, 3
--- the body looks more destroyed below each of these parts of the health: menu_replika_1.png, menu_replika_2.png and so on
+-- the image is more broken below each of these parts of the health: menu_replika_1.png, menu_replika_2.png and so on
 local DAMAGE_STAGES = {0.8, 0.6, 0.4, 0.2}
+-- the middle of the face, the eyes start to glow at the first damage stage
+local EYES_X, EYES_Y = 150, 68
+-- how much of the glow changes in a second
+local EYES_SPEED = 0.15
 
 local materials = {}
 
@@ -59,11 +63,15 @@ local function DrawArtCentered(name, x, y, scale, alpha)
 	DrawArt(name, x - material:Width() * scale * 0.5, y - material:Height() * scale * 0.5, scale, alpha)
 end
 
--- 0 is undamaged
-local function GetDamageStage(client)
-	if (!client:Alive()) then return #DAMAGE_STAGES end
+-- from 0 to 1
+local function GetHealth(client)
+	if (!client:Alive()) then return 0 end
 
-	local health = client:Health() / math.max(client:GetMaxHealth(), 1)
+	return math.Clamp(client:Health() / math.max(client:GetMaxHealth(), 1), 0, 1)
+end
+
+-- 0 is undamaged
+local function GetDamageStage(health)
 	local stage = 0
 
 	for i, limit in ipairs(DAMAGE_STAGES) do
@@ -138,8 +146,6 @@ function PANEL:IsLocked()
 end
 
 function PANEL:GetHeaderHeight()
-	if (self.slot.bCell) then return 0 end
-
 	return math.floor(BOX_HEADER * self:GetParent().scale)
 end
 
@@ -459,8 +465,92 @@ function PANEL:PerformLayout(w, h)
 	end
 end
 
+-- While hurt the image flickers between the intact and the broken one. It rests on one of them for a moment, the broken one
+-- is more likely with more damage, and then quickly switches a few times
+function PANEL:GetShownStage(health)
+	if (health >= 1) then
+		self.nextSwap = nil
+		return 0
+	end
+
+	local time = RealTime()
+
+	if (!self.nextSwap or time > self.nextSwap) then
+		local stage = math.max(GetDamageStage(health), 1)
+
+		if (self.nextSwap and self.swaps > 0) then
+			self.swaps = self.swaps - 1
+			-- sometimes it looks worse than it is
+			self.shownStage = self.shownStage > 0 and 0 or math.min(stage + math.random(0, 1), #DAMAGE_STAGES)
+			self.nextSwap = time + math.Rand(0.05, 0.14)
+		else
+			self.swaps = math.random(2, 5)
+			self.shownStage = math.random() < 1 - health and stage or 0
+			self.nextSwap = time + math.Rand(0.6, 2) * Lerp(health, 0.8, 2)
+		end
+	end
+
+	return self.shownStage
+end
+
+-- Every now and then some rows of the image jump to the side, more and more often with more damage
+function PANEL:DrawTears(name, damage)
+	local time = RealTime()
+
+	if (time > (self.nextTear or 0)) then
+		self.tears = {}
+		self.tearEnd = time + math.Rand(0.08, 0.2)
+		self.nextTear = self.tearEnd + math.Rand(0.5, 1.5) * Lerp(damage, 5, 0.6)
+
+		for i = 1, math.random(1, math.ceil(Lerp(damage, 1, 7))) do
+			local height = math.random(2, math.ceil(Lerp(damage, 5, 20)))
+			local offset = math.random(2, math.ceil(Lerp(damage, 3, 14)))
+
+			self.tears[i] = {math.random(0, ART_H - height), height, math.random(2) == 1 and offset or -offset}
+		end
+	end
+
+	if (!self.tears or time > self.tearEnd) then return end
+
+	local material = GetMaterial(name, self.scale)
+	if (material:IsError()) then return end
+
+	local width = math.floor(ART_W * self.scale)
+
+	for _, tear in ipairs(self.tears) do
+		local y, height, offset = tear[1], tear[2], math.floor(tear[3] * self.scale)
+		local top = math.floor(y * self.scale)
+		local tall = math.floor((y + height) * self.scale) - top
+		-- only the part that is still inside of the drawing
+		local cut = math.abs(offset) / width
+		local u1, u2 = offset < 0 and cut or 0, offset > 0 and 1 - cut or 1
+
+		surface.SetDrawColor(18, 18, 18)
+		surface.DrawRect(self.artX, self.artY + top, width, tall)
+
+		surface.SetMaterial(material)
+		surface.SetDrawColor(255, 255, 255)
+		surface.DrawTexturedRectUV(self.artX + math.max(offset, 0), self.artY + top, width - math.abs(offset), tall,
+			u1, y / ART_H, u2, (y + height) / ART_H)
+	end
+end
+
+-- They slowly light up and fade, and pulse a little
+function PANEL:DrawEyes(glow)
+	-- already glowing if the menu is opened while hurt
+	self.eyes = math.Approach(self.eyes or glow, glow, FrameTime() * EYES_SPEED)
+
+	if (self.eyes <= 0) then return end
+
+	local pulse = 0.75 + 0.25 * math.sin(RealTime() * 1.5)
+
+	DrawArtCentered("eyes", self.artX + EYES_X * self.scale, self.artY + EYES_Y * self.scale, self.scale,
+		255 * math.min(self.eyes * 1.2, 1) * pulse)
+end
+
 function PANEL:Paint(w, h)
 	local name = "menu_model"
+	local damage, eyes
 
 	if (!IsValid(self.model)) then
 		local inventory = ix.item.inventories[self.inventoryID]
@@ -468,7 +558,11 @@ function PANEL:Paint(w, h)
 
 		name = IsValid(owner) and owner:IsReplika() and "menu_replika" or "menu_gestalt"
 
-		local stage = IsValid(owner) and GetDamageStage(owner) or 0
+		local health = IsValid(owner) and GetHealth(owner) or 1
+		local stage = self:GetShownStage(health)
+
+		damage = 1 - health
+		eyes = math.Clamp(1 - health / DAMAGE_STAGES[1], 0, 1)
 
 		if (stage > 0) then
 			name = name .. "_" .. stage
@@ -476,6 +570,15 @@ function PANEL:Paint(w, h)
 	end
 
 	DrawArt(name, self.artX or 0, self.artY or 0, self.scale)
+
+	-- not before the first layout
+	if (!damage or !self.artX) then return end
+
+	if (damage > 0) then
+		self:DrawTears(name, damage)
+	end
+
+	self:DrawEyes(eyes)
 end
 
 vgui.Register("ixEquipment", PANEL, "EditablePanel")

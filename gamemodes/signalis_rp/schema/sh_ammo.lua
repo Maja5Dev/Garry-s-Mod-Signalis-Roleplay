@@ -103,6 +103,149 @@ game.AddAmmoType({
     flags = 0
 })
 
+game.AddAmmoType({
+    name = "ammo743mm",
+    dmgtype = DMG_BULLET,
+    tracer = TRACER_LINE_AND_WHIZ,
+    plydmg = 10,
+    npcdmg = 10,
+    force = 2000,
+    maxcarry = 180,
+    minsplash = 2,
+    maxsplash = 4,
+    flags = 0
+})
+
+game.AddAmmoType({
+    name = "ammo840mm",
+    dmgtype = DMG_BULLET,
+    tracer = TRACER_LINE_AND_WHIZ,
+    plydmg = 12,
+    npcdmg = 12,
+    force = 2600,
+    maxcarry = 180,
+    minsplash = 2,
+    maxsplash = 4,
+    flags = 0
+})
+
+game.AddAmmoType({
+    name = "ammo655mm",
+    dmgtype = DMG_BULLET,
+    tracer = TRACER_LINE_AND_WHIZ,
+    plydmg = 14,
+    npcdmg = 14,
+    force = 3000,
+    maxcarry = 120,
+    minsplash = 2,
+    maxsplash = 4,
+    flags = 0
+})
+
+game.AddAmmoType({
+    name = "ammo6525mm",
+    dmgtype = DMG_BULLET,
+    tracer = TRACER_LINE_AND_WHIZ,
+    plydmg = 5,
+    npcdmg = 5,
+    force = 700,
+    maxcarry = 150,
+    minsplash = 2,
+    maxsplash = 4,
+    flags = 0
+})
+
+game.AddAmmoType({
+    name = "ammo23mm",
+    dmgtype = DMG_BULLET,
+    tracer = TRACER_LINE_AND_WHIZ,
+    plydmg = 8,
+    npcdmg = 8,
+    force = 2500,
+    maxcarry = 30,
+    minsplash = 2,
+    maxsplash = 4,
+    flags = 0
+})
+
+game.AddAmmoType({
+    name = "ammo556mm",
+    dmgtype = DMG_BULLET,
+    tracer = TRACER_LINE_AND_WHIZ,
+    plydmg = 8,
+    npcdmg = 8,
+    force = 1600,
+    maxcarry = 180,
+    minsplash = 2,
+    maxsplash = 4,
+    flags = 0
+})
+
+game.AddAmmoType({
+    name = "ammo132mm",
+    dmgtype = DMG_BULLET,
+    tracer = TRACER_LINE_AND_WHIZ,
+    plydmg = 25,
+    npcdmg = 25,
+    force = 9000,
+    maxcarry = 150,
+    minsplash = 2,
+    maxsplash = 4,
+    flags = 0
+})
+
+game.AddAmmoType({
+    name = "ammo20mm",
+    dmgtype = DMG_BLAST,
+    tracer = TRACER_NONE,
+    plydmg = 40,
+    npcdmg = 40,
+    force = 10000,
+    maxcarry = 20,
+    minsplash = 2,
+    maxsplash = 4,
+    flags = 0
+})
+
+game.AddAmmoType({
+    name = "ammorocket",
+    dmgtype = DMG_BLAST,
+    tracer = TRACER_NONE,
+    plydmg = 100,
+    npcdmg = 100,
+    force = 10000,
+    maxcarry = 4,
+    minsplash = 2,
+    maxsplash = 4,
+    flags = 0
+})
+
+game.AddAmmoType({
+    name = "ammorepair",
+    dmgtype = DMG_GENERIC,
+    tracer = TRACER_NONE,
+    plydmg = 0,
+    npcdmg = 0,
+    force = 0,
+    maxcarry = 12,
+    minsplash = 2,
+    maxsplash = 4,
+    flags = 0
+})
+
+game.AddAmmoType({
+    name = "grenadeshell",
+    dmgtype = DMG_BLAST,
+    tracer = TRACER_NONE,
+    plydmg = 50,
+    npcdmg = 50,
+    force = 8000,
+    maxcarry = 8,
+    minsplash = 2,
+    maxsplash = 4,
+    flags = 0
+})
+
 if CLIENT then
     language.Add("#flechette12g", "Flechette 12g")
     language.Add("#nitro16mm", "16mm Nitro Express")
@@ -112,4 +255,15 @@ if CLIENT then
     language.Add("#ammo357", ".357")
     language.Add("#ammolaser", "Mining laser ammo")
     language.Add("#ammostun", "Stun ammo")
+    language.Add("#ammo743mm", "7x43mm")
+    language.Add("#ammo840mm", "8x40mm")
+    language.Add("#ammo655mm", "6.5x55mm")
+    language.Add("#ammo6525mm", "6.5x25mm Dart")
+    language.Add("#ammo23mm", "23x75mm")
+    language.Add("#ammo556mm", "5.56x45mm Koch")
+    language.Add("#ammo132mm", "13.2x92mm TuF")
+    language.Add("#ammo20mm", "20mm Grenade")
+    language.Add("#ammorocket", "Rocket")
+    language.Add("#ammorepair", "Repair Spray Canister")
+    language.Add("#grenadeshell", "26.5x100mm HE")
 end

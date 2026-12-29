@@ -1,0 +1,854 @@
+-- Generated file, add your own words to cl_words.lua instead.
+-- Based on codespell's dictionary and Wikipedia's list of common misspellings (CC BY-SA 3.0), client9/misspell (MIT) and
+-- hermitdave/FrequencyWords (CC BY-SA 4.0). This file is available under CC BY-SA 4.0.
+
+local PLUGIN = PLUGIN
+
+-- Known misspellings, as correction:typo,typo. Only the ones the matching in cl_plugin.lua would not get right by itself.
+PLUGIN.typoList[3] = [[initiatives:iniatives,initaitives,initatives,initiaitives,initiaitve,initiativs,initiatves,initiavite,inititaive,inititatives,inititiave,inititiaves,inititives,intiatives,intitiatives
+injustices:injustaces,injusticas,injustics,injustie innate:inate innocence:innosense
+innocents:innocens,innocenters,innocentius innocuous:innocous,innocuos,innoucous,inocuous,inoquous
+innovate:innovatief,innovaties,innovatve,innvoate innovation:innotation,innovacion,innovativo
+innovations:innoavtion,innovaiton,innovatin innumerable:inumerable inoculated:innoculated input:inpt,inpu,inut,iput
+inputs:imputs,inouts,inpouts,intputs,iputs inquire:inquirie inquired:entquired
+inquisition:inquisicion,inquisiting,inquisitivo,inquisito inquisitor:inquisidor,inquisitio,inqusitior insanely:insaney
+insensitive:insentitive,insentive,insentivised,insentivises,insentivite,intensitive insert:inster
+inserted:inrested,insered,instered
+inserting:inersting,inresting,insering,insersting,insertin,insertino,instering,insterting,iserting
+insertion:inertion,insetion,instertion inserts:inderts,insersts,insertas,insertes,insertos,insters,insterts
+insidious:ecidious,indisious insignificant:insiginifcant,insignifacnt,insignifigant,unsignificant
+insinuating:insuinating,insuniating insistence:insistente,insistenze insists:insistes inspecting:inscpeting
+inspectors:inspectres,inspektors inspiration:inspirating inspired:inspirerad inspires:inspiraste,inspireras
+instability:instabilt,unstability install:instale,installate,installl,nstall,unstall
+installation:installatation,installatron,installion,installlation,isntalation,nstallation,unstallation
+installations:instalaltion,installatin,installlations,isntalations installed:installated,installled,nstalled,unstalled
+installing:installating,installling,intalleing,nstalling,unstalling installment:instalement
+instance:eisntance,instane,instatance,instrace,intaces instances:einstances,eisntances,inctances,instanses,instatances
+instantaneous:instantaneoulsy,instantaneu,instantenious instantly:instanty instead:instade
+institute:institutiei,instituttet instituted:institude,instituded,institutue,instututed
+institution:instituto,instutition
+institutional:insititutional,insitutional,instititional,instituional,institutionel,institutionella,institutionnal,instutitional
+institutionalized:institucionalized,institutionale,instutionalized,instutitionalized,instututionalized
+institutions:institutionals,institutionnels,instutions,instutitions instructed:instructie
+instructing:instruting,instucting,insturcting,intructing,intstructing
+instruction:insctuction,instrcutino,instruccion,instructivo,instruktion instructions:insctuctions,instrcutinos
+instructor:instruktor,intstructer instructors:instrcutor,instructios
+instructs:instrcuts,instruts,instucts,insturcts,intructs,intstructs instrumental:insturmentals
+instrumentation:instromentation,instrumenetation,instrumentaion,instrumentaiton,instumentation,insturmentation,intrumentation,intstrumentation
+insufficient:insuffient,unsufficient insulated:insluated,insualted insults:insultes insure:insue
+insurgency:insrugency,insurgance,insurgancy,insurgencey,insurgeny,inusrgency
+intangible:intangable,intangeble,intangiable,intangibil,intangibile,intanjible integer's:interger's
+integral:integrarla,integrarlo,intregal,ntegral integrate:integrade,ntegrate
+integrated:integraded,integratie,intergerated,ntegrated
+integrating:intagrating,integating,integerating,integrading,integreating,intergating,intergrating,intgrating,intregrating,itegrating,ntegrating
+integration:ingration,integracion,integradion,integrato,integratron,intervation,ntegration
+integrity:integrey,intregity,ntegrity intellectual:interlectual intellectually:intellectualy,interlectually
+intellectuals:intelelctual,intellectaul,intellectualiser,intellectualisme,intellectul,intellectus,interlectuals
+intelligence:intelegence,inteligance,intelligente intelligent:intelegent,inteligant
+intelligently:intelegently,inteligantly,inteligently,intellegently,intelligantly,intelligenly,intelligenty
+intended:entended,intented,intentended intends:entends intention:intendation intentional:intencional
+intentionally:intensionaly,intentially,intentialy,intentionly,itentionaly intentions:intendations
+intents:entents,intenst interact:interakt,interect
+interacted:inteacted,interaced,interactue,interasted,intercated,interected,interracted,iteracted
+interacting:interasting,interecting interaction:interaccion,interacsion,interactivo,interaktion
+interactions:interacsions,interaktions,internations interactive:interacte,interactuable,interaktive
+interacts:inteacts,interacs,interactes,interacties,interactifs,interactins,interactios,interactons,interates,intercats,interects,interfacts,interracts,iteracts
+intercept:interept interception:intercection,intercepcion,interceptin,intercepto,interseption interceptor:interecptor
+intercepts:intersepts interchange:intercahnge,interchage interchangeable:interchangable,interchangebale,interchangeble
+intercontinental:intercontinential,intercontinetal intercourse:intercource interest:interesant,intresst
+interested:interese,interesseted,intressted interesting:interneting,intressting interests:interestes
+interfere:interfear,interferire interfered:interferd interference:interfearnce
+interferes:integreres,interefers,interfears,interferce,interferisce,interferisse,interfers
+interfering:inteferring,integrering,interesring,interresing interim:interrum interior:interioara,interioare,interro
+intermediary:intemediary
+intermediate:intemediate,intermedate,intermediare,intermediat,intermedie,intermediete,intermedite,intermeidate,intermideate,intermidiate,internediate
+internally:interaly,interlly,internaly internationally:intenationally,internationaly,internationnaly
+interpersonal:interpersonel,interpersonnal,interpresonal interpret:interprate,interpretate,interprete,inturprett
+interpretation:interpretacion,interpretato,interpretion,inturpratasion,inturpratation,itnerprelation,itnerpretaton
+interpretations:intepretations,interepretations,interpertations,interpratations,interpretaciones,interpretaiton,interpretatin,interpretationen,interpretatons,interpretions,interpritations,intrepretations,iterpretations
+interpreted:interersted,interperated,interporated,interpretated,interpretet
+interpreter:intepretator,intepretor,interprered,interpretare,interpretarea,interpretarem,interpretares,interpretarse,interpretarte,interpreteert,intpreter
+interpreters:intepretators,intepreters,intepretors,interepreters,interperters,interpeters,iterpreters
+interpreting:interersting,interpretating interracial:interraccial,interractial,interratial interred:intered
+interrogation:interrogativo,interrogato interrogators:interogators
+interrupt:interprut,interrrupt,interrtup,interuppt,intterupt
+interrupted:interrrupted,interrtuped,interuppted,intterupted
+interrupting:interrrupting,interrtuping,interrumping,interuppting,intterupting interruption:interrruption,interrtupion
+interruptions:interrruptions,interrtupions
+interrupts:inetrrupts,insterrupts,interripts,interrputs,interrrupts,interrtups,interrups,interrupteds,interruptes,interruptis,interrutps,interuppts,interupts,intrrupts,intterupts,iterrupts,tinterrupts
+intersect:insersect,interesct
+intersection:innersection,instersction,instersectioned,intereaction,interectioned,interseccion interstate:interste
+interstellar:innerstellar,interstaller,interstela,interstellaire intertwined:intertained,intertvined
+interval:interfal,inveral,inverval intervals:intervalles,inverals,invervals intervene:intervenire,interventie
+intervening:interveening,interveign,interveing,interveneing,intervenin,intervenion,intervewing,intervining,intevening
+intervention:intervencion,intervension,intervento,invervention interviewed:intervied,interviened,interviewd
+interviewer:intervier,interviewie,interviewr,interwiever interviewing:intervieni,interviening
+interviews:intervies,intervieuw intestines:intentines,intestents,intestions intimacy:intamicy intimate:intamite
+intimately:intimaty,intimitaly intimidate:intidimate,intimiated,intimidant,intimidative,intimide,intimitate
+intimidated:intimidad,intimidade,intimidades,intimidatie,intiminated,intimitade,intimitaded,intimitated
+intimidating:indimidating,intimitading,intimitating intimidation:indimidation,intidimation,intimidacion,intimitation
+into:intoto intolerable:interable intolerance:intoleranse,intolerante,intolorence intolerant:intolerate,intolorent
+intoxicated:intoxinated intoxication:entoxication,intoxicacion,intoxination
+intricacies:inticracies,intracacies,intracicies,intrecacies,intricaces,intricasies,intricicies
+intricate:inticrate,intracite intrigue:intreeg,intriguied,intrigured,intruige intrigued:intreeged,intreegued,intruiged
+intriguing:intreeging,intreeguing,intriquing,intruiging
+intrinsic:instrinic,instrinsic,intrinic,intrinisc,intrinseci,intrinsinc,intrinsisch,intrisic,intrisinc,intrisnic
+introduce:introductie introduces:indroduces,introdecks,introduceras,introduceres,introdus,introduses
+introducing:indroducing,introdusing introduction:indroduction,introduccion,introduktion introductions:indroductions
+introductory:indroductory,intorductory,introductary,introductionary,introductiory,introductury,intruductory
+introverted:intorverted,intraverted,introvered,introvertie,introveted intuition:intuitivno intuitive:untuitive
+invaders:invaderats invalid:inlalid,invalde,unvalid invariably:invariabil
+inventions:invensions,inventings,inventivos,investions inventor:inventario,inventarlo,inventaron inventors:inventers
+inverse:invers,invertes,invesre,invesrse,iversed,niverse inversion:inverion,invertion
+inverted:inverded,invertendo,inverterad investigate:investiage,investige investigated:investiaged
+investigates:investiages,investingates investigating:investiaging investigation:investigativo
+investigations:investigaiton,investigatiors,investigativos,investigstion investigative:investigatie
+investigator:investigaron,investigater,investigatio,investirat investments:investemnt,investmet
+invincible:invicinble,invincil,invinsible invisibility:invicibility,invisblity,invisibily,invisilibity
+invitation:invitating,invitato invoice:ivoice invoke:invokve invoked:envoked,invokved
+invoking:envoking,invokin,invokving,ivoking involuntary:involuntarely,involuntarity involves:envolves
+invulnerable:invulernable,invulverable,invurnerable,unvulnerable ironically:ironicly irradiated:irradated,irraditated
+irrational:irracional,irrationella irrationally:irrationably,irrationallity,irrationallly,irrationaly,irrationatly
+irregular:irregulier irregularities:irregulierties irrelevant:irelevent,irrelavent,irrelivent,irrevelant,irreverant
+irreplaceable:irreplacalbe irresistible:iresistable irrespective:irresepective,irrespecitve,irrispective
+irresponsible:inresponsible,irresponcible irreversible:irreversebly,irreversibelt irritate:irritaties
+irritation:irridation,irritacion,irritato is:ois islanders:islandes isn't:ins't,isnt' isolate:solate isolated:solated
+isolating:solating issue:isssue issued:isssued issues:isssues it:ist it's:is's item:iten itself:iselfe,itslev
+jagged:jagid jaguar:jagwar jaguars:jagaurs,jaguards,jaguares,jaguras,jaugars jailbird:gaolbird
+jailbreak:gaolbreak,jailbrake,jailbrek,jalibreak jealousy:jalusey,jelusey jeopardize:jepordize jerseys:jeresys,jersyes
+jostle:jossle journalistic:journalistc,journalistisch,journalistische
+journalists:journalistens,journalisters,journalistisk journals:journalims,journalis,journalits,jurnales journey:jurny
+journeyed:journied,jurnied,jurnyed journeys:journies,jurnies,jurnyes,jurnys joystick:joysitck,joystik
+judgements:judegments,judgementals,judgemet,jugdements judiciary:judisuary
+juggernaut:juggarnaut,juggeranut,juggernat,juggernath,juggernaugt,juggernault,juggernaunt,juggernaunts,juggernout,juggernuat,juggetnaut,jugglenaut,juggurnaut
+jurisdiction:jurisdiccion,jurisdiktion,juristiction,jusridiction just:jus justifiable:justifible,justifyable
+justification:adjustificat,adjustification,dustification,justication,justificacion,justificativo
+justifying:jusifying,justfying,justifing,justifyin,juxtifying juvenile:juveline,juvenilles kaleidoscope:kalidescope
+kayak:kiyack kayaking:kayakin,kiyacking kennel:kenel kept:keept,ket kernel:kenerl
+kernels:kenels,kenerls,kenrels,kerenls,kernals,kernerls,kernuls ketamine:katemine ketchup:catchip
+keyboard:keybroad,keywoard
+keyboards:keboards,keybaords,keyboaards,keyboads,keybooards,keyborads,keybords,keybroads,keywoards keynote:keynode
+keyword:keword,kewword,keyord,keyowrd,keyward,keywork,keyworkd,keywprd khaki:kackie khakis:kackies kidnapped:kidnappade
+kidnapping:kidnappping kidnaps:kidknaps killings:killingest,killins kilometers:kilometros,kilomteres
+kindergarten:kindergarden,kindgergarden,kingergarten,kintergarten,tindergarten kingdoms:kingdomers kiosk:keyosk
+kitchens:kitches kitties:kitites,kittiens knife:nife knives:nifes know:kno,kwno,nkwo knowing:knowin
+knowledge:knowlage,kwnoledge,kwoledge knowledgeable:knowlageable,knowlegable,knowlegeabel,kwnoledgeable,kwoledgeable
+known:knowned,nown kryptonite:kryptolite labeled:labaelled,labed labeling:labaeling,labaelling,labelin,labling
+labelled:labeld laboratory:labarotory,laboraty laborers:laborerers laboring:laborin
+labyrinth:labirynth,labriynth,labrynth lacquer:lacker laid:layed landings:landingers,landins
+landscapes:landscae,landscaps,landscspe,landshapes,landspaces
+language:laguague,laguange,lanaguge,lanauge,langague,langnguage,languanage,langugue,laugnage,laungage
+languages:laguagues,laguanges,lanaguges,lanagugs,lanauages,lanauges,langagues,langnguages,languaces,languags,languajes,languales,languanages,languaqes,languares,langugues,laugnages,lauguages,laungages
+large:parge largest:targest larvae:larvays,larvy larynx:layrinks,layrinx lasagna:lasonya,lozonya laser:lazer later:lates
+latest:lastes latitude:latitudine,latitute lattice:latice laugh:laf launch:lanich launched:launchered
+launchers:lanuchers,lauchers,laucnhers,launhers,luanchers launching:lauching lavender:levander layered:laysered,leyered
+layouts:leyouts leads:lesda league:leage,leeg leagues:leegs leak:leack leasing:leasin lectures:lecteurs,lectureres
+left:lefted legacies:lagacies,legecies,leggacies legal:leagel,legel legality:leagality,leagelity,leaglity
+legalize:leagalize,leagelize,leaglize,legalizare,legalizate legion:leegun legionnaire:legionair
+legionnaires:legionaires,legionairs legions:leeguns legislation:legislacion,legislativo,legistation
+legislative:legistative legitimacy:legimitacy,legitamicy,legitimaly,ligitamacy,ligitamassy
+legitimate:legalimate,legimitate,legitamite,legitimt,ligitamate
+legitimately:legimitately,legitamitely,legitematly,legitimetly,ligitamately length:langht,leght
+lengthen:lenghten,lenghthen,lengten lengths:langhts,leghts lengthy:lenghtly lenient:leaneant lens:lene
+leprechaun:lepracan,leprachan leprechauns:lepracans,leprachans leprosy:lepracy lesbians:lesbianese,lesbianest
+lesson:lessson lessons:lesssons leukemia:lewchemia level:leve,livel leveled:lavelled
+leveling:laveling,levelign,levelin,levleing levels:leves,livels leverage:levaridge levitate:levetate
+levitation:levitatin liaise:liase liaisons:liasons liars:lighers
+liberalism:liberalim,liberalisim,liberalizm,liberalnim,liberalsim liberate:liberalest,liberaties,liberatore,libertea
+liberation:liberacion,liberato libertarian:libertarain,libertarien,libertaryan,libertatian,liberterian,libretarian
+libraries:ibraries,librabaries,librabies,libraiesr,libralies,librarse,libries
+library:libaray,libraarie,librabarie,librabary,librabie,librabrie,libraie,libraier,libraire,libralie,libratie
+licences:lincences,liscences,lisences license:lincese,lizens licensed:lincesed,lisensed licenses:linceses,lisenses
+licensing:licensin,licesing,licesning,licesnsing,licsensing,lincensing,liscensing,lisensing,lizensing
+lieutenant:leuitenant,lewtenant,lieutanent,luietenant lieutenants:lewtenants
+lifestyles:lifestiles,lifestlyes,lifesytles,lifetsyles lifetimes:filetimes lightbulb:lighbulb,lightbulp
+lightening:lighhtning,lighthning,lightneing,lightnting lighters:lightergas,lightes,lightres,ligthers
+lighthouse:lighthorse,lighthours lighting:lightining lightning:lightnig like:lik,lke likelihood:likehood likely:likey
+limitation:limination,limitacion,limitating,limitativo,limitato,limitiaion,limition,limititation
+limitations:liminations,limitiaions,limitions,limititations limited:limitited limiting:limitimg,limititing
+limousine:lemosine limousines:lemosines,limosines linear:linar lines:linez,lins lingerie:langerray,lingiere
+linguistic:libguistic,linguisitic,linguitics,lingvistic
+linguistics:libguistics,linguisics,linguisitc,linguisitcs,linguistcs,linguisticas,linguisticos,linguistis,linguistisch,lingusitic,lingusitics
+link:limk lipsticks:lipstics,lispticks lisp:lsip listened:listend listener:istener listeners:isteners,listernes
+listens:listenes listing:lising literal:lileral literally:literallly,littelry literary:literarely,literarlly
+literate:ilterate,literae,literatire,literative,literatre,literatue,literatute,litterate literature:litature,liteautrue
+litigation:ligitation,litigato little:litttle livelihood:livilehood,livliehood lives:lifes loader:laoder,loaader,loder
+loading:loding lobbyists:lobbyistes,lobbysits locale:lcoale,loacale,loacle,loclae,lokale
+locality:lcoality,loacality,loaclity,locailty,loclaity
+localized:kocalized,lcoalized,loacalized,loaclized,locaized,loclaized locally:locallly,localy,lokaly locating:locaiing
+location:localation lodging:loging logged:loged,loggged loggers:logers,logggers logging:loggging logical:logcal
+logically:logicaly login:loign logistical:logictical,logisitcal,logisticly lollipop:lollipoopy
+loneliness:lonileness,lonlieness long:lond longevity:longevitity longitude:longitute loop:looop loosely:losely
+loosen:losen lotions:laotions love:lveo luau:lewow lubricant:lubicrant lucid:lukid luckily:luckly
+ludicrous:ludcrious,ludricous luggage:lugages luminous:luminose luscious:lushis lying:lieing macabre:meccob
+macaroni:macarino,maraconi machete:machettie,mashetty machines:machins macro:maccro,maco,macor,macrow,makro made:maked
+maelstrom:mailstrum maestro:mistro,mistrow,mystrow magazine:magisine magazines:magainzes,magazins magnets:magnetis
+magnificent:magnicifent,magnifine magnitude:magnatiude,magnited,magnitudine main:mian mainly:maily,maininly
+maintain:maintane,manetain,mantanine maintained:manetained,mantanined maintaining:maintaing,maintinaing,manetaining
+maintains:maintaines,manetains
+maintenance:maintaince,maintainence,maintance,maintanence,maintence,maintinence,maitainance make:mke,mkea makes:makse
+malfunction:malfucntions,malfuncting,malfunktion malfunctions:mulfunctions malice:malless malicious:milicous
+maliciously:mailiciously,maliciousally,maliciusally,maliciusly,malicousally,malicously,miliciousally,miliciously,milicousally,milicously
+malign:maline maligned:malined malpractice:malpractise mammal:mamal mammoth:mamuth manageable:maneagable
+management:managmenet,manement,mangementt manager:managet managers:managets mandarin:mandrian
+mandatory:madantory,mandatatory,mantatory maneuver:maneuveurs,maneveur maneuvers:maneveurs mangled:manglade
+manifest:manifect manifestation:manifestacion,manifestanti,manifestating manifestations:manisfestations
+manifested:mainfested,mainifested,manfested,manfiested,manifiested,manigested
+manifesting:mainfesting,mainifesting,manfesting,manfiesting,manifestin,manifiesting,manigesting
+manifesto:manifestado,manifestano,manifestato,manifestion,manifestior manifests:manifestons,manifestors
+manipulate:manipulant,manipule,manipute,manupilate manipulated:manipuled,maniputed,manupilated
+manipulates:manipulaters,manipules,maniuplates,manupilates,manupulates manipulating:manipuling,maniputing,manupilating
+manipulation:manipulacion,manipution,manupilation manipulative:manipulatie manipulator:maniputor,maniuplator
+manner:mannor mannerisms:mannarisms,mannerisims,mannersims,mannorisms manoeuvres:maneouvres manslaughter:fanslaughter
+manual:manuell,manule manually:mannualy,manuallly,manualy,manualyy,manuley,manuly manuals:manuells
+manufacture:manufacter,manufactuter,manufacuter,manufacutred manufactured:manufacturerd,manufacturered
+manufacturers:manufacters,manufacturerers
+manufactures:manafactures,manfuacturers,manifactures,manufacteres,manufacterurs,manufacteur,manufacteurs,manufactores,manufactueres,manufacturas,manufactureds,manufactureers,manufactureras,manufactureros,manufacturs,manufactuters,manufacuters,manufacutre,manufacutrers,manufacutres,manufatures,manufcaturers
+map:mape,mapp mapped:mappped,mmaped mapping:maping,mappping
+marauder:maradeur,maraduer,maraudeur,maraudeurs,maruader,mauarder march:marz marginal:marginaali,marginable
+marginalized:marganilize,marganilized,margenalized,marginilized marginally:margianlly,marginaly,marignally
+margins:margines marijuana:marijuannas mariners:marineras,marineris,marineros,marniers mark:makr marker:marger
+markers:margers,markerts marketed:markede,markedet marks:markes marshal:parshal
+marshmallows:marchmallows,marshmalllows,marshmallons,marshmallowiest,marshmallowness martian:martain martyr:marter
+martyred:marrtyred masochist:masakist masquerade:maskeraid masquerading:maskerading,masqueradin
+massacre:masicer,massacrare massages:massasge masseur:massewer masseuse:massoose mastectomy:massectomy
+masterpiece:masterpeace,masterpeices masturbate:mastrubates,masturbait,masturbe,masturdate
+masturbated:masterbated,mastrubated,mastubrate,masturabted,masturbae,masturbaited,masturbathe,masturbatie,masturbeta,masturbsted
+masturbating:masturdating masturbation:masturbacion,masturbathon matched:natched matches:matchs,natches
+matchmaking:matchamking,matchmakeing,mathcmaking material:materla,matieral,matrial
+materialism:materialisimo,materialsim,materialsm,materilism,matieralism materialize:materilize
+materials:materlas,matierals mathematical:matemathical,mathematicly mathematically:mathemagically
+mathematician:mathametician,mathematitian,mathetician,methamatician
+mathematicians:mathameticians,mathematitians,matheticians mathematics:mathematicals,mathematicans,mathematisch
+matinee:matinay matrices:matrces,matricies,metrices matrix:matrics,matrie mattress:matterss mattresses:matricess
+mausoleum:mawsoleum max:nax maximize:maximice maximum:maximimum,naximum may:mey maybe:mabey
+mayonnaise:manaise,manaze,mayonase meadow:meddo meadows:meddos meaning:meanining meaningful:meanigfull
+meanings:meaningess,meaningles,meaninings,meanins meant:meaned,ment measurable:meassurable,measureable
+measured:mesaureed measurement:measurmenet,memeasurement,messurment,mesurment measurements:measurmenets
+meatballs:meatballers,meatballls mechanic:mechanincs mechanical:mechanicle,mechanicly
+mechanically:machanically,mchanically,mecahnically,mecanically,mechancially,mechanicallly,mechanicaly,mechaniclly,mechnanically,mehcanically,techanically
+mechanism:meachinism,meachnism,mecahinsm,mechananism,mechanisims,meganism,nechanism
+mechanisms:meachinisms,meachnisms,mecahinsms,mechanims medicaid:medicad,mediciad medically:medicallly,medicaly
+medicare:medicae,medicalert medications:mediaction,meditacion,meditaciones medicinal:medisinal medicine:medicinske
+medicines:medicineras,medicins medieval:medevial,medevil,mediavel,mideval,midevil mediocre:medioker
+mediocrity:mediocricy,mediocrily,mediocrisy,mediocry meditate:medatite meditating:medidating,meditationg
+meditation:meditato medium:mediam,nedium mediums:nediums melodic:meldoic,meoldic melodies:melodieuse
+members:memembers,rembers membrane:mebrain,mebran,membrances membranes:mebrains,mebrans,membrans memento:momento
+mementos:mamentos,momentos memoir:memwar memoirs:memwars memories:memmoryes,memmorys,memorys memorize:memoriez
+memory:mememory,memorie,merory,momery menacing:meancing menstrual:mensutral mentally:mentallity
+mentioned:maintioned,mentiond,mentione,mentionnned mentioning:mensioning,mentiong mentions:mentiones,mentionnes
+mentoring:mentorin menu:meni menus:manues mercantile:mercentile
+mercenaries:mecernaries,mercaneries,mercenaire,mercineries mercenary:mecernary,mercanery merchandise:merchandice
+merchants:merchanters merciful:merficul merge:mege,meger merged:megerd mergers:megers meringue:merang
+mesmerized:mezmorized mesmerizing:mesmerizin,mezmorizing message:messenge,messsage,msssge
+messaged:meassaged,meesaged,meessaged,menssaged,mesaged,messagd,messagepad,messagsed,messasged,messeged,messenged,messgaed,messsaged
+messages:messagease,messags,messenges,messsages
+messaging:meesaging,meessaging,menssaging,mesaging,messagin,messagsing,messaing,messasging,messeging,messenging,messgaing,messsaging
+messenger:messsenger messengers:messsengers messiah:masia metabolic:metabolitic metabolism:metablosim,metabolics
+metaphor:medifor,mediphor,methapor,metifor
+metaphorical:mataphorical,metaphorial,metaphoricial,metaphoricly,metephorical,methaporical,metiphorical,metophorical
+metaphorically:methaporically metaphors:medifors,mediphors,metaphorics,methapors,metifors
+metaphysics:metaphisics,metaphsyics,metaphyics,metaphyiscs,metaphysicals,metaphysicans,metaphysisch
+meteorological:meterological meteorologist:meterologist method:nethod methodically:mehodically,mehtodically
+methodology:methodoligy,methodoly,metholodogy methods:methoden,nethods metric:metrig
+metropolis:metrolopis,metropolians,metropos metropolitan:metropolin,metropolitaine,netropolitan mezzanine:mesoneen
+mice:mices microchip:microship microchips:microships,mocrochips microphone:microphen microphones:micrpohone
+microscope:microscoop,microscopice
+microwaves:micorwaves,microvaves,microvaxes,microwae,microwavees,microwavers,mircowaves
+midfield:midfeild,midfied,midfiled,midifeld midge:mige migrations:migations milestones:milestons,miletsones
+milieu:mileau,mileu,milyew militant:limitant military:miliraty
+militias:miliitas,militais,militiades,militians,militiants,militis
+millennia:melineumms,melineums,melinneums,mellineums,mellinneums,millenian millennial:millenial
+millennium:melineum,melineumm,melinneum,mellineum,mellinneum,mellinnium,milleneum milligram:miligram
+millimeters:milimiters millimetre:milimetre,millimitre millimetres:milimetres,millimitres
+millionaire:millionairres,millionar millionaires:millionairs
+millisecond:milisecond,milliescond,millisencond,milliseond,millsecond,millsencond
+milliseconds:miliseconds,milisecons,milliesconds,millisenconds,milliseonds,millseconds,millsenconds
+mimic:memick,memmick,mimmick mimicking:memmicking mimics:memmics,mimmicks minerals:mineras miniature:minituare
+miniatures:minitures minimal:miminal,ninimal
+minimalist:miminalist,minamilist,minimalisitc,minimalisity,minimalstic,minimalt,minimilast,minimilist,mininalist
+minimise:miinimise,mimimise,miminise,minimse,mininise,minise minimize:miminize,minize
+minimum:mimimun,miminum,minum,minumun,ninimum miniscule:minisclue,miniscue,miniscuel,minisucle,minsicule
+ministers:ministerens,ministerios ministries:minstries minorities:minoritets minuscule:minuscle,minusculy minute:nimute
+minutes:nimutes miraculous:miracoulus,miraculu,miracurously miraculously:miraculousy mirage:meraj
+mirrored:mirored,mirorred,mirrired,mirroed,mirrord,mirrorred miscarriage:miscairrage,miscarraiges,miscarridge
+miscellaneous:miscallenaous,miscallenous,misceancellous,miscelaneous,miscellanious,miscellanous,miscelleneous,miselaneous,misellaneous
+mischievous:mischevious,mischevus
+miscommunication:miscommunciation,miscommuniation,miscommunicaiton,miscommunicatie,miscommuniction,miscomunnication,miscummunication
+misconceptions:misconcpetion,misconecption,misconseptions misdemeanor:misdeamenor,misdeamenors
+misdemeanors:misdameanors,misdemenors miserably:miserablely,miserabley misfortune:misforture
+misinterpret:mininterpret,misintepret,misinterept,misinterperet,misinterpert,misinterpet,misinterprate,misinterprent,misinterprented,misinterprested,misinterprett,misinterprted,misinterpt,misinterpted,misintrepret,missinterpret
+misinterpreted:misinterpred,misinterpretated
+misogynist:misgoynist,misoganist,misogenist,misoginist,misoginyst,misoginysts,misognyist,misognyists,misogonist,misogonyst,misogyinst,misogyinsts,misogynstic,misogynt,misogynyst,misoygnist,misygonist,mysogynist
+misogynistic:masoginistic,masogynistic,misgoynistic,misoganistic,misogenistic,misoginystic,misognyistic,misogonistic,misogynisic,misogynisitc,misogynisitic,misogynistc,misogynsitic,misogynystic,misygonistic,mysoganistic,mysogenistic,mysogonistic
+misplace:malplace,missplace misplaced:malplaced misrepresented:misrepresentated,misrepreseted miss:mis missing:misssing
+mission:missigno,misssion missionaries:missionaire,missionare missionary:missionera,missiony missions:misssions
+misspelled:mispelled,misspeld,misspeled,misspelld,misspellled,missspelled mistakenly:mistakedly,mistakey,mistankely
+mistletoe:missletow mistreated:mistread,mistreaded
+misunderstandings:misubderstanding,misudnerstanding,misundarstanding,misunderatanding,misunderdtanding,misundersatnding,misundersranding,misunderstadning,misunderstamding,misunderstandig,misunderstandimg,misunderstandind,misunderstandingly,misunderstandng,misunderstanging,misunderstanidng,misunderstansing,misunderstanting,misunderstantings,misunderstending,misunderstnading,misunderstsnding,misunderstunding,misundertsanding,misundrestanding,misunterstanding
+misunderstood:misunterstood misuse:missuse misused:missused,misued mitigate:migitate,mitgate,miticate,mittigate
+mitigating:migitating,mitgating,miticateing,miticating,mitigatin mitigation:migitation,mitgation,mitigaiton,mitigitaion
+mnemonic:mmnemonic,mnemnonic,neumonic mobiles:mobules,modiles moccasins:macasons model:nodel
+modelled:mdoelled,moddelled,modellled modelling:modellling models:nodels moderate:moderatore moderately:moderatey
+moderates:moderaters,moderateurs,moderats moderation:moderacion,moderatorin,moderatorn
+modification:modication,modifaction,modifation,modificacion,modificato,modifikation
+modifications:modications,modifactions,modifations modified:modfide,modfided,modfieid,modfitied,modifified,modifled
+modify:mobify,modfity,modifify,modifx
+modifying:mdifying,midifying,modefying,modfifying,modfitying,modfiying,modfying,modidfying,modififying,modifing,modifiying,modifiyng,modifyin,modiifying,modyfying
+modular:modualr,modulair module:mdule,modeul,modue,moduel,modul,podule
+modules:mdules,mocules,modeuls,modlues,moduels,modues,modukles,moduless,modulles,moduls,modulues,moodules,moudles,moudules,mudules
+moisturizer:moisterizer,moistruizer,moisturier,moisturizor,moistutizer,moisutrizer,mositurizer molecular:moleculaire
+moment:momement,momemtn,momoment,momomento momentarily:momementarily,momomentarily momentary:momementary,momomentary
+moments:momements,momomentos,momoments momentum:momementum,momomentum monarchy:monarkey monasteries:monestaries
+monastic:monestic monitor:monotir monitored:mintored,monitord,monitoreada,monitoreado,monotired
+monitoring:mintoring,monotiring monitors:mintors,monotirs monkeys:monkies monogamous:monagomous monogamy:monagomy
+monopoly:monolopy monster:monstrum monsters:monsterous monstrosity:monstrocity montage:montaj month:monthe
+monuments:monumentais,monumentals,monumentous morbidly:morbidley,morbidy,morbildy,mordibly,moribdly more:moew,mor,moreso
+morgue:morg morocco:morroco morphine:morphein,morphen,morphinate mortgages:morgatges mosquito:meskeeto,mosquitero
+mosquitoes:meskeetoes,mosqueto,mosquite,mosquiters mostly:mosty
+motherboard:motehrboard,motherbaord,motherbard,motherboad,motherborad,motherbord motif:moteef motivate:motivet
+motivation:motation motivational:botivational,modivational,motivacional motivations:motivatin,motivationals motor:moteur
+motorcycles:motorcyce motoring:moteuring,motorin motors:moteurs mount:moutn mountainous:montanous mounts:moutns
+mourning:moruning mouthpiece:mouthpeace,mouthpeices movement:movemement,movment movements:movemements,movments
+mozzarella:mozzeralla mucous:mucuous multi:mulit,multy,muti,mutli
+multinational:mulitnationals,multinationella,mutlinationals multiple:multipul,mutilple,mutipl,mutlipler
+multiplication:muiltiplication,muliplication,mulitiplication,mulitplication,multilpication,multilplication,multipication,multiplcation,multiplicacion,multiplicaiton,multiplicativo,multiplicaton,multipliciaton,multiplikation,multipllication,multlication,multpilication,multplication,multuplication,mutilplication,mutiplication,mutliplication
+multiplied:multipled,mutilplied multiply:multiplaye,multiplayr,multiplays,multipleye,mutilply
+multiplying:multuplying,mutilplying multitasking:muktitasking,mulittasking,multitaksing,multitaskng,mutlitasking
+multitude:multitudine,multitute multiverse:mulitverse,multiverese,mutliverse munchies:muniches municipal:municiple
+murdered:murderd,murderered murderers:murdererous murders:murderes muscle:muscil,musel,musil,mussil
+muscles:muscils,musils muscular:musculaire mushroom:mushrooom,mushroooms musically:musicallity,musicaly
+musicians:mucisians mustache:mustash mustn't:musn't,must't mutilated:mulitated mutilation:mulitation my:mye,myu
+myrrh:murr myself:myselfes,myselve,myselves mysteries:mysterieus,mysterieuse mysterious:misteryous
+mysteriously:mysteriousy mystery:mistery mystics:mistics mystique:misteek mythical:mhytical nail:narl naive:nieve
+naivety:naivity names:nams nanosecond:nanosecod,nanosencond,nanoseond napalm:napom
+narcissism:narcassism,narciscism,narcisissim,narcisissm,narcisscism,narcissicm,narcissim,narcissisim,narcissisism,narcississm,narcissm,narcisssism
+narcissist:narciscist,narcisissts,narcisists,narcissict,narcissisist,narcissisitc,narcississts,narcissitc,narcisssist,narcissstic,narcisst,narcissts
+narcissistic:narcissictic,narssicistic nastiness:nastyness national:nationella nationalism:crationalism,nationalizm
+nationalist:crationalist,nationalit,nationalite,nationalites,nationalitys,nationalties
+nationalists:crationalists,nacionalists,nationalistics,nationalisties,nationalistisch,nationalistisen,nationalistisk,nationalistiska,nationalistiske,nationalistiskt,nationalistista,nazionalists
+nationally:natinally,natioanlly,nationallity,nationaly nationals:nationalesl,nationalisn,nationas,nationsl
+naturally:naturely natures:naturels,naturens,nautres nausea:nawsea,nawshea nauseous:naseuous,nawseous,nawshes,nawshus
+nautilus:nautulis navigate:nagivate,navigatore navigating:nagivating navigation:nagivation,navagitation,navigato
+navigator:nagivator navigators:nagivators,navagators,navgiators,naviagtors,navigaters nearly:mearly
+necessarily:necasserily,necassrily,neccecarily,neccesarily,neccessarrily,neccisarily,neccsessarily,necesarrily,necessarally,necesseraly,necessesarily,necesssarily,nescesarily,nescesarrily,nesesarily,nessarily,nessasarily,nessecarilt,nessecarily,nessecarrily,nesseccarily,nessecerily,nessesarily,nessessarily
+necessary:necassery,necassry,neccecary,neccessarry,neccisary,neccsessary,necesarry,necessesary,necesssary,nescesarry,nescesary,nesesary,nessary,nessasary,nessecarry,nesseccary,nessecery,nessessary
+necessities:neccesities,necessesities,necessiates,necessite,necessitive,necesssities
+necessity:neccesity,necessesity,necesssity,nessecity
+necromancer:necormancer,necromacer,necromamcer,necromaner,necromanser,necromencer,nercomancer need:neeed,neeeed
+needed:neded,neeeded needing:neeeding needle:neeedle needles:nedless,neeedles,neeedless needlessly:needleslly,needlessy
+needn't:neeedn't needs:neeeds,neees,nees,neesd nefarious:naferious negatively:neratively negatives:neratives
+negativity:negativy neglecting:neglectn,neglegting negligence:neglegance,neglicence,negligente
+negligible:negible,neglegible,neglibible,neglible,neglicible,negligable,negligble,negligeable,negligeble,negligiable
+negotiable:negatiotiable,negoable,negociable,negoptionsotiable,negosiable,negotatiable,negotatible,negotionable,negotiotable,negoziable
+negotiate:negatiotiate,negiotate,negoate,negoptionsotiate,negotatiate,negotatie,negotiatied,negotiative,negotionate,negotiotate
+negotiated:negatiotiated,negiotated,negoated,negociated,negoptionsotiated,negosiated,negotatiated,negotatied,negotiatie,negotionated,negotiotated,negoziated
+negotiating:negatiotiating,negiotating,negoating,negociating,negoptionsotiating,negosiating,negotatiating,negotionating,negotiotating,negoziating
+negotiation:negatiotiation,negoation,negociation,negoptionsotiation,negosiation,negotatiation,negotion,negotionation,negotiotation,negoziation
+negotiations:negatiotiations,negoations,negociations,negoptionsotiations,negosiations,negotatiations,negotiatiors,negotionations,negotions,negotiotations,negoziations
+negotiator:negatiotiator,negoator,negociator,negoptionsotiator,negosiator,negotatiator,negotatior,negotionator,negotiotator,negoziator
+negotiators:negatiotiators,negitiators,negoatiators,negoators,negociators,negogtiators,negoitators,negoptionsotiators,negosiators,negotaiators,negotaitors,negotatiators,negotatiors,negotators,negothiators,negotiaters,negoticators,negotioators,negotionators,negotiotators,negotiotors,negotitaors,negotitators,negotitors,negoziators
+neighbor:naibhor,naibor,naybhor,naybor,neibor,neighbergh,neighberhoor,neighbet,neighborgh,neighborhoor,neightobr
+neighborhood:naibhorhood,naiborhood,naybhorhood,nayborhood,neiborhood,neighbeard,neighbehood,neighbeod,neighbeordhood,neighbeorhod,neighberhhod,neighberhhood,neighberhod,neighberhodd,neighberhoof,neighberhoood,neighberhoud,neighbethood,neighboard,neighbood,neighboordhood,neighboorhod,neighborhoood,neightobrhood
+neighborhoods:naibhorhoods,naiborhoods,naybhorhoods,nayborhoods,neiborhoods,neighbeards,neighbehoods,neighbeods,neighbeordhoods,neighbeorhods,neighberhhods,neighberhhoods,neighberhodds,neighberhods,neighberhoofs,neighberhooods,neighberhouds,neighbethoods,neighboards,neighboods,neighboordhoods,neighboorhods,neighborhhods,neighborhodds,neighborhooods,neighbrohood,neighrorhoods,neightobrhoods
+neighboring:neighbeing,neighberhing,neighberhooding,neighborhooding,neighroring,neightobring
+neighborly:naibhorly,naiborly,naybhorly,nayborly
+neighbors:naibhors,naibors,naybhors,naybors,neibors,neighberghs,neighberhoors,neighbes,neighbets,neighborghs,neighborhoors,neightobrs
+neighbour:naybour,neigboud,neighbeurgh,neighbeurhoor,neighbeut,neighbourgh,neighbourhoor
+neighbourhood:naybourhood,neighbeuthood,neighboorhoud,neighborehood,neighbourhhod,neighbourhodd,neighbourhoood,neighrourhood,nieghbourhoods
+neighbourhoods:naybourhoods,neighbeuthoods,neighbourhhods,neighbourhhoods,neighbourhodds,neighbourhods,neighbourhoofs,neighbourhooods,neighbourhouds,neighbouthoods,neighourhoods,neighrourhoods,neightbourhoods
+neighbouring:neighbeuing,neighbeurhing,neighbeurhooding,neighbourhooding,neighrouring
+neighbours:naybours,neigbouds,neighbeurghs,neighbeurhoors,neighbeus,neighbeuts,neighbords,neighbores,neighbourghs,neighbourhoors
+neither:neight,neighter,nighther,nihther neolithic:neolitic nests:nasts neurological:neurologia neuron:nueron
+neuroscience:neoroscience,neruoscience,neuorscience,neurosceince,neurosciene,neuroscienze,neurosicence,nueroscience
+neutered:neuterd,nuetered neutrality:netruality,neutralt,neutraly never:bever nevertheless:nethertheless
+newsletter:newsettler nice:nce niche:nitch nickname:nickmane nightmare:nightmarket nightmares:nightmears nine:nin
+nineteenth:ninteenth nineties:ninties ninety:ninty ninja:ninj no:noo node:ndoe nodes:ndoes nomads:nomals nominal:nomimal
+nominate:nominet nomination:nominacion,nominativo,nominato nominations:nominatino
+nonsensical:nonesensical,nonsencial,nonsencical,nonsenscial,nonsensicle normal:nomrla normally:nomrlaly,normallly
+northeastern:northereastern northern:northerend northwestern:northwestener nostalgia:nastalgea,nestolgia
+nostalgic:nestolgic,nostalgisch notably:notabley,notablly,notaly,noteably,notibly
+notation:notaion,notasion,notatin,nottaion note:nonte notebook:noteboook notebooks:noteboooks
+noteworthy:noteworhty,noteworthly,noteworty noticeable:noticible
+notification:nofitication,nojification,notication,notifaction,notificacion,notificatios,notificication,notifition,notofocation,otification
+notified:nofitied,notifed notify:nofity
+notifying:nofifying,nofitying,noifying,noticying,notidying,notifing,notifiying,notifyin,notitying
+notoriety:noteriety,notority notwithstanding:nonwithstanding,notwhithstanding,notwithstandin nourished:nurished
+nourishing:nourishin,nurishing nouveau:noveau now:nwo noxious:knockous nuance:newance nuanced:newanced nuances:newances
+nuclear:nucular nuisance:newsans,nuisans,nuisanse,nuisanses,nusaince null:nulk,nulll number:mumber
+numbering:nmbering,nombering,nubering,nubmering,numbbering,numberin,numberring,numbring,numebering,numerbering,numering,numnbering,unmbering
+numbers:mumbers,munbers,numbesr numerals:numberals,nummerals
+numerical:numberical,numercial,numerial,numericable,nummerical nurse:hurse nutrient:nurtient,nutirent,nutriet,nutritent
+nutritional:nutricional,nutritian,nutrutional nutritious:nutricious,nutrieous,nutritivos nympho:nimpho
+nymphomaniac:nimphomaniac nymphs:nimphs obedience:obiedence obey:obay object:ibject,obyekt objected:opjected
+objecting:obecting,obhecting,objcting,ojbecting,opjecteing,opjecting objections:opjections objectively:opjectively
+objectives:objectiviser,objectivs,objectivst,objektives objectivity:objectivify,objectivily,objectivy
+objects:ibjects,ojekts obligatory:obilgatory,obligitary,obligitory,olbigatory oblique:obleek,oblitque
+obliterated:obliberated,obliderated,obliteraded,obliverated oblivion:obvilion observant:obersvant,observaiton
+observation:obersvation,observating,obversation observations:obersvations,observasion,obversations observe:oberv
+observed:observered observer:observare observers:obersvers,observarse,observerats observes:oberves,obervs,obeserves
+obsession:obesssion obsessions:obessions obsessive:obsessivley obsidian:obdisian,obisdian,obsidain,osbidian
+obstacle:obstable,obstacal obstacles:obstables obstructed:abstructed,obstruced obstructing:abstructing
+obstruction:abstruction,obstruccion,obstruktion obtain:optain obtained:optained obvious:obvisious,obvisou
+obviously:obvisiously,obvisouly occasion:ocassion occasional:ocassional,occasionly,occational
+occasionally:ocasionaly,ocassionaly,occaisionaly,occaisonaly,occasinaly,occassionaly,occationly
+occasions:ocassions,occasionals,occations occupancy:occuppancy occupation:occupato occupations:occuppations,occuptions
+occupied:accupied occur:accure,occcur,ocur,ocurr occurred:accured,occcured,occoured,occurrred,ocurrred
+occurrence:occourence,occrrance,occucence,occurrrence,ocorrence,ocurrance
+occurrences:accurences,occourences,occourrences,occrrances,occrrences,occucences,occurances,occurences,occureneces,occurrances,occurrencies,occurrencs,occurrrences,ocorrences,ocurrances,ocurrences
+occurring:accurring,occouring,occurrring occurs:accurs,occcurs,ocurrs,ocurs oddly:odly odyssey:odasee of:ofo
+offence:offfence offences:offfences offense:offfense offenses:offfenses offer:offfer offered:dffered,offerd,offfered
+offering:dffering,offfering offers:dffers,offfers office:offfice officer:offficer officers:offficers offices:offfices
+official:offficial officially:offficially,officaly,officealy,officiallly officials:offficials offline:offine
+offload:offlaod offset:offfset,ofsset offside:offisde,offsited often:oftenly ogre:oger ogres:ogers old:olt
+omelets:omlets omelettes:omlettes omission:omision omit:omitt,ommit omitted:omited,ommited,ommitted
+omnipotent:ominpotent,omnipetent,omnipitent,omnipotant,onmipotent
+omniscient:ominscient,omniscienct,omnisicent,omnsicient,onmiscient on:ony once:unce one:oce,oje only:oly,onl oops:opps
+opaque:opague,opatque,opayk open:opne opened:opend,openened,oppend openers:oppeners
+opening:opeinging,openening,openining openness:opemess operate:operatate operated:operatated operates:operatates
+operating:operatating operation:opeaaration,opeabcration,opearion,opeariton,operatation
+operational:operacional,operasional,operatational,operationable
+operations:opeaarations,opeabcrations,opearatios,opearions,opearios,opearitons,opearitos,opeartios,opeatios,operatations,operativos
+operative:operatie operator:opartor,opearor,opeatror,operatator operators:opearors,opeatrors,operatators
+ophthalmologist:opthalmologist,opthamologist opiates:opulates
+opinionated:opinionater,opinyonate,opinyonated,oppinionated opponent:opponenets,oppononent
+opportunities:opportunies,opportuniste opportunity:opportuny opposite:oppsofite opposites:opposiste,opposits
+opposition:oppositition oppressing:oppressiun,oppresssing oppression:oppresso,oppresssion opted:optet
+optimistic:optimistisch
+optimization:opimization,opitimization,opitmization,oprimization,optimation,optimazation,optimitation,optimizacion,optimizating,optimizaton,optimiziation,optimiztaion,optimiztion,optimzation,optimziation,optizimation,optmization,optomization,otimization,otpimization
+optimum:optimimum optional:optaionl,optiona,uptional options:oportions orangutan:orangatang oratory:roatory
+orchestra:orchestrial orchestras:orcestras orchestrate:orcestrate orchestrated:orchestraded
+orchestrating:orcestrating,orchestratin orchid:orkid orchids:orkids order:orede ordered:orded,orderd,ordert
+ordering:ording,oreding orders:oredes oregano:oregeno organically:organicaly,organiclly organisation:orginasation
+organisations:organisationens,organisationers,organisationnels,orginasations,orgnaisation
+organise:organes,organices,organie,organisate,organische,organisier,organismed,organismen,organismer,organisten,organiszed,organites
+organised:organisated,organiserad organising:organisating organism:orangism,organisims,organizms
+organization:organizativo,orginazation
+organizational:organizacional,organizaitonal,organizatinal,organziational,orginazational
+organizations:orgainzation,organizativos,orginazations organize:organizaed,organizate,organizuje organized:organizated
+organizer:organizare,organizarea,organizarem,organizarme,organizarte
+organizers:organisera,organisere,organisert,organizors,organziers organizes:organizates,organzies
+organizing:organizating orient:orienate oriental:orientarla,orientarlo orientation:orieation,orientacion,orientato
+oriented:oriended,oriente origin:origigin original:orginial,orgininal,origiginal,origininal,oringal
+originality:originalt originally:orginially,origanaly,origianaly,origiginally,originaly,oringally
+originals:orginials,orgininals,origiginals,originsl
+originate:orginate,orginiate,origininate,origintea,orignate,origniate,origninate
+originated:orginiated,originalet,origininated
+originates:orginates,orginiates,origininates,orignates,origniates,origninates
+originating:oiginating,orginating,originatin,originiating,origininating,origining,orignating,origniating,origninating,roiginating
+origins:originas orphan:horphan orthodox:othrodox orthopedic:othopedic oscillating:ocilating,oscilating,oscillatin
+oscillator:ocilater,ocilator,osciallator,oscilator,oscillater
+ostensibly:austensibly,ostencibly,ostenisbly,ostensably,ostensiably,ostensibily,ostentibly
+ostracized:ostrasiced,ostrasized,ostraziced,ostrazised,ostrecized,ostricized,ostrocized ostrich:osterage,ostridge
+ostriches:osterages,ostridges other:ather
+otherwise:otehrwice,otehrwize,oterwice,oterwize,othersie,otherways,otherweis,otherwhile,otherws,othewice,othewize,othwerise,othwhise,overvise,overvize,overwise,overwize
+ourselves:ourselfe,ourselfs,ourselv out:otu outer:ouer outfield:outfeild,outfidel,outfied,outfiled outgoing:outoign
+outlines:oulines,oultlines outlining:oulining,outlinin outnumbered:outnumbed output:outbut,outpus,utput
+outrageous:outragoues,outreagous
+outrageously:outraegously,outrageosly,outrageoulsy,outrageouly,outragesouly,outrageuosly,outragiously,outragously
+outsider:outsidr outskirts:outskirters outsourcing:outsorucing,outsourceing,outsouring,outsoursing outweigh:outweight
+outweighs:outweighes,outweights,outwieghs ovaries:overries overbearing:overbraking overcoming:overcoding
+overcompensating:overcompansating,overcompensatin overdrive:overdrev overflow:overfl,owerflow
+overflowed:oberflowed,oveflowed,overfowed,overlflowed,overlfowed,owerflowed overflowing:owerflowing
+overflows:oberflows,oveflows,overfows,overlflows,overlfows,overlows,owerflows overhead:overheards,overheared
+overheating:overheading overlapping:overcapping,overfapping,overlappping,overlapsing,overmapping,overtapping
+overload:averload,overloards overloaded:averloaded,overlauded,overlowed overloading:oveloading,overloadin
+overlooked:overhooked,overloooked overlooking:overhooking,overlcoking,overpooling overlords:overlordes,overlordess
+overpaid:overpad,overpaied,overpiad overpopulation:overpolulation,overpopluation,overpopulaton
+overpowered:overpovered,overpowed overpowering:owerpowering overpriced:overprised overreacting:overhearting
+overreaction:overreactin,overreacton,overreaktion override:overrite,overrride,ovride,ovveride
+overrides:overides,overreides,overriddes,overrids,overrrides,overvrides,overwrides,ovrides,ovrrides,ovverides,ovverrides
+overriding:overiding,overridding,overridiing,overridin,overrriding,overwriding,ovrriding,ovveriding,ovverriding
+overrun:overrrun overshadowed:overshaddow,overshaddowed,overshadowd,overshadowered
+overthinking:overhtinking,overthining,overthinkig overturn:overtun,overturing overturned:overnurfed,overtunned
+overview:overwiew overwhelm:overwhelimg overwhelmed:overwealmed overwhelming:overwealming
+overwhelmingly:overhwelmingly,overhwlemingly,overwhelmigly,overwhelmingy,overwhelminly,overwhemlingly,overwhlemingly
+overzealous:overzealis,overzealos,overzealus,overzelis,overzelos,overzelous,overzelus own:onw owner:ownder
+ownership:owernship owns:onws oxymoron:oximoron pacifier:spacifier pacifist:pacificts,paficist
+package:macpakge,pakge,pakvage
+packaged:paackaged,pacaged,pacakaged,pacakged,pachaged,pacjaged,packaaged,packacged,packade,packadge,packaegd,packaeged,packagd,packageid,packeged,packgaged,packkaged,pakaged,pakcaged
+packages:pachages,packags,packgs packaging:pachaging,packaing,packgement packed:packe padded:padd padding:pading
+pageants:pagents pagers:pargers painfully:painfullly,painfuly painkillers:painkilllers,painkills pair:paor
+palette:palatte,pallete pamphlet:pamflet pancakes:napcakes,pankaces pandemic:panedmic,panmedic panels:pennals
+pantheon:panethon pantomime:pantomine parachute:parachutage parades:paradse,paradyse
+paradigm:paradiggum,paradime,paradym paradise:paradimes,paraside paragraph:pagagraph,paragarapha,paragph,pararagraph
+paragraphs:paragaphs,paragaraphas,paragaraphs,paragarphs,paragphs,paragpraphs,paragraghs,paragrahps,paragrahs,paragrapgh,paragraphes,paragraps,paragrpahs,paragrphs,pararagraphs,pararaphs,parargaphs,parragraphs
+parallel:paralelle,paralllel,parralel,parralell,parrallell
+parallels:paralells,paralels,paralleles,parallells,paralles,paralllels,parellels,parralells,parralels,parrallels
+paralysis:paralisys paramedic:parametic paramedics:parademics,paramecias,parameds,parametics
+parameter:arameter,paraemeter,paraeter,paramameter,paramater,parameger,paramemeter,paramemter,paramenet,paramenter,paramer,paramert,paramerter,paramete,parametr,parametre,parametter,parammeter,paramter,paramtere,paramterer,parareter,pararmeter,paratmer,paremeter,paremter,parmaeter,parmameter,parmater,parmeter,parmter,parrameter,patameter,praameter,pramater,prameter,prarameter,psrameter
+parameters:arameters,paramameters,paramemeters,paramenets,paramers,paramerts,paramesr,parametros,parametrse,paramterers,paramteres,paramterts,paratmers,paremters,parmaters,parmters
+paranoia:paranoicas,paranoida paranoid:arpanoid paraphernalia:parafanalia,paraphanalia,paraphenalia
+paraphrase:parahprase,parapharse,parapharsed,paraphrashed,paraphraze,paraprhase,paraprhased parasite:parasitter
+parasites:parasitisme parasitic:parastic,parisitic parent:paret
+parentheses:paranthes,parantheses,paratheses,parenteses,parentesis,parenthese,parenthesees,parenthesies,parenthesys,parenthises,paretheses
+parfait:parfay pariah:paria parliament:pairlament,parliamone parliamentary:parliamenty
+parmesan:parmasen,parmenas,parmetian,parmisian
+parochial:pairocheal,pairocheel,pairokeal,pairokeel,parocheal,parocheel,parokeal,parokeel partial:parsial,partitial
+partially:parshally,parshaly,parsially,parsialy,partitially partials:paritals
+participant:particant,particiapnts,participait,participatd,participati,participatns,participaton,participats,partiticipant
+participants:participas,participaste,participat,partiticipants participate:participe
+participated:participatie,particpiate participates:paricipates,partcipates,particpates,paticipates,perticipates
+participation:participacion,participativo,partizipation particle:oarticle,partiel particles:oarticles,particals
+particular:parituclar,particaluar,particalur,particaulr,particual,partiticular,partiula
+particularly:particaluarly,particalurly,particaulrly,particually,particullary,particuraly partisan:paristan,partians
+partition:partision,partitition partnered:parterned,partnerd partnering:parntering,partnerin partners:parterns
+partnership:parternship,parternships partnerships:parnterships,patnerships parts:pahts pass:passs
+passable:passabe,passabel passed:passsed passes:passses passing:passsing passionate:passionant,passione
+passionately:passionale,passionetly passions:passionais passports:passporters,passpost password:passsword
+passwords:passswords paste:pasre pasting:pasteing,pastin pastoral:pastural patch:pacht patches:paches,pachtches,pachtes
+patching:paching patchouli:pachooly patented:patenterad,pattened path:pach,parth pathetic:patethic
+pathologists:pathalogists paths:patchs patiently:patienty patients:patientens
+patriarchal:partiarchal,patriarca,patriarcal,patriarchia,patriarcial,patriarhal,patriarical patriotic:patriotisch
+patriotism:patrionism,patriotics patriots:patriotisk pattern:patttern patterns:pattterns pausing:pasuing,puasing
+peacefully:peacefullly,peasefully peculiar:paculier,peciluar,peculure pedantic:pedantisch,pendantic,pendatic
+pencil:pensle penetrating:penetrading penetration:penetracion penguin:pengwen,pengwin
+penguins:penguinese,penguiness,pengwens,pengwins peninsula:pennensula,penninsular,pensinula penitentiary:penatentury
+peonies:poenis people:peapel,peepel peoples:peapels,peepels pepperoni:pepperin,pepperino,pepperocini perceived:percepted
+perceives:percieves percentage:persentage
+percentages:pecentages,percantages,percenatges,percentagens,percentanges,percetages,percetange,percetnage,perentages,persentages,precentages
+percentile:pecentile,percantile,percente,percential,percentige,percentil,percentille,percintile,persentile,precentile
+perceptions:perceptoin,percpetion percussion:percission,percusions,percusssion perfect:perferect
+perfection:perfeccion,perfecxion,perfektion,perfexcion perfectly:perfectably,perfecty,perferectly
+perform:perferrm,perfome,perfro
+performance:perfermence,perferrmance,perferrmence,perfoemamce,perfoemanse,perfoemnace,perfomamce,perfomanse,perfomeamce,perfomeance,perfomeanse,perfomenace,perfomnace,perfomramce,perfomranse,perfomrnace
+performances:perfermences,perferrmances,perferrmences,perfoemamces,perfoemanses,perfoemnaces,perfomamces,perfomanses,perfomeamces,perfomeances,perfomeanses,perfomenaces,perfomnaces,perfomramces,perfomranses,perfomrnaces,performacne,performancepcs,performancetest,performancewise,performancs,performans,performanse,performantes,permormances
+performed:perfomeed,perford performer:perfomeer performers:perfomeers,performens performing:berforming,perfomeing
+performs:perfomes,performous,perfors perhaps:parahaps,peraphs,perphas perimeter:peremiter periodic:peridioc,periodisch
+periodically:peridically,peridiocally,peridoically,periodicaly,peroidically,priodically
+peripheral:perhiperal,periperhal,peripheria,periphrial,poriferal
+periwinkle:peridinkle,peritinkle,periwankle,periwinke,periwinkel,periwinkie,periwinlke permanent:pernament
+permanently:permanantely,permanenty,permantly,permenantly,perminantly,pernamently
+permissible:permissable,permissble,permissiable,permissibe,permissie,premissible
+permission:permisssion,permition,presmission
+perpendicular:peroendicular,perpandicular,perpedicular,perpendicualr,perpendiculaire,perpendiculaires,perpenticular,perpindicular,prependicular,purpendicular
+perpetrated:perpetraded,perpretated perpetrator:perpetrador,perpetrar,perpetraron
+perpetrators:perpertator,perpretator,perpretators perpetually:pereptually,perpetualy,perputually,prepetually
+perpetuate:perpatuate,perpetuae,perpetuare,perpetue,perpetutate,prepetuate persecuted:persecutie
+persecution:persecucion,persecusion perseverance:preseverence persevered:perservered persist:perists
+persisted:perisisted,peristed,persisited,persistented,persited,presisted
+persistence:persistense,persistente,pertitence,presistance persistent:persistante,pertitent,presistant
+persistently:perisistently,peristently,persisitently,persistantly,persitently,pertitently,presistantly,presistently
+persists:perisists,persisits,persistens,persistes,presists personalities:personalitits,personalitys
+personality:personalitie,personalitity personalized:personalie,personilized,presonalized
+personally:personallity,personnaly perspective:perspectief
+perspectives:perpectives,perpsectives,persceptive,persectives,persepctives,persepectives,perspecitves,perspectie,perspectivas,prespectives
+persuade:persuated persuading:pususading persuasion:persuasing,persuasivo,persuaso,persuation,perswasion
+persuasive:persvasive pertain:purtain pertaining:pertaing pertains:pertians,pretains,purtains
+pertinent:pertinante,pertinate perturbed:pertubated,perturbe perverse:perversley,pervertes pervert:perverst
+perverting:pervertin pessimistic:pessimistisch pesticides:pestisides,pestizides petitioned:patitioned
+petitioning:patitioning,petitionin pharaoh:fairoh
+pharmaceutical:farmasudical,pharamceuticals,pharmaceudical,pharmacueticals,pharmaseudical,pharmaseudically,pharmaseudicaly,pharmaseutical,pharmaseutically,pharmaseuticaly,pharmasudical,pharmasudically,pharmasudicaly,pharmasutical,pharmasutically,pharmasuticaly
+pharmaceuticals:pharmaseudicals,pharmaseuticals,pharmasudicals,pharmasuticals
+pharmacist:pharamcists,pharmacias,pharmacs,pharmasist,pharmsci phased:fased phases:fases pheasant:fezent
+phenomena:phemonena,phenemona,phenomenona,phenonema,phonemena phenomenal:phenemonal,phenomenonal,phenomenonly,phenonemal
+phenomenon:phemonenon,phenomon,phenomonen,phenomonenon,phenonemon pheromone:feromone
+philosopher:philosohpers,philosophae philosophical:philosophia
+philosophically:phillosophically,philoshopically,philosohpically,philosophicaly,philosophycal,philosophycally,phylosophically
+philosophies:philisophies,philosiphies,philosohpies,philosophiae,philosophics,philosophios,philosopies,philosphies,philospohies
+phlegm:flem,phlem photo:foto,phote photograph:fotograf,fotograph photographic:fotografic,photografic,photographyi
+photographs:photograpgh,photographics,photogrpah photography:fotografy,fotography,photografy,photograpy
+physical:fysical,syclical physically:phisicaly,physicallity,pyhsicaly physician:phycisian,physisan,physisian,physision
+physicians:phycisians,physicials,physicis,physisans,physisians,physisions
+physicist:fisisist,fisist,fysisist,fysisit,phycisist,physicst,physicts,physisict,physisist physicists:phycisists
+physiological:psysiological physique:fizeek picnics:picknicks picturesque:picturesk piecing:piecin piedmont:peedmont
+piercing:pericing piercings:peircings,pericings pigeon:pigin,pigun,pijun pigeons:pigins,piguns,pijeons,pijuns
+piggyback:piggypack pilgrimage:pilgramidge,pilgramig,pilgramige piloting:politing pineapple:pinnaple
+pinochle:peanochle,peanockle,peanuchle,peanuckle,pinockle,pinuchle,pinuckle pioneer:pioneeer pioneered:pinoneered
+pipelines:pipeines,pipeliens,pipelins,pipeplines,pipilines,pipleines,piplelines,piplines,ppelines pirouette:peerowet
+pitchforks:picthforks,pitchferks,pitchfolks,pitchforcks,pitchfords,pitchforkers,pitchforkes,pitchworks,pitckforks,ptichforks
+pixel:fixel pixels:fixels,pixelx,pixes pixies:prixies placement:placematt,placmenet,plasement placing:placin,plasing
+plagiarism:plagairism,plagarisim,plagarism,plagerism,plagiariam,plagiariasm,plagiarios,plagiarius,plagiarizm,plagierism,plaguarism,plaigarism
+plagiarized:plagerized plague:playge plain:plian planetary:planatery plastics:plasticosa,plastis
+plateau:plateu,platoe,plattoe platform:plathome,platofmr
+platforms:plalforms,platforma,platformt,platofmrs,platofms,platofmss platinum:plantium,platimun,platnuim
+playground:playaround playgrounds:playgropunds,playgrouds playlist:playlise playwright:playwrite plead:plad
+pleaded:pladed pleasantly:plesently pleased:pleasd plethora:plehtora,pleothra,plethoria,plethorian,plethroa
+plugged:plugget pneumatic:newmatic pneumonia:neumonia,newmonia poignant:poinyent pointed:ointed,poitd,poitnd,ponitd
+pointer:bointer,ointer,pointure pointers:fointers,ointers pointing:ointing points:poitnes,ponts poisoned:poisond
+poisons:poisones,poisonos,poisonus polarity:polariy police:policys policies:polocys politely:politey
+politeness:politessen politic:polotic,poltic political:polical politically:polically,policitally,politicaly
+politician:policitian,politicanti,politiicans,politiikan politicians:policitians pollute:polute polluting:poluting
+polygamy:ploygamy,polgyamy,polygammy polymer:polymore popular:puplar
+popularity:pobularity,popularily,populary,populatiry,puplarity
+populate:opulate,polulate,popolate,popularest,populaties,populative,popullate,popuplate,puplate,pupulate
+populated:puplated population:puplation populations:popualtion,populaiton,populatoin,popultaion,puplations
+porcelain:porcelina,porsalin portion:porition,porshan,porshon portions:ptorions portrayal:portrayl,protrayal
+portraying:portarying,portraiing,portraing,portrating,portrayin,protraying
+portrays:portras,portrayels,portrayes,portrayls,protrays position:paoition,posisition,positionof,psitoin
+positioned:posisitioned,positiond,positionne,psitoined positioning:poisitionning,posisitioning
+positions:posisitions,positionnes,psitoins positively:poistivly
+positives:poistives,poitives,posatives,posiitives,positivies,positivisme,positivs,positves,possitives,postiives,postitives,postives,pozitives
+positivity:poitivity,posativity,posiitivity,positiveity,positivisty,positivitely,positivitey,positivitiy,positiviy
+possessed:prosessed possesses:posseses,possesseurs,possesss possessions:poseesions,possesssion,possestions
+possessive:possesives,possesse,possessivize
+possibilities:posibilties,posiblities,possabilites,possabilties,possibilies,possibilitities,possibities,possiblilties,posssibilities
+possibility:posibilty,posiblity,possibilitity,possibity,possiblilty,posssibility
+possible:posibble,possiblble,possobile,posssible possibly:posibbly,possabily,possiblely,possobily,posssibly post:psot
+posthumous:posthomous,postuminus,postumus posts:psots potato:potatoe potential:potetinal
+potentially:potencially,potentatially,potententially,potentiallly,potentialy
+potentials:poentials,pontentials,potencials,potentails,potentiels,potetinals,potientials potpourri:poperee
+poultry:polltry powdered:powderade,powderd,powerded powerhouse:powerhorse,powerhours practical:practicarlo
+practically:practicallity,practicly practise:practicess,practie,practives,ractise
+practitioner:practicianer,practicioner,practictitioner,practioner,practisioner
+practitioners:practicianers,practicioners,practictitioners,practioners,practisioners,practitioneer,practitionners,practitions,pratictioner,pratictioners
+pragmatic:pragmatisch prairie:prairy,prayry prairies:praries,prayries,prayrys praises:praisse pram:parm
+precaution:precaucion,precausion,recution precautions:precausions,recutions precede:perseed,preccede,preced,preceede
+preceded:perseeded precedence:precedense,precendance,precende,precendece,precends,predecence precedents:preccedents
+precedes:perseedes,perseeds preceding:perseeding,precceding,precding,precedin,precending,preeceding
+precious:persciuos,perscius,pershis,pershus,perssious,perssiuos,precisou,presciuos,prescius,preshis,preshus,pressious,pressiuos
+precise:presice precisely:presicely precision:percison,precicion,precisision,presicion,presistion
+preclude:perclude,preculde preconceived:preconceieved,preconceved,preconcieve,preconveived,proconceived
+precursor:percursor,precurors,precurosr,precurser predator:pretador
+predecessor:precedessor,predeccesors,predecesores,predessecor,predessor
+predecessors:precedessors,precessors,predescesor,predescesors,predesessor,predessecors
+predetermined:predetermiend,predetermind,predeterminded,predetirmined,preditermined,pretedermined
+predicament:predictment predicated:predecated,prediceted,predickted prediction:prediccion,predictivo,preduction
+predictions:predictious predictive:perdictive,predective,predicitive,predicitve,predictave,predicte,predictie,preductive
+predisposed:predesposed,predisposte
+predominantly:perdominantly,predomenantly,predominantely,predominantley,predominanty,predominatly,predominently,prodominantly
+preemptive:premptive preface:prefice prefer:pefer,perferr,perfur preferable:perferrable,preferabely,prferables
+preferably:perferrably preference:perferance,perferrance,perferrence,precenence,preferente,preferenze,prefernec
+preferences:perferances,perferrances,perferrences,precenences,prefences,preferens,preferenser,preferentes,prefernece
+preferential:peferential,perferential,preferantial,preferentail,preferental
+preferred:pefered,perfered,perfurd,perfured,perfurrd,perfurred,preferend,preferrred,preffered prefers:perferrs,perfurs
+pregnancies:pregancies,pregnance,pregnanices,pregnanies,pregnencies
+prejudice:predjuice,predujice,prejiduce,prejucide,prejudgudice,prejudicies
+prejudiced:predjuiced,predujiced,prejeduced,prejiduced,prejucided,prejudgudiced
+prejudices:predjuices,predujices,prejeduces,prejiduces,prejucides,prejudgudices,prejudis
+preliminary:prelimary,prelimitary,premilinary premier:premiare premiere:priemere premise:premines premises:premesis
+premiums:permiums,preimums,premius,premuims preoccupation:preoccuption,preocupation preparation:preparacion,preparato
+preparatory:prepatory prepares:prepairs preposterous:preposters,propesterous
+prerequisite:prequisite,prerequesit,prerequesite,prerequisets,prerequisit,prerequiste,prerequisties,prerequistite,prerequites,prerequsite
+prerogative:perogrative,pregorative prescribe:prescripe prescribed:prescrie,prescriped prescribing:prescibing
+prescriptions:prescirption,prescribtions,prescriptionists,prescritpion,presrciption presence:precense
+presentation:presentato
+presentations:persentations,prefentations,presenations,presentaions,presentaiton,presentatin,presnetation,presntations,pressentations
+presented:presentated presenting:presenning,presention presents:presentase
+preservation:preservacion,preservating,preservativo,preservato preserve:preservare preserved:preservered,preversed
+preserver:presearver preserves:preverses preserving:presearing,preversing presidency:presidenty,presideny,presidunce
+presidential:presedintia,presidencial,presidenta presidents:precidents,prescients,presidante,presidet
+presiding:preciding press:presss,ptrss pressed:presssed presses:pressses pressing:presssing pressure:presssure
+pressured:presssured pressures:presssures,pressumes pressuring:presssuring,pressuming
+prestigious:presitigous,prestigiosa,prestigiose,prestigiosi,prestigioso,prestigiu presumably:presumely
+presumed:presude,presumendo presuming:presumin pretended:pretendendo pretends:pretendias,pretens
+pretense:pretene,pretensive pretentious:pretencious,pretensious prevalent:prevelant prevent:prevend
+preventative:prevantative,preventetive,preventitive,preventitve prevention:prevencion,preventivno,preventivo
+prevents:preventors previews:perviews,preivews,preveiwes,preveiws,prevews,previes,previwes previous:previsou
+previously:previsouly primaries:primaires,primaris primarily:primarly primeval:primevil primitive:primimitive,primive
+primitives:primatives,primimitives,primitaves,primitivs,primitves,primives,primtives,prmitives,rimitives
+princesses:princesss,princessses principally:principly,prinicipally
+principals:pricinpals,princila,principas,principels,principias,principl,principlas principle:principielt
+printers:printerest,printes priorities:prioritities,priororities
+prioritize:prioratize,prioretize,prioritice,prioritie,prioritied,prioritze,priorize,priorotize,priortize,priotitize
+priority:prioritity,priorority priors:priots pristine:pristen private:priave
+privilege:privaledge,priveledge,privelige,privilegien,privilegier,privilegies,privilidge,privledge
+privileged:privelaged,priveledged,privelidge,priveliged,privilidged,privledged
+privileges:privelages,priveldges,priveledges,priveliges,privelleges,privilegde,privilegs,privilidges,privledges
+proactive:proactivley
+probabilities:brobabilities,porbabilities,probabalities,probabilies,probabiliste,probabilite,probabilites,probabilitise,probabilties,probablilities,probablities,probbailities,probilities,propabilities,propbabilities
+probability:brobability,probalibity,probility,propability,protability
+probable:brobable,probablies,probablybe,propable,proproable probably:proproably probed:probbed problem:probblez
+problematic:broblematic,problematisch,problemita,proplematic problems:broblems,probblezs
+procedural:precedural,procdural,procederal,procedrual,procedureal,procedurial,prodecural,proedural
+procedure:proceder,procedger,procedurile,prodecure,proocecure procedures:proceeedures,prodecures,proocecures
+proceed:proceeed proceeded:proceded,proceeeded proceeding:procceding,proceeeding,prodceding proceedings:proccedings
+proceeds:proceededs,proceeeds,procesd process:prcess,procces,procecess,processs
+processed:proccesed,procesed,processsed,rocessed
+processes:procceses,proceses,processeurs,processses,prosesses,prosseses,rocesses
+processing:prcessing,proccesing,processessing,processsing,proessing,prosessing,rocessing
+processor:proccesor,processsor,rocessor
+processors:porcessors,proccesors,proccessors,proceesors,proceessors,procesors,processesor,processores,processos,processsors,rocessors
+proclaiming:proclaimin,proclaming procreation:procrastion,procreatin,procriation procuring:procurin prodigy:progidy
+produce:procude produced:procuded producer:procuder,roduceer producers:producerats,producirse,produsers
+produces:procudes,produceras,produceres,produses producing:procuding,produsing production:productivo,producto
+productions:prodictions,productin,productino,productioin,productivos,productoin,produktions,produtcion,roductions
+productive:produktive productivity:productivy products:roducts profess:proffes professed:proffesed,proffessed
+profession:professorin,professorn,proffesion professionalism:professiinal,professiomal,professionials,professionsl
+professionally:professionaly,proffesionally
+professionals:profesisonal,professioanl,professionalisme,professionl,professoinal,professonial
+professions:professsion,proffesions professor:proffesor professors:professsor,proffesors,prosessors
+proficiency:preficiency,preficiensy,preficientsy,proficiancy,proficientcy,proficienty,proficieny,proficincy,proficinecy
+proficient:preficient,proficeint,proficiant,proficienct,proficit profiled:porfiled,prfiled,profied,profirled
+profiles:proflied profitable:profitabil program:progamm,progaramm,progrmae
+programme:programmate,programmme,programmmed,programmmer programmed:progamed,progarmed,programd
+programmer:porgrammeer,progamer,progarmer,programmare,programmeurs
+programmers:porgrammeers,porgrammers,prgrammers,progamers,progammers,progarammers,progarmers,programemers,programmars,programmets
+programming:progaming,progarming,programmming programs:progamms,progaramms progress:progesss,progresss
+progresses:porgresses,pregresses,prgresses,progesses,progreses,progressers,progressisme,progressiste,progressos,progressus
+progressing:progresssing progression:progressivo,progresso progressive:progesssive,progressief
+progressively:pregressively,prgressively,progresively,progressivelly,progressivey,progressivily,progressivley,progressivly
+prohibit:prohibirte prohibited:prohibitve prohibiting:prohibitng,prohibitting,prohibting
+prohibition:prohibicion,prohibitivo
+prohibits:prohibis,prohibiteds,prohibites,prohibitifs,prohibitons,prohibitus,prohibts project:pojrect project's:projct's
+projected:pojrected,projectd projectile:projecte,projektile
+projectiles:porjectiles,projecitle,projecticles,projectiel,projecties,projectils,projectives,projectles,projectlie,projectlies
+projecting:pojrecting projection:pojrection,projecto,projektion projections:pojrections,proyections projector:pojrector
+projectors:pojectors,pojrectors,proejctors,projctors,projetctors projects:pojrects,projecters
+proletariat:ploretariat,prolateriat,protelariat proliferation:preliferation,proliferatin prolific:profilic
+prominence:prominance
+prominently:promenantly,promenently,promimently,prominantely,prominantly,prominately,prominenty,prominetly
+promiscuous:promiscus promoters:promters promotes:promose,promoteurs,promots promotional:promocional,propotional
+prompt:promt,propt prompter:propmter prompting:pompting,prmopting,promptin,promtping pronounced:pronoune
+pronouncing:pronoucning,pronounceing,pronouning pronouns:pronounds,pronounes,pronous
+pronunciation:pronouciation,pronunciacion,pronunciating,pronunciato,pronuntiation proof:prooof,prufe proofread:proovread
+propagate:prdpagate,progagate,progapate,progate,propagater,propagete,propegate,propgate,propigate,propoagate,propogate,proprogate
+propagation:prdpagation,progagation,progapation,progation,propagatin,propatagion,propegation,propgation,propigation,propogation,proprogation
+propane:propage propellers:propellors propensity:propencity,propersity properly:proppely
+properties:perperties,porprties,propeoperties,properrys,propertus,propertys,propertyst,propetrys,propetys,proproties,propteries,roperties
+property:perperty,porprty,properrt,propertery,proptery prophecies:propechies,prophesie prophecy:propechy
+proportion:proporcion,proporpotion,proporting
+proportional:poportional,porportional,propertional,proporpotional,proportianal,proportinal,proportionel,proportionnal,proprotional
+proportions:propostions proposal:perposal proposals:perposals proposed:perposed proposes:proposels,proposse
+proposing:perposing,prposiing proposition:proporition,proposicion,propositivo,proposito
+proprietary:properitary,propertiary,propiertary,propietary,propietry,propreitary,propriatary,propriatery,propriatory,propriatry,proprietery,proprietory,proprietry,propriotary
+propulsion:propulaios,propulsing,propultion,purpolsion prosecuted:prosecutie prospecting:prospectin
+prospective:prospettive prospectus:propectus prosperity:prosterity
+prosthetic:prosphetic,prostethic,prostethics,prothsetic prostitute:prostite,prostituer,prostitutiei
+prostitutes:prostitudes,prostituees,prostitutke prostitution:prostitucion,prostituto protagonist:protaginst,protoganist
+protected:procteted protections:proteciton,protectings,protectrons protective:protectiei protector:propector
+protectors:protectons,protectos protects:protecs,protectes protein:protem proteins:protines
+protestant:protestato,protestina protestants:protestantisk protesters:protestare protests:protess,protestans
+protocol:procotol,protol protocols:procotols,protocalls,protols prototype:protototype
+prototypes:protohypes,prototipes,prototpyes,prototyes,prototyps,protoypes,protoytpes,prrottypes proverbial:proverai
+proves:provids provide:privde,prodive,provde provided:prodived,provdidet,provideded providence:providee,provinence
+provider:prodiver,rovider
+providers:prividers,prodivers,proiders,provders,provicers,provideres,providfers,providors,provieders,proviers,roviders
+provides:porvids,prodives,provdes,provives,provods,rovides providing:prodiving,proviving,roviding
+province:provinciae,provincies provincial:provincija,provintial provision:provisiosn
+provocative:provacotive,provocatief,provocativley,provokative proximity:promixity proxy:pxoxy
+pseudo:pseduo,pseude,psudo,psuedo,psueudo pseudonym:pseudonyn,psydonym,sewdonim,soodonim psychedelic:physcedelic
+psychiatric:physciatric,pshyciatric,psychiatrisch,psychriatic
+psychiatrist:physciatrist,pshyciatrist,psychiatrics,psychiatrict
+psychiatrists:phychiatrists,physciatrists,psychiatirst,psychiatrits psychic:pyscic,syclic
+psychological:physcological,pshycological
+psychologically:phsycologically,phychologically,physcologically,pshycologically,psychologicaly,psychologycal
+psychologist:phychologist,physcologist,pshycologist psychologists:phychologists,physcologists,pshycologists,psychologits
+psychology:physcology,pshycology,psycholoog,sycology psychopath:physcopath,pshycopath,psychopaat
+psychopathic:paychopathic,phychopathic,physcopathic,pshycopathic,psychopathische
+psychopaths:physcopaths,pshycopaths,psychopants psychosis:pshycosis psychotic:pshycotic,psychotisch,psycothic
+pterodactyl:teridactyl publication:dublication,publicani,publicitan,publikation,puplication,ublication
+publications:dublications,puplications,ublications publicize:publcize publicly:publicy,puplicly,ublicly
+publish:pubish,pulish,ublish published:ublished publisher:oublisher,publicher,publishr,puplisher,ublisher
+publishers:publichers,puplishers,ublishers publishes:publiches,publishs,publsihes,publushes,pulishes,puplishes,ublishes
+publishing:publiching,puplishing,ublishing pumpkins:pumpinks punctuation:ponctuation,pontuation,punctiation,puncutation
+pundit:pundent punishable:punissable punisher:puinsher,punshier,punsiher punishes:punishs,punisse
+punishments:punihsment,punishemnt,punishmet,punishmnet,punshiments purchased:purcahed purchasing:purchacing
+puritanical:puritannical purpose:porpuse purposefully:perposefully,pruposefully,purposefuly,purpusefully pursue:persew
+pursued:persewed pursues:persewes,persews pursuing:persewing pylon:pilon,polylon pylons:pilons pyramids:pyrimads
+python:phyton quadruple:quadroople
+qualification:qaulifications,qualifiactions,qualificato,qualifikation,qualitification,quanification
+qualifications:qualificaiton,qualitifications,quanifications qualifies:qualifieds,quanifies qualify:quanify
+qualifying:qualitying,quanifying quantify:quanitfy,quanitify,quantifiy quantities:quanitites,quantite,quantitize
+quantity:quantitity quarantine:quarante,quarantena,quarantenni,quarantied quarterly:quartery,quartlery
+queries:qeries,qeuries,queires,quereis,queris,querries,queryies,querys,quieries,quries,ueries query:qery,qury
+quest:qest,qust,uest questionable:cuestionable,questional questioned:cuestioned,questiond,questionne,uestioned
+questioning:questiong,questionn,questionsign questionnaire:questionare,uestionnaire
+questionnaires:qestionnaires,qeuestionnaires,qeustionnaires,qiestionnaires,querstionnaires,quesetionnaires,quesionnaires,quesitonnaires,quesrionnaires,questionaires,questionares,questionnairs,questoinnaires,questonnaires,quiestionnaires,qustionnaires,uestionnaires
+queue:qeue,quee,queu,quew queues:qeues,qeueues,queueus,queus queuing:qeueuing,qeuing,queueuing,queuin quiche:keesh
+quickest:quicket quickly:quicky quintessential:quinessential quite:qtuie quizzes:quizes,quizs,quizzs quorum:quroum
+quotations:qoutations,quotaions racists:racisst radioactive:radioactief,radioaktive rainbows:rainbos,rainbowers
+raised:baised raises:baises raising:baising randomly:randomally rapport:rapore raptors:raptores,raptros
+raspberry:raspberrry ratatouille:ratatooee,ratatoolee,ratatui rational:frational rationale:rationalle,rationel
+rationally:rationallity,rationaly rations:frations ratios:rotatios rattler:rittler raucous:racaus
+reachable:reacable,reacahable,reacahble,reacheable,rechable,seachable reaches:reachs reaching:reacing
+reactionary:reactionair,reactiony reactivate:reaktivate reactivated:reaktivated read:rade,readby,readed reader:reacher
+readers:reachers realisation:relisation realised:reliased realises:relises realistic:realistisch
+really:realling,reallllly,realllly,reallly realm:relm reappear:reapper reappeared:reappered reappears:reappeares
+rearrange:reaarange rearranging:rearraging,rearrangin,rearrangnig,rearrangning,rearrangting,rearraning reason:reosne
+reasonable:reosnable reasonably:reasonablely,reasonabley,reasonal reassign:reassing,reasssign reattach:reattache
+rebellions:rebllions rebellious:rebellis rebound:rebounce rebuilt:rebuilded,rebuildt,rebult recall:rcall,recal
+receipt:receet receipts:receets receive:retcieve received:recievd,retcieved receiver:reciver,retciever
+receivers:receievers,receviers,recievers,recivers,retcievers,reveivers receives:receivs,recievs,retcieves
+receptacle:receptical receptionist:deceptionist,recepcionist,reseptionist receptive:repetive recess:regess
+recessed:regessed recesses:regesses recharging:rechargin recheck:rechek recipe:recepie,recepy,ressapee recipes:recepies
+recipient:reciepent recipients:receipients,recepients,reciepents,recipeints,recipents,recipiants,recipientes,reipients
+reciprocal:recipercal,reciprocoal
+reciprocate:reciporcate,reciporcated,recipricate,reciprocant,reciproce,reciprociate,reciprocite,reciprocrate
+reckoned:recund reckoning:recuning reclaimed:relaimed reclamation:reclaimation reclusive:recusive recognise:regconise
+recognised:recocnised,regconised recognises:recoginises,recoginses,recogises,recongises,recongnises,reconises,regconises
+recognising:recoginising,recoginsing,recogising,recognisin,recongising,recongnising,reconising,regconising
+recognition:recognision,recognizion,regconition,regocnition recognizable:recocnisable recognize:regconize
+recognized:regconized recognizes:recognices,recognie,recognies,regconizes recognizing:recognicing,regconizing
+recommend:recommad,recommande,recommd,recommmend
+recommendation:reccomendation,recomendatoin,recommdation,recommentation,recommmendation,rekommendation
+recommendations:reccomendations,recomendatoins,recommentations,recommmendations
+recommended:reccomended,recommaded,recommded,recommmended recommending:reccomending,recommenting,recommmending
+recommends:reccomends,recommandes,recommds,recommendeds,recommendes,recommendors,recommennd,recommens,recomments,recommmends
+recompense:recompence reconcile:reconcilled,reconsilde reconciled:reconsilded
+reconfigure:recondifure,reconfifure,reconfugire,reconfugre,reconfugure,reconfure,recongifure reconnaissance:reconasence
+reconnect:recconecct,recconect,recconeect,recconenct,recconet,reconecct,reconeect,reconet
+reconnected:recconeccted,recconected,recconeected,recconencted,recconeted,reconeccted,reconected,reconeected,reconencted,reconeted,reconncted,reconneted
+reconnecting:recconeccting,recconecting,recconeecting,recconencting,recconeting,reconeccting,reconecting,reconeecting,reconencting,reconeting,reconncting,reconnectin,reconneting
+reconsider:reconcider,reconsiled reconstruct:reconstructer reconstructing:reconstucting,reconsturcting,recontructing
+reconstruction:reconstruccion recorded:regorded recorder:recordare,recordarle,recordarme,recordarse,recordarte,recorre
+recover:recorev recovered:recoreved recovering:recoreving recovers:recorevs,recoveres,recoverys recovery:recorevy
+recreate:recreatief recreated:recreted recreating:recreting recreation:recreacion,recreateation,recreativo
+recreational:recreacional recruit:recroot recruited:recrooted recruiter:recrooter
+recruiters:recrooters,recrutiers,recuriters recruiting:recrooting recruits:recroots
+rectangle:recangle,rectange,rectangel,rectanlge,rectengle,retangle
+rectangular:rectanglar,rectangluar,rectangual,rectangualr,rectanguar,rectangulaire,rectengular,retangular
+recurrence:reccurence,reccurrence,recurence,recurrance recurring:reaccurring,reccuring redeemed:redeemd
+redeeming:redeemin,reedeming redefine:redefinied,redefinine,redifine redefined:redefiend,redefiende,redifined
+redemption:rademtion redesign:redeisgn,redesgin,redesiging,redesing,redisign redesigned:redesinged redirect:redict
+redirected:rediected,redirectd rednecks:redneckers,redneckese,redneckest reduce:recude
+redundancy:redudancy,redumndancy,redunancy,reduncancy,redundacy,redundantcy,redundany,redundency,redundnacy,redunduncy,reduntancy
+redundant:redundand,reduntant reevaluate:reevalulate,reevalutate,reevalute,reevaulate,reevaulated refer:refferr
+referees:refeeres,refereees,refereers,refferees
+reference:eference,refence,referecence,referenence,referenz,refererence,referncence
+referenced:eferenced,refenced,refenenced,refenrenced,referanced,refereced,referecenced,referecned,referenct,refereneced,referened,referenenced,referennced,referensed,refererenced,refernced,referneced,referrenced,refertenced,refferenced,refrenced,refrerenced
+references:eferences,refences,refenences,referecences,referefences,referencs,referenences,referens,referenses,referentes,referenzes,refererences,referncences,revereces
+referencing:eferencing,refencing,refenencing,refenrencing,referancing,referecencing,referecing,referecning,referenceing,referencin,referenecing,referenencing,referening,referenncing,referensing,refererencing,referincing,referncing,refernecing,referrencing,refferencing,refrencing,refrerenceing
+referral:refferal referrals:referals,refferals,refferrals referred:referrred,reffered
+referring:referiang,referrring,reffering refers:referes,referres,refferes refills:refilles,refillls
+refinement:refinmenet refining:refinin reflected:reflectd reflection:reflecto reflections:refleciton,reflectivos
+reflective:refectiv,reflecte reflector:refector reflects:reflecters refocus:refocuss reformed:reformerad
+reforming:reformin,refroming refreshed:refreshd refresher:refersher,refrehser,refreshener,refreshr
+refrigeration:refridgeration refrigerator:refriderator,refrigerador,refrigerar
+refrigerators:refridgerators,refrigeraters refurbished:refrubished,refubrished,refurbised,refurbushed refusing:resusing
+regarded:regarged,regarted regardless:regardlesss,reguarldess regenerate:regenere,renegerate
+regenerated:regenarated,regenrated,regenratet,regnerated regenerating:regenrating,regnerating
+regeneration:regeneracion,renegeration regenerative:regenrative regimes:regiems,reigmes register:regist,registrate
+registered:registed,registerered,registert,registrated registering:egistering,registing,registrating
+registers:egisters,registerdns,registeres,registrates
+registration:egistration,legistration,registrain,registraration,registrato,trgistration registry:egistry,registery
+regress:regeress,regresas,regreses,regresos,regrests regression:regressivo,regresso,regresssion regrets:regrest
+regular:reguarl regularly:reguarlly,regulariry,regurally regulars:reguarls,regularlas,regularlos,regulas,regulsr
+regulate:regulae,regulament regulating:regualting,regularing,regulationg regulation:regulacion,regulamentation
+regulations:regualtion,regulamentations,regulatin regulator:regulatr
+regulators:regualators,regualtors,regulaotrs,regulaters,regulatiors,regulatios,regulatorias,regulatories,regulatorios,regulats,regultors
+regulatory:regulaotry,regultory rehabilitation:rehabilitacion reign:eiegn reincarnation:reinkarnation,reintarnation
+reinforce:reenfoce reinforced:reenfoced reinforcement:reenfocement,reinforcemt reinforcements:rienforcement
+reinforcing:reenfocing,reenforcing,reinfocing,reinforcin relapsed:relasped,relpased relatable:realtable,relatabe
+relate:eleate,releate related:realtd,relatated relates:relateds relating:releating relation:relativno
+relationship:relashionship relationships:relaitonship,relashionships,relatinoship,relationshp,relationsship
+relative:relatib,relativated relatively:realitvely,relitavely relatives:relativiser,relativisme
+relativity:relativily,relativy relaxation:relagation,relatation,relavation,relaxating release:elease releases:eleases
+relentless:relentness relentlessly:relentlessy relevance:relavence,revelance,revelence
+relevant:relavent,relevane,revelant,revelent reliability:realibility,reliabily reliable:realible,rewriable
+reliably:realiably,realibly,relaibly,reliablely,reliabley,relyably reliant:relient relief:releaf,releife relies:relys
+relieve:releave relieved:releafed,releaved,releifed relieves:releafes,releafs,releaves,releifes,releives,reliefes
+relieving:releafing,releaving,releifing religions:religionens religiously:religeously,religiosly,religiousy,religously
+relinquish:relinguish reload:realod reloading:realoding,relaoding,reloadin relocating:relocaiing,relocaing,relocaiting
+reluctant:reclutant reluctantly:reclutantly,reluctanty remain:remane remainder:remander,remaner remaining:remaing
+remains:remanes remarkably:remarcably,remarkablely,remarkabley remember:rememember,rememor
+remembered:memebered,rembered,remembed,remembee,rememberd,rememembered,rememored remembering:rembering,rememoring
+remembers:rememberes,rememembers,rememors remind:remaind reminisce:remeniss,reminis,rimaniss
+reminiscent:remenicent,remenissent,reminescent,reminicient,reminiscant,reminiscient,reminiscint,reminisent,reminscent,reminscient,reminsicent,rimanissent,riminicent
+reminiscing:remenissing,reminiscin,reminising,reminscing,rimanissing,riminicing remnant:reminent
+remotely:remontly,romotly removes:remvs removing:rmoving
+renaissance:reinassance,renaiisance,renaiscance,renaissanse,renassaince,renassiance,rennaisance,renosance
+rename:reaname,reanme,reename renamed:reanamed,reanmed render:reander rendered:renderered renderer's:rendererers
+rendering:renderering renders:reanders,redners,renderes,renderrs
+rendezvous:randayvoo,randayvoos,randayvou,randayvous,randazyvoo,randazyvoos,randazyvou,randazyvous,rendayvoo,rendayvou,rendazyvoo,rendazyvou,rondayvoo,rondayvou,rondazyvoo,rondazyvou
+renegade:regenade,renegated renege:renig
+renegotiate:renegatiotiate,renegoate,renegoatiate,renegociate,renegogtiate,renegoitate,renegoptionsotiate,renegosiate,renegotaiate,renegotaite,renegotate,renegotatiate,renegotatie,renegothiate,renegoticate,renegotioate,renegotionate,renegotiotate,renegotiote,renegotitae,renegotitate,renegotite,renegoziate
+renewal:renewl renewing:renewin renown:reknown,renoun repaint:repaitnt,replaint repaired:repaird
+repealed:repearedly,repeatedlt repeat:repete repeated:repeadet,repetead
+repeatedly:repeadedly,repeadetly,repeatetly,repeatly,repeteadly repeats:repeast,repeates,repetes repelled:repeled
+repentant:repentent repenting:repentin repercussions:repricussions repertoire:repatwar,repertwar
+repetition:repeticion,repetion,repetitivo,repition repetitive:repitive replace:rplace
+replaceable:replacable,replacalbe,replaceble,repleacable replacement:replacent,replacmenet
+replacements:deplacements,replacemnet,replacemtn,replacents,replasements replaces:replases
+replacing:replacacing,replasing replaying:reaplying,repalying replicated:replacated,replecated
+replicating:deplicating,replacating,replicaiing,replicaiting,replicatin]]

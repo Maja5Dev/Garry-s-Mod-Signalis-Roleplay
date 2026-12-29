@@ -23,14 +23,13 @@ PLUGIN.textCommands = {
 	ls = 1
 }
 
--- Typing one of these finishes a word. A single dot doesn't, since it could be the middle of a link or "i.e.", so those words
--- are fixed by whatever is typed next.
-local SEPARATORS = "[%s,!%?;:\"%)%*]$"
-local TRAILING = "[%s,%.!%?;:\"%)%*]*$"
+-- How long to wait before suggesting a fix for the word that's still being typed, so "im" doesn't flash up on the way to
+-- "important".
+local PENDING_DELAY = 0.35
 
--- Words the player changed back, they're left alone until the message is sent.
-PLUGIN.ignoredWords = {}
-PLUGIN.lastText = ""
+local COLOR_OLD = Color(225, 95, 95)
+local COLOR_NEW = Color(255, 255, 255)
+local COLOR_HINT = Color(170, 170, 170)
 
 function PLUGIN:IsAutocorrectEnabled()
 	return ix.config.Get("autocorrectEnabled", true) and ix.option.Get("autocorrect", true)
@@ -81,14 +80,186 @@ function PLUGIN:GetMessageStart(text)
 	return position + 1
 end
 
+-- Letters next to each other on the keyboard.
+local NEIGHBORS = {
+	q = "wa", w = "qeas", e = "wrsd", r = "etdf", t = "ryfg", y = "tugh", u = "yihj", i = "uojk", o = "ipkl", p = "ol",
+	a = "sqwz", s = "adwezx", d = "sferxc", f = "dgrtcv", g = "fhtyvb", h = "gjyubn", j = "hkuinm", k = "jliom", l = "kop",
+	z = "xas", x = "zcsd", c = "xvdf", v = "cbfg", b = "vngh", n = "bmhj", m = "njk"
+}
+
+local ALPHABET = {}
+
+for i = 97, 122 do
+	ALPHABET[#ALPHABET + 1] = string.char(i)
+end
+
+-- How bad a guess can be before it's thrown away. Raise these to fix more words, lower them to get fewer wrong guesses. Short
+-- words are stricter because they're only one letter away from a lot of other words.
+local MAX_SCORE = 12.7
+local MAX_SCORE_SHORT = 10.5
+
+PLUGIN.guesses = {}
+PLUGIN.names = {}
+
+-- Turns the lists from the cl_data files into tables, the first time they're needed.
+function PLUGIN:LoadDictionary()
+	self.ranks = {}
+	self.valid = {}
+	self.typos = {}
+
+	local rank = 0
+
+	for _, list in ipairs(self.commonWords) do
+		for word in list:gmatch("%S+") do
+			rank = rank + 1
+			self.ranks[word] = rank
+		end
+	end
+
+	for _, list in ipairs(self.validWords) do
+		for word in list:gmatch("%S+") do
+			self.valid[word] = true
+		end
+	end
+
+	for _, list in ipairs(self.typoList) do
+		for correction, typos in list:gmatch("([^%s:]+):(%S+)") do
+			for typo in typos:gmatch("[^,]+") do
+				self.typos[typo] = correction
+			end
+		end
+	end
+end
+
+-- Names of characters, items, factions and classes are never typos.
+function PLUGIN:UpdateNames()
+	local names = {}
+
+	local function Add(name)
+		if (!isstring(name)) then return end
+
+		for word in name:lower():gmatch("[%a']+") do
+			names[word] = true
+		end
+	end
+
+	for _, client in ipairs(player.GetAll()) do
+		local character = client:GetCharacter()
+
+		Add(client:SteamName())
+
+		if (character) then
+			Add(character:GetName())
+		end
+	end
+
+	for _, list in ipairs({ix.item.list, ix.faction.indices, ix.class.list}) do
+		for _, info in pairs(list) do
+			Add(info.name)
+		end
+	end
+
+	self.names = names
+end
+
+-- Finds the most likely word that is a single mistake away: two swapped letters, or one missing, extra or wrong letter.
+function PLUGIN:GuessWord(word)
+	local length = #word
+
+	-- Things like "hmph" and "nooo" aren't typos.
+	if (length < 4 or length > 20 or word:find("[^a-z]") or !word:find("[aeiouy]")) then return end
+
+	for i = 1, length - 2 do
+		if (word:byte(i) == word:byte(i + 1) and word:byte(i) == word:byte(i + 2)) then return end
+	end
+
+	local ranks = self.ranks
+	local best
+	local bestScore = length < 5 and MAX_SCORE_SHORT or MAX_SCORE
+
+	-- Lower is better. Common words and common kinds of mistakes win.
+	local function Try(candidate, cost)
+		local rank = ranks[candidate]
+
+		if (!rank) then return end
+
+		local score = cost * 2 + math.log(rank + 20)
+
+		if (score < bestScore) then
+			bestScore = score
+			best = candidate
+		end
+	end
+
+	for i = 1, length do
+		local before, letter, after = word:sub(1, i - 1), word:sub(i, i), word:sub(i + 1)
+		local previous, following = word:sub(i - 1, i - 1), after:sub(1, 1)
+		local bVowel = letter:find("[aeiouy]")
+		-- People rarely get the first letter wrong.
+		local extra = i == 1 and 1 or 0
+
+		if (i == 1) then
+			previous = ""
+		end
+
+		if (following != "" and following != letter) then
+			Try(before .. following .. letter .. after:sub(2), 0.8)
+		end
+
+		Try(before .. after, (letter == previous and 0.8 or 1.3) + extra)
+
+		for _, other in ipairs(ALPHABET) do
+			if (other != letter) then
+				local cost = 2
+
+				if (NEIGHBORS[letter]:find(other, 1, true)) then
+					cost = 1.4
+				elseif (bVowel and other:find("[aeiouy]")) then
+					cost = 1.3
+				end
+
+				Try(before .. other .. after, cost + extra)
+			end
+
+			Try(before .. other .. letter .. after, ((other == previous or other == letter) and 0.9 or 1.2) + extra)
+		end
+	end
+
+	for _, other in ipairs(ALPHABET) do
+		Try(word .. other, other == word:sub(-1) and 0.9 or 1.2)
+	end
+
+	return best
+end
+
 -- Returns the fixed word with the same capitalization, or nil if there is nothing to fix.
-function PLUGIN:GetCorrection(word)
+function PLUGIN:GetCorrection(word, bName)
+	if (!self.ranks) then
+		self:LoadDictionary()
+	end
+
 	local lower = word:lower()
+	local bUpper = #word > 1 and word == word:upper()
 	local correction = self.words[lower]
 
-	if (!correction or self.ignoredWords[lower]) then return end
+	if (!correction) then
+		if (self.ranks[lower] or self.valid[lower] or self.names[lower]) then return end
 
-	if (#word > 1 and word == word:upper()) then
+		correction = self.typos[lower]
+
+		-- Short words in all caps are usually abbreviations.
+		if (!correction and !bName and !(bUpper and #word < 5)) then
+			if (self.guesses[lower] == nil) then
+				self.guesses[lower] = self:GuessWord(lower) or false
+			end
+
+			correction = self.guesses[lower]
+		end
+	end
+
+	if (!correction) then return end
+
+	if (bUpper) then
 		correction = correction:upper()
 	elseif (word:sub(1, 1) != lower:sub(1, 1)) then
 		correction = correction:sub(1, 1):upper() .. correction:sub(2)
@@ -99,115 +270,249 @@ function PLUGIN:GetCorrection(word)
 	end
 end
 
--- Fixes the last word before the given byte. Returns the new text, how many bytes longer it got and the old word.
-function PLUGIN:CorrectWordBefore(text, position)
+-- Finds every word in the message that can be fixed, in the order they were written.
+function PLUGIN:GetCorrections(text)
+	local corrections = {}
 	local messageStart = self:GetMessageStart(text)
-	local wordEnd = text:sub(1, position):find(TRAILING) - 1
 
-	if (!messageStart or wordEnd < messageStart) then return end
+	if (!messageStart) then return corrections end
 
-	local word = text:sub(messageStart, wordEnd):match("[%a']+$")
+	local length = text:utf8len()
+	local maxLength = ix.config.Get("chatMax")
+	local position = messageStart
 
-	if (!word) then return end
+	while (true) do
+		local first, last = text:find("[%a']+", position)
 
-	local wordStart = wordEnd - #word + 1
+		if (!first) then break end
 
-	-- Only whole words, so links, numbers and words with accented letters stay as they are.
-	if (wordStart > messageStart) then
-		local before = text:sub(messageStart, wordStart - 1)
+		position = last + 1
 
-		if (!before:find("[%s,!%?;:\"%(%*%-]$") and !before:find("%.%.$")) then return end
+		-- Only whole words, so links, numbers and words with accented letters stay as they are.
+		local before = text:sub(messageStart, first - 1)
+		local after = text:sub(last + 1)
+		local bStarts = before == "" or before:find("[%s,!%?;:\"%(%*%-]$") or before:find("%.%.$")
+		local bEnds = after == "" or after:find("^[%s,!%?;:\"%)%*]") or after:find("^%.$") or after:find("^%.[^%w]")
+
+		if (bStarts and bEnds) then
+			local word = text:sub(first, last)
+			-- A capital letter in the middle of a sentence is probably a name.
+			local bName = word:find("^%u") and before:find("%S") and !before:find("[%.!%?\"%*]%s*$")
+			local correction = self:GetCorrection(word, bName)
+			local newLength = correction and length + #correction - #word
+
+			if (correction and newLength <= maxLength) then
+				length = newLength
+
+				corrections[#corrections + 1] = {
+					first = first,
+					last = last,
+					word = word,
+					correction = correction,
+					-- Nothing after it yet, so the player might still be typing it.
+					bPending = after == "" or after == "."
+				}
+			end
+		end
 	end
 
-	local correction = self:GetCorrection(word)
-
-	if (!correction) then return end
-
-	local newText = text:sub(1, wordStart - 1) .. correction .. text:sub(wordEnd + 1)
-
-	if (newText:utf8len() > ix.config.Get("chatMax")) then return end
-
-	return newText, #correction - #word, word
+	return corrections
 end
 
-local function SetEntryText(entry, text, caretByte)
-	PLUGIN.lastText = text
+-- Returns the text with all of the corrections in it, and where the caret (in bytes) should end up.
+function PLUGIN:ApplyCorrections(text, corrections, caret)
+	local parts = {}
+	local position = 1
+	local newCaret = caret
 
-	entry:SetText(text)
-	entry:SetCaretPos(text:sub(1, caretByte):utf8len())
+	for _, v in ipairs(corrections) do
+		parts[#parts + 1] = text:sub(position, v.first - 1)
+		parts[#parts + 1] = v.correction
+		position = v.last + 1
+
+		if (caret >= v.last) then
+			newCaret = newCaret + #v.correction - #v.word
+		elseif (caret >= v.first) then
+			-- The caret was inside of the word, move it to the end.
+			newCaret = newCaret + v.last - caret + #v.correction - #v.word
+		end
+	end
+
+	parts[#parts + 1] = text:sub(position)
+
+	return table.concat(parts), newCaret
+end
+
+-- The bar above the text entry that shows what pressing tab is going to change.
+local PANEL = {}
+
+function PANEL:Init()
+	self.corrections = {}
+	self:SetMouseInputEnabled(false)
+	self:SetVisible(false)
+end
+
+function PANEL:SetCorrections(corrections)
+	local bVisible = #corrections > 0
+
+	-- Keep the old ones when hiding, there's nothing to draw anyway.
+	if (bVisible) then
+		self.corrections = corrections
+	end
+
+	if (self:IsVisible() == bVisible) then return end
+
+	local chatPanel = self:GetParent()
+	local tab = chatPanel.tabs:GetActiveTab()
+	local scrollBar = tab and tab:GetVBar()
+	local bAtBottom = scrollBar and scrollBar:GetScroll() >= scrollBar.CanvasSize - 1
+
+	self:SetVisible(bVisible)
+	chatPanel:InvalidateLayout(true)
+
+	-- The messages just got more or less room, so make sure the newest one doesn't end up hidden.
+	if (bAtBottom) then
+		chatPanel.tabs:InvalidateLayout(true)
+		tab:InvalidateLayout(true)
+		tab:ScrollToBottom()
+	end
+end
+
+local function DrawBarText(text, x, y, color)
+	surface.SetTextColor(color)
+	surface.SetTextPos(x, y)
+	surface.DrawText(text)
+end
+
+function PANEL:Paint(width, height)
+	surface.SetDrawColor(0, 0, 0, 200)
+	surface.DrawRect(0, 0, width, height)
+
+	surface.SetFont("ixChatFont")
+
+	local hint = L("autocorrectHint")
+	local hintWidth, textHeight = surface.GetTextSize(hint)
+	local y = math.floor((height - textHeight) * 0.5)
+	local moreWidth = surface.GetTextSize("+99")
+	local limit = width - hintWidth - 20
+	local x = 6
+
+	DrawBarText(hint, width - hintWidth - 6, y, COLOR_HINT)
+
+	-- Newest first, so the word that was just typed is always visible.
+	for i = #self.corrections, 1, -1 do
+		local info = self.corrections[i]
+		local oldWidth = surface.GetTextSize(info.word)
+		local newWidth = surface.GetTextSize(info.correction)
+		local entryWidth = oldWidth + 6 + newWidth
+		local reserved = i > 1 and moreWidth + 16 or 0
+
+		if (x + entryWidth + reserved > limit) then
+			DrawBarText("+" .. i, x, y, COLOR_HINT)
+
+			break
+		end
+
+		DrawBarText(info.word, x, y, COLOR_OLD)
+		surface.SetDrawColor(COLOR_OLD)
+		surface.DrawRect(x, y + math.floor(textHeight * 0.55), oldWidth, 1)
+
+		DrawBarText(info.correction, x + oldWidth + 6, y, COLOR_NEW)
+
+		x = x + entryWidth + 16
+	end
+end
+
+vgui.Register("ixAutocorrectBar", PANEL, "Panel")
+
+function PLUGIN:SetSuggestions(corrections)
+	local bar = IsValid(ix.gui.chat) and ix.gui.chat.autocorrectBar
+
+	if (IsValid(bar)) then
+		bar:SetCorrections(corrections)
+	end
 end
 
 function PLUGIN:ChatTextChanged(text)
-	local entry = IsValid(ix.gui.chat) and ix.gui.chat.entry
-	local lastText, lastFix = self.lastText, self.lastFix
+	timer.Remove("ixAutocorrectPending")
 
-	if (!IsValid(entry) or text == lastText) then return end
-
-	self.lastText = text
-	self.lastFix = nil
-
-	if (!self:IsAutocorrectEnabled()) then return end
-
-	-- Backspace right after a fix puts the original word back.
-	if (lastFix and text == lastFix.undoText) then
-		self.ignoredWords[lastFix.word:lower()] = true
-		SetEntryText(entry, lastFix.text, lastFix.caret)
+	if (!self:IsAutocorrectEnabled()) then
+		self:SetSuggestions({})
 
 		return
 	end
 
-	-- Otherwise only react to a single typed character, so pasted text and deleting never change anything.
-	if (#text != #lastText + 1) then return end
+	local corrections = self:GetCorrections(text)
+	local finished = {}
 
-	local position = 1
-
-	while (position <= #lastText and text:byte(position) == lastText:byte(position)) do
-		position = position + 1
+	for _, v in ipairs(corrections) do
+		if (!v.bPending) then
+			finished[#finished + 1] = v
+		end
 	end
 
-	if (text:sub(position + 1) != lastText:sub(position)) then return end
+	self:SetSuggestions(finished)
 
-	local typed = text:sub(1, position)
-
-	if (!typed:find(SEPARATORS) and !typed:find("%.%.$")) then return end
-
-	local newText, difference, word = self:CorrectWordBefore(text, position)
-
-	if (!newText) then return end
-
-	local caret = position + difference
-
-	self.lastFix = {
-		word = word,
-		text = text,
-		caret = position,
-		undoText = newText:sub(1, caret - 1) .. newText:sub(caret + 1)
-	}
-
-	SetEntryText(entry, newText, caret)
+	if (#finished != #corrections) then
+		timer.Create("ixAutocorrectPending", PENDING_DELAY, 1, function()
+			self:SetSuggestions(corrections)
+		end)
+	end
 end
 
--- The last word usually has nothing typed after it, so it's fixed when the message is sent.
+-- Applies everything that can be fixed. Returns true if anything changed.
+function PLUGIN:AcceptSuggestions(chatPanel)
+	if (!self:IsAutocorrectEnabled()) then return false end
+
+	local entry = chatPanel.entry
+	local text = entry:GetText()
+	local corrections = self:GetCorrections(text)
+
+	if (#corrections == 0) then return false end
+
+	local caret = entry:GetCaretPos()
+	local caretByte = caret > 0 and #text:utf8sub(1, caret) or 0
+	local newText, newCaret = self:ApplyCorrections(text, corrections, caretByte)
+
+	entry:SetText(newText)
+	entry:SetCaretPos(newText:sub(1, newCaret):utf8len())
+
+	-- SetText doesn't call this by itself. It also updates the suggestions.
+	chatPanel:OnTextChanged(newText)
+
+	return true
+end
+
 function PLUGIN:ChatboxCreated()
-	local entry = ix.gui.chat.entry
-	local OnEnter = entry.OnEnter
+	local chatPanel = ix.gui.chat
+	local entry = chatPanel.entry
 
-	entry.OnEnter = function(panel, ...)
-		if (self:IsAutocorrectEnabled()) then
-			local text = panel:GetText()
-			local newText = self:CorrectWordBefore(text, #text)
+	local bar = chatPanel:Add("ixAutocorrectBar")
+	bar:SetZPos(3) -- above the text entry and the command preview
+	bar:Dock(BOTTOM)
+	bar:DockMargin(4, 0, 4, 4)
+	bar:SetTall(entry:GetTall())
 
-			if (newText) then
-				SetEntryText(panel, newText, #newText)
-			end
+	chatPanel.autocorrectBar = bar
+
+	local OnKeyCodeTyped = entry.OnKeyCodeTyped
+
+	entry.OnKeyCodeTyped = function(panel, key, ...)
+		-- There are never any suggestions while a command name is being typed, so tab still goes through the command list.
+		if (key == KEY_TAB and self:AcceptSuggestions(chatPanel)) then
+			return true
 		end
 
-		return OnEnter(panel, ...)
+		return OnKeyCodeTyped(panel, key, ...)
 	end
+end
+
+function PLUGIN:StartChat()
+	self:UpdateNames()
 end
 
 function PLUGIN:FinishChat()
-	self.ignoredWords = {}
-	self.lastText = ""
-	self.lastFix = nil
+	self.guesses = {}
+	timer.Remove("ixAutocorrectPending")
+	self:SetSuggestions({})
 end

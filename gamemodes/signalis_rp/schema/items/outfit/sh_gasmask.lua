@@ -4,6 +4,7 @@ ITEM.description = "A gasmask that protects the wearer from harmful gases."
 ITEM.category = "Clothing"
 ITEM.model = "models/gasmask/gasmask.mdl"
 ITEM.outfitCategory = "mask"
+ITEM.rotfrontGroups = {["Mask"] = 1}
 
 ITEM.bodyGroups = {
 	["gasmask"] = 1

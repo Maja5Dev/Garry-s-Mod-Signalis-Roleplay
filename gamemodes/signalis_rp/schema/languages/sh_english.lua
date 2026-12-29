@@ -78,6 +78,10 @@ LANGUAGE = {
 	deathVitalsReplika = "UNIT NOT FUNCTIONAL // PERSONA: NO SIGNAL",
 	deathPromise = "REMEMBER OUR PROMISE",
 
+	-- character creation
+	charHair = "Hair",
+	charOutfit = "Clothing",
+
 	EditName = "Edit Name",
 	UpdateIssueDate = "Update Issue Date",
 }

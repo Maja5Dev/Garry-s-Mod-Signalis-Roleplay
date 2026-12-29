@@ -4,6 +4,7 @@ ITEM.description = "Face-covering mask for STAR units."
 ITEM.category = "Clothing"
 ITEM.model = "models/eternalis/items/equipment/star_mask.mdl"
 ITEM.outfitCategory = "mask"
+ITEM.rotfrontGroups = {["Mask"] = 2}
 
 ITEM.bodyGroups = {
 	["mask"] = 1

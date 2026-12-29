@@ -18,6 +18,15 @@ CLASS.models = {
         bodygroups = "01",
 	}
 }
+
+-- the normal hair, then longer and fluffier step by step
+ix.class.AddOutfit(CLASS.models, {
+	mdl = "models/rotfront/kncr.mdl",
+	hullMins = Vector(-16, -16, 0),
+	hullMaxs = Vector(16, 16, 82),
+	gender = "female"
+}, {}, 5)
+
 CLASS.health = 135 -- they are a bit more robust
 CLASS.physical_damage_taken = 0.87 -- replikas take less physical damage by default
 CLASS.bullet_damage_taken = 0.72 -- replikas take less bullet damage by default

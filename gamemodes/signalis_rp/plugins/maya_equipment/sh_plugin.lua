@@ -34,7 +34,7 @@ ix.lang.AddTable("english", {
 	equipmentRadio = "Radio",
 	equipmentRadioDesc = "A walkie talkie or another handheld radio.",
 	equipmentKeys = "Keyring",
-	equipmentKeysDesc = "Keys and key cards.",
+	equipmentKeysDesc = "A key or key card.",
 	equipmentKeysPut = "Put on keyring",
 	equipmentKeysTake = "Take off keyring",
 	equipmentPocketLeft = "Pocket L",
@@ -46,6 +46,8 @@ ix.lang.AddTable("english", {
 -- and deletes worn items like all others. Items are saved with the position of their slot, so new slots go at the end.
 local CELL = 8
 local COLUMNS = 5
+-- there used to be more slots, and Helix doesn't load items that are saved outside of the inventory
+local MIN_ROWS = 5
 
 local MAX_POCKET_SPACE = 2
 
@@ -59,7 +61,6 @@ end
 -- box: where its box is in the drawing of the menu (materials/ui/equipment/menu_*.png), as x, y, width, height in its pixels
 -- bWorn: items in here are equipped, other slots just hold them
 -- bReplika: only for Replikas
--- bCell: a small box without its own name
 ix.equipment.slots = {
 	{name = "head", phrase = "equipmentHead", icon = "head", box = {6, 26, 58, 56}, bWorn = true},
 	{name = "face", phrase = "equipmentFace", icon = "face", box = {236, 26, 58, 56}, bWorn = true},
@@ -76,16 +77,9 @@ ix.equipment.slots = {
 	{name = "pocketRight", phrase = "equipmentPocketRight", description = "equipmentPocketDesc", icon = "pocket",
 		box = {236, 218, 58, 56}, Accepts = AcceptsPocket},
 	{name = "id", phrase = "equipmentId", icon = "id", box = {96, 318, 64, 56}, bWorn = true},
-	{name = "radio", phrase = "equipmentRadio", icon = "radio", box = {6, 384, 84, 75}, bWorn = true}
+	{name = "radio", phrase = "equipmentRadio", icon = "radio", box = {6, 384, 72, 56}, bWorn = true},
+	{name = "keys", phrase = "equipmentKeys", icon = "key", box = {84, 384, 40, 43}, bWorn = true}
 }
-
--- the keyring holds many keys, each one has its own slot
-local KEY_COLUMNS, KEY_ROWS, KEY_SIZE = 6, 2, 32
-
-for i = 0, KEY_COLUMNS * KEY_ROWS - 1 do
-	table.insert(ix.equipment.slots, {name = "keys", phrase = "equipmentKeys", icon = "key", bWorn = true, bCell = true,
-		box = {99 + i % KEY_COLUMNS * KEY_SIZE, 393 + math.floor(i / KEY_COLUMNS) * KEY_SIZE, KEY_SIZE, KEY_SIZE}})
-end
 
 for i, slot in ipairs(ix.equipment.slots) do
 	slot.index = i
@@ -93,7 +87,8 @@ for i, slot in ipairs(ix.equipment.slots) do
 	slot.y = math.floor((i - 1) / COLUMNS) * CELL + 1
 end
 
-ix.inventory.Register("equipment", COLUMNS * CELL, math.ceil(#ix.equipment.slots / COLUMNS) * CELL)
+ix.inventory.Register("equipment", COLUMNS * CELL,
+	math.max(math.ceil(#ix.equipment.slots / COLUMNS), MIN_ROWS) * CELL)
 
 local OUTFIT_SLOTS = {
 	hat = "head",

@@ -202,3 +202,35 @@ ix.anim.SetModelClass("models/citric/signalis_ariane/ariane_pm.mdl", "gestalt")
 ix.anim.SetModelClass("models/voxaid/isa/isa_pm.mdl", "gestalt")
 ix.anim.SetModelClass("models/male/m_geshtalt.mdl", "gestalt")
 ix.anim.SetModelClass("models/female/f_geshtalt.mdl", "gestalt")
+
+-- the Rotfront models from signalis_content. Without this they get the animations of citizens and T-pose when walking
+for _, name in ipairs({
+	"lstr", "adlr", "arar", "eulr", "klbr", "star", "stcr", "mnhr", "fklr", "kncr", "abtr", "sglr", "tubr",
+	"wrnr", "sptr", "alkr", "habr", "tblr", "shbr", "hasr", "krhr", "swnr", "stcr_171", "stcr_614", "shortwave",
+	"disir", "adda", "atra", "anna", "kasr", "mnhr_bare", "lstr_spezial", "arar_spezial", "lstr_649", "lstr_941",
+	"ir", "sera", "sora", "phobos", "saturn", "star_corrupted", "stcr_corrupted", "nat_commissar", "nat_star",
+	"nat_stcr", "alf_lstr", "alf_klbr", "alf_tunneler", "choir_conductor", "choir_cantor", "choir_thrall_star",
+	"duke_guard_m", "duke_guard_f", "vance_mnhr", "vance_shbr", "vult_crew", "vult_hasr", "paint_lstr"
+}) do
+	ix.anim.SetModelClass("models/rotfront/" .. name .. ".mdl", "replika")
+end
+
+-- men don't have the pistol animations that gestalts use
+for _, name in ipairs({
+	"alf_fighter_m", "choir_cultist_m", "choir_thrall", "duke_vanekestrel", "empire_soldier", "gestalt_m", "gestalt_civilian_m",
+	"gestalt_officer_m", "gestalt_worker_m", "heavy_exo_m", "nat_guard_m", "ocelot", "richter", "soldier", "sorrow",
+	"imp_gestalt_m", "imp_civilian_m", "imp_worker_m", "imp_soldier_m", "imp_officer_m",
+	"paint_gestalt_m", "paint_soldier", "vance_admiral", "vance_marine_m", "vult_raider_m"
+}) do
+	ix.anim.SetModelClass("models/rotfront/" .. name .. ".mdl", "replika")
+end
+
+for _, name in ipairs({
+	"gestalt_f", "isa", "ariane", "alina", "gestalt_officer_f", "gestalt_civilian_f", "gestalt_worker_f", "gestalt_mechanic_f", "adele",
+	"facilitator", "ulrike", "ilana", "sandra", "wugr", "artemiy", "dilana", "ersel", "helga", "minami",
+	"mae", "odilia", "augustina", "somin", "wizefa", "matilda", "sarita", "nat_guard_f", "alf_fighter_f",
+	"imp_gestalt_f", "imp_civilian_f", "imp_worker_f", "imp_soldier_f", "imp_officer_f",
+	"choir_cultist_f", "duke_courtier", "vance_marine_f", "vult_solis", "vult_raider_f", "paint_matilda"
+}) do
+	ix.anim.SetModelClass("models/rotfront/" .. name .. ".mdl", "gestalt")
+end

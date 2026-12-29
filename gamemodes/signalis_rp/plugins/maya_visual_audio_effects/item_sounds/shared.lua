@@ -10,6 +10,8 @@ PLUGIN.sounds = {
 	put = {INTERACT .. "item_put.wav"},
 	metalTake = {"eternalis/environment/mechanics/metal/take.wav"},
 	metalDrop = {"eternalis/environment/mechanics/metal/drop.wav"},
+	ammoTake = {"items/ammo_pickup.wav"},
+	medicalTake = {"items/smallmedkit1.wav"},
 	cardTake = {INTERACT .. "card_remove.wav"},
 	cardDrop = {
 		"eternalis/environment/mechanics/card/put_card_01.wav",
@@ -48,7 +50,8 @@ PLUGIN.uiSounds = {
 PLUGIN.transferSounds = {
 	default = {take = "lift", drop = "put"},
 	base_weapons = {take = "metalTake", drop = "metalDrop"},
-	base_ammo = {take = "metalTake", drop = "metalDrop"},
+	base_ammo = {take = "ammoTake", drop = "metalDrop"},
+	base_medical = {take = "medicalTake", drop = "put"},
 	base_tools = {take = "metalTake", drop = "metalDrop"},
 	base_technical = {take = "metalTake", drop = "metalDrop"},
 	base_keys = {take = "metalTake", drop = "metalDrop"},

@@ -4,6 +4,7 @@ ITEM.description = "A pilotka hat."
 ITEM.category = "Clothing"
 ITEM.model = "models/eternalis/items/equipment/pilotka_hat.mdl"
 ITEM.outfitCategory = "hat"
+ITEM.rotfrontGroups = {["Headgear"] = 1}
 
 ITEM.bodyGroups = function(item, client)
     local character = client:GetCharacter()

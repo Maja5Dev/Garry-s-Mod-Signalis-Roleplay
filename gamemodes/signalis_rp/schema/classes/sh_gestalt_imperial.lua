@@ -11,6 +11,35 @@ CLASS.models = {
 		gender = "female"
     },
 }
+-- the generic models all have the same hairstyles, collected from every other model
+local HAIRS = 57
+
+local function AddOutfit(gender, model, groups, hairs)
+	ix.class.AddOutfit(CLASS.models, {
+		mdl = model,
+		hullMins = Vector(-10, -10, 0),
+		hullMaxs = Vector(10, 10, 70),
+		skin = "0",
+		gender = gender
+	}, groups, hairs)
+end
+
+-- black and amber uniform
+AddOutfit("female", "models/rotfront/imp_gestalt_f.mdl", {}, HAIRS)
+AddOutfit("male", "models/rotfront/imp_gestalt_m.mdl", {}, HAIRS)
+
+-- civilian and work clothes in black, brown, gray and navy
+for body = 0, 3 do
+	AddOutfit("female", "models/rotfront/imp_civilian_f.mdl", {[0] = body}, HAIRS)
+	AddOutfit("female", "models/rotfront/imp_worker_f.mdl", {[0] = body}, HAIRS)
+	AddOutfit("male", "models/rotfront/imp_worker_m.mdl", {[0] = body}, HAIRS)
+end
+
+-- 4 to 7 are the same suits with a long coat
+for body = 0, 7 do
+	AddOutfit("male", "models/rotfront/imp_civilian_m.mdl", {[0] = body}, HAIRS)
+end
+
 CLASS.health = 75 -- amount of health the player has
 CLASS.physical_damage_taken = 1 --  multiplier of how much damage the player receives from fall damage, prop damage, physical/melee attacks
 CLASS.bullet_damage_taken = 1 --  multiplier of how much damage the player receives from bullet damage

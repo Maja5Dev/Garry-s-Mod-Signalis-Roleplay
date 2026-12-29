@@ -50,6 +50,13 @@ CLASS.models = {
         canUse = function(ply) return ply:IsStaff() end
 	},
 }
+
+-- the normal hair, then longer and fluffier step by step
+ix.class.AddOutfit(CLASS.models, {
+	mdl = "models/rotfront/eulr.mdl",
+	gender = "female"
+}, {[2] = 1}, 5)
+
 CLASS.health = 100
 CLASS.physical_damage_taken = 0.9
 CLASS.bullet_damage_taken = 0.75

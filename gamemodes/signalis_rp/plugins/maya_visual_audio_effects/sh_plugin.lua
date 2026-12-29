@@ -7,8 +7,14 @@ PLUGIN.description = "Many different visual and audio effects"
 ix.util.Include("bullet_light/shared.lua")
 ix.util.Include("bullet_light/sv_init.lua")
 
+ix.util.Include("color_grading/shared.lua")
+ix.util.Include("color_grading/cl_init.lua")
+
 ix.util.Include("dynamic_light/shared.lua")
 ix.util.Include("dynamic_light/cl_init.lua")
+
+ix.util.Include("gear_sounds/shared.lua")
+ix.util.Include("gear_sounds/sv_init.lua")
 
 ix.util.Include("item_sounds/shared.lua")
 ix.util.Include("item_sounds/cl_init.lua")
@@ -39,6 +45,9 @@ ix.util.Include("stamina/shared.lua")
 ix.util.Include("stamina/cl_init.lua")
 
 ix.util.Include("ui_sounds/cl_init.lua")
+
+ix.util.Include("view_impact/shared.lua")
+ix.util.Include("view_impact/cl_init.lua")
 
 ix.util.Include("view_sway/shared.lua")
 ix.util.Include("view_sway/cl_init.lua")

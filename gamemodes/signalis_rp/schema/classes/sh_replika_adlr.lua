@@ -17,6 +17,15 @@ CLASS.models = {
 		gender = "male"
 	}
 }
+
+-- the normal hair, then longer and fluffier step by step
+ix.class.AddOutfit(CLASS.models, {
+	mdl = "models/rotfront/adlr.mdl",
+	hullMins = Vector(-11, -11, 0),
+	hullMaxs = Vector(11, 11, 73),
+	gender = "male"
+}, {}, 5)
+
 CLASS.health = 110
 CLASS.physical_damage_taken = 0.82 -- titanium skeleton makes them a bit stronger
 CLASS.bullet_damage_taken = 0.72 -- titanium skeleton makes them a bit stronger

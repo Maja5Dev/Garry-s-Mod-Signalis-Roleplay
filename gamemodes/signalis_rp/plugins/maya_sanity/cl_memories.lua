@@ -98,6 +98,10 @@ local function createFace(model, skin, bodygroups)
 
 	if isstring(bodygroups) then
 		face:SetBodyGroups(bodygroups)
+	elseif istable(bodygroups) then
+		for index, value in pairs(bodygroups) do
+			face:SetBodygroup(index, value)
+		end
 	elseif bodygroups then
 		for _, group in ipairs(bodygroups:GetBodyGroups()) do
 			face:SetBodygroup(group.id, bodygroups:GetBodygroup(group.id))

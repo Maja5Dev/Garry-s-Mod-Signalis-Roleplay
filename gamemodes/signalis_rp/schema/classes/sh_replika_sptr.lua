@@ -17,6 +17,15 @@ CLASS.models = {
 		gender = "female"
 	}
 }
+
+-- the two hairs of the SPTR, then the first one longer and fluffier step by step
+ix.class.AddOutfit(CLASS.models, {
+	mdl = "models/rotfront/sptr.mdl",
+	hullMins = Vector(-10, -10, 0),
+	hullMaxs = Vector(10, 10, 60),
+	gender = "female"
+}, {}, 6)
+
 CLASS.health = 110
 CLASS.physical_damage_taken = 0.9
 CLASS.bullet_damage_taken = 0.8

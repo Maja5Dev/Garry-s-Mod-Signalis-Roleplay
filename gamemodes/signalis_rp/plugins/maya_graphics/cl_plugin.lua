@@ -199,44 +199,12 @@ end
 
 -- how bright something has to be before it bleeds
 local BLOOM_DARKEN = 0.55
-local ADAPTATION_SPEED = 0.7
-
-local colorModify = {
-	["$pp_colour_addr"] = 0,
-	["$pp_colour_addg"] = 0,
-	["$pp_colour_addb"] = 0,
-	["$pp_colour_brightness"] = 0,
-	["$pp_colour_colour"] = 1,
-	["$pp_colour_mulr"] = 0,
-	["$pp_colour_mulg"] = 0,
-	["$pp_colour_mulb"] = 0
-}
-
-local eyes -- how much light they're used to
-
--- It always goes back to normal after a few seconds, so nobody can see more in the dark than they should
-local function drawAdaptation()
-	local color = render.GetLightColor(EyePos())
-	local light = math.min(math.sqrt((color.x + color.y + color.z) / 3), 1)
-
-	eyes = Lerp(math.min(FrameTime() * ADAPTATION_SPEED, 1), eyes or light, light)
-
-	local difference = light - eyes
-	if math.abs(difference) < 0.02 then return end
-
-	colorModify["$pp_colour_contrast"] = 1 + math.Clamp(difference * 0.5, -0.25, 0.35)
-	DrawColorModify(colorModify)
-end
 
 -- before the pixelation, so the bloom gets pixels like everything else
 function PLUGIN:PrePixelationEffect()
 	if !self:IsEnabled() then return end
 
-	if ix.option.Get("graphicsAdaptation", true) then
-		drawAdaptation()
-	end
-
-	local bloom = ix.option.Get("graphicsBloom", 1)
+	local bloom = ix.option.Get("graphicsBloom", 1) * self:DrawEyes()
 
 	if bloom > 0 then
 		DrawBloom(BLOOM_DARKEN, bloom, 6, 6, 2, 1, 1, 1, 1)

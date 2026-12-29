@@ -90,9 +90,26 @@ local function FillSlots(client, character)
 	end
 end
 
+-- Items in a slot that doesn't exist anymore, the keyring used to hold more keys
+local function EmptyOldSlots(client, character)
+	for _, item in pairs(ix.equipment.GetInventory(character):ixBaseGetItems(true)) do
+		if (ix.equipment.GetSlot(item)) then continue end
+
+		local slot = ix.equipment.FindSlot(client, item)
+
+		-- without space it stays there until the next time
+		if (slot) then
+			ix.equipment.Place(client, item, slot)
+		else
+			ix.equipment.MoveToInventory(client, item)
+		end
+	end
+end
+
 -- Not earlier, the client expects the main inventory to arrive first
 function PLUGIN:PlayerLoadedCharacter(client, character)
 	if (ix.equipment.GetInventory(character)) then
+		EmptyOldSlots(client, character)
 		FillSlots(client, character)
 		return
 	end

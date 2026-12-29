@@ -4,6 +4,7 @@ ITEM.description = "Helmet that protects the head from injury due to falling obj
 ITEM.category = "Clothing"
 ITEM.model = "models/tier2/tier2.mdl"
 ITEM.outfitCategory = "hat"
+ITEM.rotfrontGroups = {["Headgear"] = 3}
 
 ITEM.bodyGroups = {
 	["helmet"] = 2
