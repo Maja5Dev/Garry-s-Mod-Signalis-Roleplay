@@ -2,6 +2,15 @@
 local PLUGIN = PLUGIN
 PLUGIN.meta = PLUGIN.meta or {}
 
+-- broken tools don't count, see the item condition plugin
+local function FindTool(inventory, uniqueID)
+	if (ix.condition) then
+		return ix.condition.FindItem(inventory, uniqueID)
+	end
+
+	return inventory:HasItem(uniqueID)
+end
+
 local RECIPE = PLUGIN.meta.recipe or {}
 RECIPE.__index = RECIPE
 RECIPE.name = "undefined"
@@ -112,7 +121,7 @@ function RECIPE:OnCanCraft(client)
 	end
 
 	for _, uniqueID in pairs(self.tools or {}) do
-		if (!inventory:HasItem(uniqueID)) then
+		if (!FindTool(inventory, uniqueID)) then
 			local itemTable = ix.item.Get(uniqueID)
 			bHasTools = false
 
@@ -171,6 +180,16 @@ if (SERVER) then
 
 						removedItems[uniqueID] = amountRemoved + 1
 					end
+				end
+			end
+		end
+
+		if (ix.condition) then
+			for _, uniqueID in pairs(self.tools or {}) do
+				local tool = FindTool(inventory, uniqueID)
+
+				if (tool) then
+					ix.condition.WearTool(tool)
 				end
 			end
 		end

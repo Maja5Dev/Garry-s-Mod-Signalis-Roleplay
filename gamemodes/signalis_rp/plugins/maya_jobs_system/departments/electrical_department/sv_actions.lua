@@ -14,7 +14,14 @@ local REACTOR_REPAIR = 25
 local SPLICE_LENGTH = 2
 
 local function GetItem(client, uniqueID)
-	return client:GetCharacter():GetInventory():HasItem(uniqueID)
+	local inventory = client:GetCharacter():GetInventory()
+
+	-- broken tools don't count
+	if (ix.condition) then
+		return ix.condition.FindItem(inventory, uniqueID)
+	end
+
+	return inventory:HasItem(uniqueID)
 end
 
 local function NeedItem(client, uniqueID)
@@ -22,6 +29,8 @@ local function NeedItem(client, uniqueID)
 
 	if (!item) then
 		client:NotifyLocalized("powerNeedItem", ix.item.list[uniqueID].name)
+	elseif (client.ixNeededItems) then
+		client.ixNeededItems[item] = true
 	end
 
 	return item
@@ -41,13 +50,26 @@ local function DoTimed(client, entity, phrase, time, Check, OnDone, bQuiet)
 	client:DoStaredAction(entity, function()
 		client.ixElectricalBusy = nil
 
+		-- the tools it needed wear down a bit
+		client.ixNeededItems = {}
+
 		if (client:GetCharacter() and Check()) then
+			local needed = client.ixNeededItems
+
 			OnDone()
+
+			for item in pairs(needed) do
+				if (ix.condition and ix.item.instances[item.id]) then
+					ix.condition.WearTool(item)
+				end
+			end
 
 			if (!bQuiet) then
 				entity:EmitSound(DONE_SOUND, 65)
 			end
 		end
+
+		client.ixNeededItems = nil
 	end, time, function()
 		if (IsValid(client)) then
 			client.ixElectricalBusy = nil
