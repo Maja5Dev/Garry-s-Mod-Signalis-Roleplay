@@ -456,7 +456,7 @@ function SKIN:PaintMenuBackground(panel, w, h, fraction)
 
 	draw.SimpleText(bReplika and "REPLIKA-BETRIEBSSYSTEM" or "PERSONALAKTE", "ixSignalisSmall", x, y,
 		Color(LINE.r, LINE.g, LINE.b, fraction * 255), TEXT_ALIGN_RIGHT, TEXT_ALIGN_BOTTOM)
-	draw.SimpleText(ix.config.Get("facilityShortName", "S23") .. " // " .. ix.date.GetFormatted("%H:%M"), "ixSignalisSmall", x, y - 18,
+	draw.SimpleText(ix.config.Get("facilityShortName", "S23") .. " // " .. ix.date.GetFormatted("%H:%M"), "ixSignalisSmall", x, y - ix.util.UIScale(18),
 		Color(LINE.r, LINE.g, LINE.b, fraction * 255), TEXT_ALIGN_RIGHT, TEXT_ALIGN_BOTTOM)
 end
 
@@ -681,17 +681,19 @@ end
 -- Bahnschrift is the same DIN lettering as the signs of the game and comes with Windows. The configs are only the defaults,
 -- other fonts picked in the config menu still work.
 function Schema:LoadFonts(font, genericFont)
-	-- Helix would create its fonts after this and replace the ones below
-	gmod.GetGamemode():LoadFonts(font, genericFont)
+	ix.util.CreateScaledFonts(function()
+		-- Helix would create its fonts after this and replace the ones below
+		gmod.GetGamemode():LoadFonts(font, genericFont)
 
-	surface.CreateFont("ixMenuButtonFont", {font = font, size = ScreenScale(13), extended = true, weight = 400})
-	surface.CreateFont("ixMenuButtonFontSmall", {font = font, size = ScreenScale(9), extended = true, weight = 400})
-	surface.CreateFont("ixMenuButtonFontThick", {font = font, size = ScreenScale(13), extended = true, weight = 700})
-	surface.CreateFont("ixMenuButtonLabelFont", {font = font, size = 28, extended = true, weight = 400})
-	surface.CreateFont("ixMenuButtonHugeFont", {font = font, size = ScreenScale(26), extended = true, weight = 400})
+		surface.CreateFont("ixMenuButtonFont", {font = font, size = ScreenScale(13), extended = true, weight = 400})
+		surface.CreateFont("ixMenuButtonFontSmall", {font = font, size = ScreenScale(9), extended = true, weight = 400})
+		surface.CreateFont("ixMenuButtonFontThick", {font = font, size = ScreenScale(13), extended = true, weight = 700})
+		surface.CreateFont("ixMenuButtonLabelFont", {font = font, size = 28, extended = true, weight = 400})
+		surface.CreateFont("ixMenuButtonHugeFont", {font = font, size = ScreenScale(26), extended = true, weight = 400})
 
-	surface.CreateFont("ixSignalisSmall", {font = "Lucida Console", size = 16, extended = true, antialias = false, weight = 800})
-	surface.CreateFont("ixSignalisMedium", {font = font, size = 24, extended = true, weight = 600})
+		surface.CreateFont("ixSignalisSmall", {font = "Lucida Console", size = 16, extended = true, antialias = false, weight = 800})
+		surface.CreateFont("ixSignalisMedium", {font = font, size = 24, extended = true, weight = 600})
+	end)
 
 	return true
 end
@@ -735,5 +737,9 @@ function Schema:OnCharacterMenuCreated(panel)
 		ui.DrawScanlines(0, 0, w, h, 60)
 	end
 end
+
+-- The workshop addon "SIGNALIS Inventory Themed Spawnmenu" forces its own skin on every panel. That skin has none of the Helix
+-- fonts and colours, so the character menu would error while it is being created.
+hook.Remove("ForceDermaSkin", "skinforcehook")
 
 derma.RefreshSkins()

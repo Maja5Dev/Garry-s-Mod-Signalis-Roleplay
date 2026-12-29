@@ -94,7 +94,7 @@ if (CLIENT) then
 		surface.SetDrawColor(color)
 
 		for x = 0, filled - 1, 6 do
-			surface.DrawRect(4 + x, 4, math.min(4, filled - x), 16)
+			surface.DrawRect(4 + x, 4, math.min(4, filled - x), ix.util.UIScale(24) - 8)
 		end
 	end
 
@@ -160,23 +160,25 @@ if (CLIENT) then
 
 				local w, h = panel:GetSize()
 
-				panel:SetTall(h + 24)
+				local barHeight = ix.util.UIScale(24)
+
+				panel:SetTall(h + barHeight)
 
 				w = w - 10
 
 				local weight = panel:Add("DPanel")
 					weight:SetPos(5, h - 4)
-					weight:SetSize(w, 24)
+					weight:SetSize(w, barHeight)
 					weight.Paint = function(self, w, h)
 						Schema.ui.DrawBox(0, 0, w, h, Schema.ui.black, Schema.ui.line, 6)
 					end
 					local bar = weight:Add("DPanel")
-						bar:SetSize(w, 24)
+						bar:SetSize(w, barHeight)
 						bar.Paint = function(self)
 							drawSegments(math.min(carry / maxWeight, 1), w, color)
 						end
 					local barO = weight:Add("DPanel")
-						barO:SetSize(w, 24)
+						barO:SetSize(w, barHeight)
 						barO.Paint = function(self)
 							-- blinks, because it slows you down
 							if (carry > maxWeight and RealTime() % 1 < 0.6) then
@@ -184,7 +186,8 @@ if (CLIENT) then
 							end
 						end
 					local barT = weight:Add("DLabel")
-						barT:SetSize(w, 24)
+						barT:SetSize(w, barHeight)
+						barT:SetFont("ixSmallFont")
 						barT:SetContentAlignment(5)
 						barT:SetTextColor(Schema.ui.white)
 						barT:SetExpensiveShadow(1, color_black)
