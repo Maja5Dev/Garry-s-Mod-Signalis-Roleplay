@@ -1,6 +1,6 @@
 
 ITEM.name = "LSTR Armor"
-ITEM.description = "Bullet-Resistant Armor Plating."
+ITEM.description = "White and sky blue segmented armor with streamlined flank vents, aerodynamic fins, and bullet-resistant ceramic plating beneath the surface and shoulder pads."
 ITEM.category = "Clothing"
 ITEM.model = "models/eternalis/items/equipment/lstr_armor.mdl"
 ITEM.outfitCategory = "body"

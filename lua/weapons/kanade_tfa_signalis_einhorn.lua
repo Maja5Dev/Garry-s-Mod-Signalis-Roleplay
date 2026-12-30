@@ -17,7 +17,7 @@ SWEP.AutoSwitchFrom		= true		-- Auto switch from if you pick up a better weapon
 SWEP.Weight				= 60			-- This controls how "good" the weapon is for autopickup.
 
 --[[WEAPON HANDLING]]--
-SWEP.Primary.Sound = Sound("TFA_L4D2.RHINO.1") -- This is the sound of the weapon, when you shoot.
+SWEP.Primary.Sound = Sound("eternalis/environment/weapons/revolver/revolver_shot_01.wav") -- This is the sound of the weapon, when you shoot.
 SWEP.Primary.PenetrationMultiplier = 1 --Change the amount of something this gun can penetrate through
 SWEP.Primary.Damage = 50 -- Damage, in standard damage points.
 SWEP.Primary.DamageTypeHandled = true --true will handle damagetype in base

@@ -1,6 +1,6 @@
 
 ITEM.name = "STAR Armor"
-ITEM.description = "Bullet-Resistant Armor Plating."
+ITEM.description = "Armor clad in high tensile polyethylene and reinforced with bullet-resistant ceramic plating, a matte black segmented cuirass over extended leg plating."
 ITEM.category = "Clothing"
 ITEM.model = "models/eternalis/items/equipment/star_armor.mdl"
 ITEM.outfitCategory = "body"

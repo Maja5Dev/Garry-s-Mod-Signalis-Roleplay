@@ -42,7 +42,7 @@ SWEP.Offset = { --Procedural world model animation, defaulted for CS:S purposes.
 }
 
 --[Gun Related]--
-SWEP.Primary.Sound = "weapon_bo3_olympia.fire"
+SWEP.Primary.Sound = "eternalis/environment/weapons/ar/ar_shot_01.wav"
 SWEP.Primary.SilencedSound = "weapon_bo3_olympia.fire_supp"
 SWEP.Primary.SoundEchoTable = {
 	[0] = Sound("weapon_bo3_shotgun.TailInside"),

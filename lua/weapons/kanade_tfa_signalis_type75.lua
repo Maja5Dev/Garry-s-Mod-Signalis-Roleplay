@@ -42,7 +42,7 @@ SWEP.Offset = { --Procedural world model animation, defaulted for CS:S purposes.
 }
 
 --[Gun Related]--
-SWEP.Primary.Sound = "weapon_bo3_1911.fire"
+SWEP.Primary.Sound = "eternalis/environment/weapons/pistol/pistol_shot_01.wav"
 SWEP.Primary.SilencedSound = "weapon_bo3_1911.fire_sup"
 SWEP.Primary.SoundEchoTable = {
 	[0] = Sound("Weapon_BO3_pistols.TailInside"),
@@ -274,43 +274,43 @@ SWEP.EventTable = {
 { ["time"] = 30 / 30, ["type"] = "sound", ["value"] = Sound("weapon_bo3_1911.slide_forward") },
 },
 [ACT_VM_RELOAD] = {
-{ ["time"] = 10 / 30, ["type"] = "sound", ["value"] = Sound("weapon_bo3_1911.mag_out") },
-{ ["time"] = 20 / 30, ["type"] = "sound", ["value"] = Sound("weapon_bo3_1911.mag_in") },
+{ ["time"] = 10 / 30, ["type"] = "sound", ["value"] = Sound("eternalis/environment/weapons/pistol/pistol_mag_out.wav") },
+{ ["time"] = 20 / 30, ["type"] = "sound", ["value"] = Sound("eternalis/environment/weapons/pistol/pistol_mag_in.wav") },
 },
 [ACT_VM_RELOAD_EMPTY] = {
-{ ["time"] = 10 / 30, ["type"] = "sound", ["value"] = Sound("weapon_bo3_1911.mag_out") },
-{ ["time"] = 20 / 30, ["type"] = "sound", ["value"] = Sound("weapon_bo3_1911.mag_in") },
+{ ["time"] = 10 / 30, ["type"] = "sound", ["value"] = Sound("eternalis/environment/weapons/pistol/pistol_mag_out.wav") },
+{ ["time"] = 20 / 30, ["type"] = "sound", ["value"] = Sound("eternalis/environment/weapons/pistol/pistol_mag_in.wav") },
 { ["time"] = 37 / 30, ["type"] = "sound", ["value"] = Sound("weapon_bo3_1911.slide_back") },
 { ["time"] = 41 / 30, ["type"] = "sound", ["value"] = Sound("weapon_bo3_1911.slide_forward") },
 },
 --[Extmag]--
 ["reload_extmag"] = {
-{ ["time"] = 10 / 30, ["type"] = "sound", ["value"] = Sound("weapon_bo3_1911.mag_out") },
-{ ["time"] = 20 / 30, ["type"] = "sound", ["value"] = Sound("weapon_bo3_1911.mag_in") },
+{ ["time"] = 10 / 30, ["type"] = "sound", ["value"] = Sound("eternalis/environment/weapons/pistol/pistol_mag_out.wav") },
+{ ["time"] = 20 / 30, ["type"] = "sound", ["value"] = Sound("eternalis/environment/weapons/pistol/pistol_mag_in.wav") },
 },
 ["reload_empty_extmag"] = {
-{ ["time"] = 10 / 30, ["type"] = "sound", ["value"] = Sound("weapon_bo3_1911.mag_out") },
-{ ["time"] = 20 / 30, ["type"] = "sound", ["value"] = Sound("weapon_bo3_1911.mag_in") },
+{ ["time"] = 10 / 30, ["type"] = "sound", ["value"] = Sound("eternalis/environment/weapons/pistol/pistol_mag_out.wav") },
+{ ["time"] = 20 / 30, ["type"] = "sound", ["value"] = Sound("eternalis/environment/weapons/pistol/pistol_mag_in.wav") },
 { ["time"] = 37 / 30, ["type"] = "sound", ["value"] = Sound("weapon_bo3_1911.slide_back") },
 { ["time"] = 41 / 30, ["type"] = "sound", ["value"] = Sound("weapon_bo3_1911.slide_forward") },
 },
 --[Fastmag]--
 ["reload_fast"] = {
-{ ["time"] = 10 / 45, ["type"] = "sound", ["value"] = Sound("weapon_bo3_1911.mag_out") },
-{ ["time"] = 20 / 45, ["type"] = "sound", ["value"] = Sound("weapon_bo3_1911.mag_in") },
+{ ["time"] = 10 / 45, ["type"] = "sound", ["value"] = Sound("eternalis/environment/weapons/pistol/pistol_mag_out.wav") },
+{ ["time"] = 20 / 45, ["type"] = "sound", ["value"] = Sound("eternalis/environment/weapons/pistol/pistol_mag_in.wav") },
 },
 ["reload_empty_fast"] = {
-{ ["time"] = 10 / 45, ["type"] = "sound", ["value"] = Sound("weapon_bo3_1911.mag_out") },
-{ ["time"] = 20 / 45, ["type"] = "sound", ["value"] = Sound("weapon_bo3_1911.mag_in") },
+{ ["time"] = 10 / 45, ["type"] = "sound", ["value"] = Sound("eternalis/environment/weapons/pistol/pistol_mag_out.wav") },
+{ ["time"] = 20 / 45, ["type"] = "sound", ["value"] = Sound("eternalis/environment/weapons/pistol/pistol_mag_in.wav") },
 { ["time"] = 35 / 45, ["type"] = "sound", ["value"] = Sound("weapon_bo3_pistols.hammer") },
 },
 ["reload_fast_extmag"] = {
-{ ["time"] = 10 / 45, ["type"] = "sound", ["value"] = Sound("weapon_bo3_1911.mag_out") },
-{ ["time"] = 20 / 45, ["type"] = "sound", ["value"] = Sound("weapon_bo3_1911.mag_in") },
+{ ["time"] = 10 / 45, ["type"] = "sound", ["value"] = Sound("eternalis/environment/weapons/pistol/pistol_mag_out.wav") },
+{ ["time"] = 20 / 45, ["type"] = "sound", ["value"] = Sound("eternalis/environment/weapons/pistol/pistol_mag_in.wav") },
 },
 ["reload_empty_fast_extmag"] = {
-{ ["time"] = 10 / 45, ["type"] = "sound", ["value"] = Sound("weapon_bo3_1911.mag_out") },
-{ ["time"] = 20 / 45, ["type"] = "sound", ["value"] = Sound("weapon_bo3_1911.mag_in") },
+{ ["time"] = 10 / 45, ["type"] = "sound", ["value"] = Sound("eternalis/environment/weapons/pistol/pistol_mag_out.wav") },
+{ ["time"] = 20 / 45, ["type"] = "sound", ["value"] = Sound("eternalis/environment/weapons/pistol/pistol_mag_in.wav") },
 { ["time"] = 35 / 45, ["type"] = "sound", ["value"] = Sound("weapon_bo3_pistols.hammer") },
 },
 }

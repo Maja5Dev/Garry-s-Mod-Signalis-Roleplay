@@ -1,6 +1,6 @@
 
 ITEM.name = "EULR Armor"
-ITEM.description = "Bullet-Resistant Armor Plating."
+ITEM.description = "Light white-woven armor with vented seams matching the Elite Protektor design, featuring two red pauldrons per side and ceramic panels underneath."
 ITEM.category = "Clothing"
 ITEM.model = "models/armor/eulr_armor.mdl"
 ITEM.outfitCategory = "body"
