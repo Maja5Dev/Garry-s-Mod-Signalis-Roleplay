@@ -1,6 +1,6 @@
 
 function Schema:CanPlayerUseBusiness(client, uniqueID)
-	if (client:Team() == FACTION_GESTALT or client:Team() == FACTION_REPLIKA or client:Team() == FACTION_EMPIRE) then
+	if (ix.faction.indices[client:Team()]) then
 		local itemTable = ix.item.list[uniqueID]
 
 		if (itemTable) then

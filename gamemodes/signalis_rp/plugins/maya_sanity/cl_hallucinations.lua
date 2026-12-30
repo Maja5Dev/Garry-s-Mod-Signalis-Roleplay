@@ -4,8 +4,7 @@ local PLUGIN = PLUGIN
 
 local RADIO_SOUNDS = {
 	"eternalis/signalis_radio/tcp_d1_12_three_note_odditiy_irdial.mp3",
-	"eternalis/signalis_radio/tcp_d1_01_the_swedish_rhapsody_irdial.mp3",
-	"eternalis/signalis_radio/tcp_random_radio_static.mp3"
+	"eternalis/signalis_radio/tcp_d1_01_the_swedish_rhapsody_irdial.mp3"
 }
 local STATIC_SOUND = "eternalis/signalis_radio/tcp_random_radio_static.mp3"
 
@@ -32,6 +31,23 @@ local function getLevel(name)
 	return 0
 end
 
+-- from statuses that make people see things, like mushrooms
+local function getStatusHallucinations()
+	if !SH_KAHS_HEALTH_STATUSES or !ix.config.Get("AdvancedHealingSystemEnabled", true) then return 0 end
+
+	local level = 0
+
+	for _, v in ipairs(LocalHealthStatuses or {}) do
+		local status = SH_KAHS_HEALTH_STATUSES[v.name]
+
+		if status and status.hallucinates and !v.dormant then
+			level = math.max(level, status.hallucinates)
+		end
+	end
+
+	return level
+end
+
 -- 0 is a clear mind, 3 is the worst
 function PLUGIN:GetHallucinationLevel()
 	local client = LocalPlayer()
@@ -39,7 +55,7 @@ function PLUGIN:GetHallucinationLevel()
 
 	local sanity = client:GetSanityLevel()
 	local worst = math.max(getLevel(self.PERSONA), getLevel(self.SICKNESS))
-	local level = sanity == 1 and 2 or sanity == 2 and 1 or 0
+	local level = math.max(sanity == 1 and 2 or sanity == 2 and 1 or 0, getStatusHallucinations())
 
 	if worst >= 75 then
 		return math.max(level, 2) + (level == 2 and 1 or 0)

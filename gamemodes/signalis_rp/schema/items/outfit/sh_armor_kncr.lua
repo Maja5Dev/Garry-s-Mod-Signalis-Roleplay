@@ -20,7 +20,7 @@ ITEM.height = 2
 
 function ITEM:CanEquipOutfit(client)
     local character = client:GetCharacter()
-    if character and character.vars.class == "replika_kncr" then
+    if character and (character.vars.class == "replika_kncr" or character.vars.class == "replika_habr") then
         return true
     end
 

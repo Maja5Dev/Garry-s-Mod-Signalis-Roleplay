@@ -124,7 +124,12 @@ local function SetValue(info, value)
 		value = value != (info.bInvert == true) and "1" or "0"
 	end
 
-	convar:SetString(tostring(value))
+	if (CLIENT) then
+		-- SetString can error here with "attempted to modify ConVar not created by Lua"
+		RunConsoleCommand("arc9_" .. info.convar, tostring(value))
+	else
+		convar:SetString(tostring(value))
+	end
 end
 
 -- Calls the function with the name and new value when one of the convars changes

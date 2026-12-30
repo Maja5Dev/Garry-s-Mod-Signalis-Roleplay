@@ -13,7 +13,7 @@ ix.class.AddOutfit(CLASS.models, {
 }, {}, 2)
 
 -- the generic models all have the same hairstyles, collected from every other model
-local HAIRS = 57
+local HAIRS = 65
 
 local function AddOutfit(gender, model, skin, groups, hairs)
 	ix.class.AddOutfit(CLASS.models, {
@@ -54,6 +54,42 @@ for body = 0, 3 do
 end
 
 AddOutfit("male", "models/maya/gestalt_m.mdl", "0", {}, HAIRS) -- black uniform
+
+-- more clothes for women
+AddOutfit("female", "models/maya/gestalt_mechanic_f.mdl", "0", {}, HAIRS) -- dungarees with tools
+AddOutfit("female", "models/maya/gestalt_mechanic_f.mdl", "0", {[10] = 1, [11] = 1}, HAIRS) -- without them
+
+-- sweater, plaid shirt, t-shirt, blouse with a skirt, reflective vest, tracksuit, dress
+for body = 0, 6 do
+	AddOutfit("female", "models/maya/gestalt_casual_f.mdl", "0", {[0] = body}, HAIRS)
+end
+
+-- shirt, turtleneck, scrubs, leather vest, field jacket
+for body = 0, 4 do
+	AddOutfit("female", "models/maya/gestalt_outdoor_f.mdl", "0", {[0] = body}, HAIRS)
+end
+
+-- more clothes for men
+-- sweater, plaid shirts in red and blue, t-shirt, reflective vest, tracksuit, tie with suspenders, dungarees, commando sweater
+for body = 0, 8 do
+	AddOutfit("male", "models/maya/gestalt_casual_m.mdl", "0", {[0] = body}, HAIRS)
+end
+
+-- shirt, turtleneck, scrubs, dungarees over a striped shirt
+for body = 0, 3 do
+	AddOutfit("male", "models/maya/gestalt_outdoor_m.mdl", "0", {[0] = body}, HAIRS)
+end
+
+-- coats
+for _, gender in ipairs({"female", "male"}) do
+	local model = "models/maya/gestalt_outdoor_" .. (gender == "female" and "f" or "m") .. ".mdl"
+
+	AddOutfit(gender, model, "0", {[10] = 1}, HAIRS) -- lab coat over a shirt
+	AddOutfit(gender, model, "0", {[0] = 2, [10] = 1, [11] = 1}, HAIRS) -- lab coat and stethoscope over scrubs
+	AddOutfit(gender, model, "0", {[0] = 1, [10] = 2}, HAIRS) -- shearling coat
+	AddOutfit(gender, model, "0", {[0] = 1, [10] = 3}, HAIRS) -- parka
+	AddOutfit(gender, model, "0", {[10] = 4}, HAIRS) -- leather jacket
+end
 
 CLASS.health = 75 -- amount of health the player has
 CLASS.physical_damage_taken = 1 --  multiplier of how much damage the player receives from fall damage, prop damage, physical/melee attacks

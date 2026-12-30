@@ -26,12 +26,14 @@ local stageSounds = {
 }
 
 local HEART = "physics/body/body_medium_impact_soft1.wav"
-local HEART_FROM = 0.72 -- about the last two minutes
+local HEART_HARD = "physics/body/body_medium_impact_hard1.wav"
+local HEART_FROM = 0.72 -- of the pressure
+local HEART_BREAKDOWN = 0.5 -- of the breakdown. From here it only gets louder, until they faint
 
 -- without a breakdown it stays at distant things, the rest comes in the second half of the breakdown and speeds up
 local CALM_LIMIT = 0.6
 local RAMP_FROM, RAMP_TO = 0.5, 0.93
-local ARRIVED = 0.98 -- of the breakdown. It stops right behind you, and a few seconds later they faint
+local ARRIVED = 0.98 -- of the breakdown. Nothing new shows up anymore, only the thumping is left until they faint
 
 local pressure, stage = 0, 0
 local nextBeat = 0
@@ -112,7 +114,7 @@ function PLUGIN:UpdatePressure(madness)
 	local highest = madness < 0.06 and 0 or math.min(madness / 0.66, limit)
 
 	-- half of the time until they faint is the slow part. Getting better is a lot faster
-	local speed = 10 / ix.config.Get("sanityFaintTime", 10)
+	local speed = 10 / ix.config.Get("sanityFaintTime", 5)
 	local climb = pressure < CALM_LIMIT and 0.001 + madness * 0.0011 or 0.0035
 
 	pressure = math.Approach(pressure, highest, highest > pressure and climb * speed or 0.02)
@@ -145,6 +147,34 @@ local THUMP_TURN = 14 -- degrees per beat. You can turn towards it for a moment,
 
 local thumpYaw
 local lastThump, thumpStrength = 0, 0
+local heartBreakdown = 0
+
+-- the breakdown only arrives in steps of 2%, this moves along with the real one so the thumping never jumps
+local function updateHeartBreakdown(client)
+	local value = client:GetLocalVar("breakdown", 0)
+	local highest = math.min(value + 0.02, 1)
+	local step = FrameTime() / (ix.config.Get("sanityFaintTime", 5) * 60)
+
+	if heartBreakdown > highest then
+		-- getting better is three times as fast, like on the server
+		heartBreakdown = math.Approach(heartBreakdown, highest, step * 3)
+	else
+		heartBreakdown = math.max(math.Approach(heartBreakdown, highest, step), value)
+	end
+end
+
+-- 0 to 1, how bad the thumping is. It's only at its worst at the moment they faint
+local function getHeartFraction()
+	local fromPressure = math.Clamp((pressure - HEART_FROM) / (1 - HEART_FROM), 0, 1)
+
+	-- there's no breakdown to wait for
+	if !ix.config.Get("sanityFaint", true) then return fromPressure end
+
+	local fromBreakdown = math.Clamp((heartBreakdown - HEART_BREAKDOWN) / (1 - HEART_BREAKDOWN), 0, 1) ^ 1.5
+
+	-- the pressure is at its highest a while before they faint, so it can't be allowed to get all the way
+	return math.max(fromBreakdown, fromPressure * 0.6)
+end
 
 local function thump(client, fraction, pitch, volume)
 	local position = client:EyePos() + Angle(0, thumpYaw, 0):Forward() * Lerp(fraction, THUMP_FAR, THUMP_NEAR) - Vector(0, 0, 40)
@@ -158,13 +188,20 @@ local function thump(client, fraction, pitch, volume)
 		sound.Play(HEART, position, 75, 32, volume * weight)
 
 		if ix.option.Get("sanityScreenEffects", true) then
-			util.ScreenShake(client:GetPos(), weight * 1.2, 12, 0.25, 100)
+			util.ScreenShake(client:GetPos(), weight * 2, 12, 0.25, 100)
 		end
+	end
+
+	-- a sound can't be louder than 1, so the end needs another one on top
+	if fraction > 0.6 then
+		sound.Play(HEART_HARD, position, 75, 40, volume * (fraction - 0.6) / 0.4)
 	end
 end
 
--- the silence before they faint. Not when it's full and they can't, like in a vehicle
+-- the last seconds before they faint, only the thumping goes on. Not when it's full and they can't, like in a vehicle
 function PLUGIN:HasArrived()
+	if self:IsTackled() then return true end
+
 	local breakdown = LocalPlayer():GetLocalVar("breakdown", 0)
 
 	return breakdown >= ARRIVED and breakdown < 1
@@ -176,17 +213,21 @@ function PLUGIN:GetThump()
 end
 
 hook.Add("Think", "ixBuildupHeart", function()
-	if pressure < HEART_FROM or faint or nextBeat > CurTime() or !ix.config.Get("sanityHallucinations", true) then return end
-
 	local client = LocalPlayer()
-	if !IsValid(client) or !client:Alive() or PLUGIN:HasArrived() then return end
+	if !IsValid(client) or !client.GetLocalVar or faint then return end
 
-	local fraction = math.min((pressure - HEART_FROM) / (1 - HEART_FROM), 1)
-	local volume = Lerp(fraction, 0.12, 0.85)
+	updateHeartBreakdown(client)
+
+	if nextBeat > CurTime() or !client:Alive() or !ix.config.Get("sanityHallucinations", true) then return end
+
+	local fraction = getHeartFraction()
+	if fraction <= 0 then return end
+
+	local volume = Lerp(fraction, 0.08, 1)
 	local behind = client:EyeAngles().y + 180
 
 	thumpYaw = math.ApproachAngle(thumpYaw or behind, behind, THUMP_TURN)
-	nextBeat = CurTime() + Lerp(fraction, 1.3, 0.45)
+	nextBeat = CurTime() + Lerp(fraction, 1.5, 0.42)
 	lastThump, thumpStrength = CurTime(), fraction
 
 	thump(client, fraction, 55, volume)
@@ -220,9 +261,11 @@ local function stopFaint(fade)
 end
 
 net.Receive("ixSanityFaint", function()
-	faint = {start = CurTime(), finish = CurTime() + net.ReadFloat(), line = math.random(8)}
+	faint = {start = CurTime(), finish = CurTime() + net.ReadFloat(), line = math.random(8), bSudden = PLUGIN:IsTackled()}
 	pressure, stage = 0, 0
+	heartBreakdown = 0
 	updateLayers(false)
+	PLUGIN:StopTackle()
 
 	if isInstalled(UI .. "sudden_impact_muffled.wav") then
 		surface.PlaySound(UI .. "sudden_impact_muffled.wav")
@@ -254,8 +297,8 @@ hook.Add("HUDPaintBackground", "ixBuildupFaint", function()
 		return
 	end
 
-	-- the last seconds are for coming back
-	local dark = math.min((time - faint.start) / FADE_IN, (faint.finish - time) / FADE_OUT, 1)
+	-- the last seconds are for coming back. After the tackle it's dark at once, so the view doesn't jump back up
+	local dark = math.min(faint.bSudden and 1 or (time - faint.start) / FADE_IN, (faint.finish - time) / FADE_OUT, 1)
 	local w, h = ScrW(), ScrH()
 
 	surface.SetDrawColor(0, 0, 0, 255 * dark)
@@ -279,6 +322,7 @@ end)
 -- called by cl_peripheral.lua, nothing follows you into another character
 function PLUGIN:ResetBuildup()
 	pressure, stage = 0, 0
+	heartBreakdown = 0
 	stopFaint(0.5)
 	updateLayers(false)
 end

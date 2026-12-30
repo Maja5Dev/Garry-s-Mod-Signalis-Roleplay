@@ -1,6 +1,7 @@
 local PLUGIN = PLUGIN
 
 util.AddNetworkString("ixSanityFaint")
+util.AddNetworkString("ixSanityTackle")
 util.AddNetworkString("ixSanityTransmission")
 
 local plymeta = FindMetaTable("Player")
@@ -196,10 +197,45 @@ function PLUGIN:Faint(client)
 	net.Send(client)
 end
 
+-- seconds from when it starts to come for them until they faint. The tackle itself is in cl_peripheral.lua
+local TACKLE_LENGTH = 3.5
+
+function PLUGIN:StartTackle(client)
+	-- nothing to see, so nothing to wait for
+	if !ix.config.Get("sanityHallucinations", true) then
+		self:Faint(client)
+		return
+	end
+
+	local character = client:GetCharacter()
+	client.ixTackled = true
+
+	net.Start("ixSanityTackle")
+		net.WriteFloat(TACKLE_LENGTH)
+	net.Send(client)
+
+	timer.Simple(TACKLE_LENGTH, function()
+		if !IsValid(client) then return end
+
+		client.ixTackled = nil
+
+		-- it tries again when they are still insane after this
+		if !client:Alive() or client:GetCharacter() != character or !canFaint(client)
+		or IsValid(client.ixRagdoll) or client.kahsDowned or client:GetMoveType() == MOVETYPE_NOCLIP then
+			return
+		end
+
+		PLUGIN:Faint(client)
+	end)
+end
+
 -- once a second
 function PLUGIN:UpdateBreakdown(client)
+	-- too late to do anything about it
+	if client.ixTackled then return end
+
 	local old = client.ixBreakdown or 0
-	local step = 1 / (ix.config.Get("sanityFaintTime", 10) * 60)
+	local step = 1 / (ix.config.Get("sanityFaintTime", 5) * 60)
 
 	-- lying down helps, and staff in observer don't faint
 	local bInsane = ix.config.Get("sanityFaint", true) and client:IsSanityEnabled()
@@ -225,7 +261,7 @@ function PLUGIN:UpdateBreakdown(client)
 	end
 
 	if client.ixBreakdown >= 1 and canFaint(client) then
-		self:Faint(client)
+		self:StartTackle(client)
 	end
 end
 

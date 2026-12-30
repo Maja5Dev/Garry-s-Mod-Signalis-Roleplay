@@ -17,7 +17,7 @@ ix.class.AddOutfit(CLASS.models, {
 	hullMins = Vector(-11, -11, 0),
 	hullMaxs = Vector(11, 11, 73),
 	gender = "male"
-}, {}, 5)
+}, {}, 15)
 
 CLASS.health = 110
 CLASS.physical_damage_taken = 0.82 -- titanium skeleton makes them a bit stronger

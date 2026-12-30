@@ -11,12 +11,14 @@ CLASS.isBioresonant = true
 
 CLASS.models = {}
 
+-- the normal hair, cut to the chin and to the shoulders, fluffier, fluffier and longer, then the hairs of LSTR, ARAR, EULR, STAR,
+-- STCR, KNCR, TUBR and ORLR
 ix.class.AddOutfit(CLASS.models, {
 	mdl = "models/maya/fklr.mdl",
 	hullMins = Vector(-13, -13, 0),
 	hullMaxs = Vector(13, 13, 95),
 	gender = "female"
-}, {[4] = 1}, 1)
+}, {[4] = 1}, 22)
 
 CLASS.health = 150
 CLASS.physical_damage_taken = 0.75

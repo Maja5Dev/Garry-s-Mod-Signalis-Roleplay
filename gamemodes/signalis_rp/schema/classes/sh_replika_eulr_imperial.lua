@@ -14,7 +14,7 @@ CLASS.models = {}
 ix.class.AddOutfit(CLASS.models, {
 	mdl = "models/maya/eulr.mdl",
 	gender = "female"
-}, {[2] = 1}, 5)
+}, {[2] = 1}, 15)
 
 CLASS.health = 100
 CLASS.physical_damage_taken = 0.9

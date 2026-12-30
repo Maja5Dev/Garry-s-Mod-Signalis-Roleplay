@@ -15,3 +15,4 @@ ITEM.weight = 1
 
 -- numbs pain and low moods, see the advanced healing system
 ITEM.alcoholic = true
+ITEM.alcoholStrength = 22

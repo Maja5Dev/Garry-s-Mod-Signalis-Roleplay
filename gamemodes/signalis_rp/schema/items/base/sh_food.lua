@@ -19,6 +19,71 @@ ITEM.sealedCan = false
 -- item that is left over after eating it
 ITEM.emptyItem = nil
 
+-- cooked meals are hot at first, eating them hot gives back warmth and this much sanity
+ITEM.hotMeal = false
+ITEM.hotSanity = 0
+-- medicament of the advanced healing system that eating it counts as, for mushrooms and spoiled food
+ITEM.substance = nil
+
+-- entities it can be heated up again at
+local HEATERS = {"et_cooker", "ix_station_microwave"}
+local HEATER_DISTANCE = 128 * 128
+
+function ITEM:OnInstanced()
+	if self.hotMeal and !self:GetData("cooked") then
+		self:SetData("cooked", os.time())
+	end
+end
+
+function ITEM:IsHot()
+	return self.hotMeal == true and os.time() - self:GetData("cooked", 0) < ix.config.Get("mealHotTime", 10) * 60
+end
+
+function ITEM:GetDescription()
+	local description = L(self.description or "noDesc")
+
+	-- item tables in menus don't have an ID, only real items can be hot
+	if CLIENT and self.hotMeal and (self.id or 0) != 0 then
+		return description .. " " .. L(self:IsHot() and "mealHot" or "mealCold")
+	end
+
+	return description
+end
+
+local function IsNearHeater(client)
+	for _, class in ipairs(HEATERS) do
+		for _, v in ipairs(ents.FindByClass(class)) do
+			if client:GetPos():DistToSqr(v:GetPos()) < HEATER_DISTANCE then
+				return true
+			end
+		end
+	end
+
+	return false
+end
+
+ITEM.functions.Reheat = {
+	name = "mealReheat",
+	icon = "icon16/weather_sun.png",
+	OnRun = function(item)
+		local client = item.player
+		local inventoryID = item.invID
+
+		client:SetAction("@mealReheating", 4, function()
+			-- it could be gone by now
+			if !IsValid(client) or !client:Alive() or !ix.item.instances[item.id] or item.invID != inventoryID or !IsNearHeater(client) then return end
+
+			item:SetData("cooked", os.time())
+			client:EmitSound("buttons/bell1.wav", 55, 120)
+		end)
+
+		return false
+	end,
+	OnCanRun = function(item)
+		return item.hotMeal == true and !IsValid(item.entity) and IsValid(item.player) and !item:IsHot() and IsNearHeater(item.player)
+	end
+}
+
 ix.lang.AddTable("english", {
 	canOpen = "Open",
 	canOpening = "Opening the tin...",
@@ -117,6 +182,28 @@ ITEM.functions.Eat = {
 		end
 
 		client:SetHealth(math.Clamp(client:Health() + itemTable.addHealth, 0, client:GetMaxHealth()))
+
+		if itemTable:IsHot() then
+			if client.AddSanity then
+				client:AddSanity(itemTable.hotSanity)
+			end
+
+			local character = client:GetCharacter()
+
+			if character.GetWarmth and ix.config.Get("warmthEnabled", false) then
+				character:SetWarmth(math.min(character:GetWarmth() + ix.config.Get("mealWarmth", 25), 100))
+			end
+
+			client:NotifyLocalized("mealAteHot")
+		end
+
+		if itemTable.substance and client.KAHS_UseHealingItem and ix.config.Get("AdvancedHealingSystemEnabled", true) then
+			client:KAHS_UseHealingItem(client, itemTable.uniqueID, itemTable.substance)
+		end
+
+		if itemTable.OnEaten then
+			itemTable:OnEaten(client)
+		end
 
 		if itemTable.emptyItem and !client:GetCharacter():GetInventory():Add(itemTable.emptyItem) then
 			-- no space left, so it falls on the floor

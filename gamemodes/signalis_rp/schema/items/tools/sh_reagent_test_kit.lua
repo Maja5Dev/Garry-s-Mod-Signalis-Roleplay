@@ -25,7 +25,7 @@ local function GetTestableItems(client)
 	local items = {}
 
 	for _, v in pairs(client:GetCharacter():GetInventory():GetItems()) do
-		if v.labelable then
+		if v.labelable or v.testable then
 			table.insert(items, v)
 		end
 	end
@@ -54,7 +54,7 @@ ITEM.functions.Test = {
 		local target = data and ix.item.instances[data.id]
 
 		-- clicking the menu itself sends no bottle
-		if !target or !target.labelable or target.invID != client:GetCharacter():GetInventory():GetID() then
+		if !target or !(target.labelable or target.testable) or target.invID != client:GetCharacter():GetInventory():GetID() then
 			return false
 		end
 
@@ -65,7 +65,9 @@ ITEM.functions.Test = {
 			local contents = ix.item.list[target.uniqueID].name
 			local label = target:GetData("label")
 
-			if label == false then
+			if target.testable then
+				client:NotifyLocalized(target:GetData("bad") and "testKitResultMethanol" or "testKitResultClean")
+			elseif label == false then
 				client:NotifyLocalized("testKitResultUnlabeled", contents)
 			elseif label then
 				client:NotifyLocalized("testKitResultMismatch", contents)

@@ -57,7 +57,7 @@ SH_KAHS_MEDICAMENTS = {
     },
     analgesics = {
         name = "Amalgetics",
-        items = {"amalgetics"},
+        items = {"amalgetics", "painkillers"},
         use_time = 2
     },
     cough_syrup = {
@@ -90,6 +90,52 @@ SH_KAHS_MEDICAMENTS = {
         use_time = 3,
         gives = {"opiate_high"},
         worsens = {"opiate_addiction", "opiate_withdrawal"}
+    },
+
+    -- substances, also what ITEM.substance on food refers to
+    stimulating_solution = {
+        name = "Stimulating solution",
+        items = {"stimulating_solution"},
+        use_time = 2,
+        gives = {"stimulant_rush"},
+        replika_can_use = false,
+        replika_on_use = function(ply, statusName, itemName)
+            ply:GiveHealthStatus("shock", 300)
+            ply:GiveHealthStatus("pain", 300)
+            return 2
+        end
+    },
+    resonance_drops = {
+        name = "Resonance drops",
+        items = {"resonance_drops"},
+        use_time = 2,
+        gives = {"resonance_calm"}
+    },
+    expired_meds = {
+        name = "Expired medicine",
+        items = {"expired_meds"},
+        use_time = 2,
+        gives_random = {"sedated", "adrenaline_rush", "opiate_high", "food_poisoning", "mushroom_trip"}
+    },
+    leng_mushroom = {
+        name = "Leng mushroom",
+        items = {},
+        gives = {"mushroom_trip"}
+    },
+    fly_agaric = {
+        name = "Fly agaric",
+        items = {},
+        gives = {"mushroom_trip", "food_poisoning"}
+    },
+    spoiled_food = {
+        name = "Spoiled food",
+        items = {},
+        gives = {"food_poisoning"}
+    },
+    methanol = {
+        name = "Methanol",
+        items = {},
+        gives = {"methanol_poisoning"}
     },
 
     -- poisons, pour them into another bottle or swap the label to hide them
@@ -306,6 +352,7 @@ Medicament fields:
 - use_time: see above
 - worsens: statuses it gives, or makes worse if you already have them
 - gives: statuses it always gives, it can be taken even with nothing to treat
+- gives_random: like gives, but only one of them, picked at random
 - replika_only / replika_can_use = false: wrong body, gestalt_on_use / replika_on_use runs instead
 - revives: gets someone who is downed back on their feet
 - max_treats: how many statuses one use heals or eases, most serious first (overrides the MaxTreatments config, 0 = all)
@@ -325,6 +372,8 @@ Status fields:
 - needs_config: nobody can have it while this config is off, for statuses that belong to another system
 - no_timer: another plugin gives and removes it, so resting doesn't start a countdown on it
 - coughs: makes you cough every so often
+- leaves: status it turns into when its time runs out, being treated early or dying skips it
+- hallucinates: makes them see and hear things, 1 to 3 like the levels in cl_hallucinations.lua of the sanity plugin
 - stimulates: medicine that gives it makes your heart race, another dose while you still have it knocks you out
 - onset: seconds until the first symptoms when medicine gives it, nobody can tell before that without a diagnosis
 - contagious: only shown in the help menu, sv_virus.lua does the spreading
@@ -746,6 +795,266 @@ SH_KAHS_HEALTH_STATUSES = {
         natural_heal_time = 240,
         effects = {blur = 0.2, vignette = 0.25, desaturate = 0.1, drowsy = 0.7},
         serious = KAHS_MILD
+    },
+
+    -- alcohol, given and moved by the provisions plugin
+    drunk = {
+        name = "Drunk",
+        category = "kahsCategorySubstances",
+        description = "The room moves when you do not. Worse the more you drink, and it passes with time.",
+        known = true,
+        icon = "mood",
+        speed_mul = 0.85,
+        aim_sway = 1.8,
+        progressive = true,
+        health_drop_by = false,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = false,
+        effects = {sway = 4, blur = 0.5, warp = 0.8, tint = Color(255, 210, 150), tint_amount = 0.1, drowsy = 0.5},
+        serious = KAHS_MILD
+    },
+
+    hangover = {
+        name = "Hangover",
+        category = "kahsCategorySubstances",
+        description = "Your head pounds and every light is too bright. Water and time help.",
+        known = true,
+        icon = "pain",
+        speed_mul = 0.92,
+        stamina_mul = 0.7,
+        progressive = true,
+        medicine_drop = 35,
+        health_drop_by = false,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = false,
+        reduced_by = {"aspirin", "ibuprofen", "paracetamol", "analgesics"},
+        effects = {pulse = 0.35, blur = 0.2, desaturate = 0.35, vignette = 0.3},
+        serious = KAHS_MILD
+    },
+
+    alcohol_poisoning = {
+        name = "Alcohol poisoning",
+        category = "kahsCategorySubstances",
+        description = "Far too much to drink. Breathing slows down and staying awake is a struggle.",
+        symptom = "Stupor",
+        symptom_description = "You can barely stay upright and everything is far away.",
+        symptom_icon = "warning",
+        diagnose_level = 1,
+        icon = "warning",
+        speed_mul = 0.6,
+        no_sprint = true,
+        health_drop_by = 1,
+        health_drop_delay = 4,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = true,
+        dmg_type = DMG_POISON,
+        reduced_by = {"time"},
+        healed_by = {"ivbag"},
+        natural_heal_time = 480,
+        effects = {blur = 0.7, sway = 4, vignette = 0.4, breathe = 0.5, drowsy = 0.85},
+        serious = KAHS_SERIOUS
+    },
+
+    methanol_poisoning = {
+        name = "Methanol poisoning",
+        category = "kahsCategorySubstances",
+        description = "That bottle was badly distilled. Your sight is going. Proper alcohol slows it down until a drip can clear it out.",
+        symptom = "Failing Sight",
+        symptom_description = "White spots eat into the edges of your vision.",
+        symptom_icon = "warning",
+        diagnose_level = 2,
+        icon = "eye",
+        onset = 120,
+        speed_mul = 0.8,
+        health_drop_by = 1,
+        health_drop_delay = 4,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = true,
+        dmg_type = DMG_POISON,
+        reduced_by = {"time", "alcohol"},
+        healed_by = {"ivbag"},
+        natural_heal_time = 900,
+        effects = {blur = 0.8, vignette = 0.6, desaturate = 0.5, specks = Color(240, 240, 240), specks_amount = 0.9},
+        serious = KAHS_SERIOUS
+    },
+
+    alcohol_addiction = {
+        name = "Alcohol dependence",
+        category = "kahsCategorySubstances",
+        description = "Your body is used to alcohol and wants more before long. It only goes away if you stop drinking for hours.",
+        symptom = "Thirst",
+        symptom_description = "Water does nothing for this thirst.",
+        symptom_icon = "other",
+        diagnose_level = 1,
+        icon = "mood",
+        no_timer = true,
+        health_drop_by = false,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = false,
+        stamina_mul = 0.95,
+        serious = KAHS_MILD
+    },
+
+    alcohol_withdrawal = {
+        name = "Alcohol withdrawal",
+        category = "kahsCategorySubstances",
+        description = "Shaking hands and cold sweat. A drink would fix it, for now. Sedatives ease it.",
+        symptom = "Cold Sweat",
+        symptom_description = "Your hands shake and you sweat without being warm.",
+        symptom_icon = "mood",
+        diagnose_level = 1,
+        icon = "warning",
+        progressive = true,
+        medicine_drop = 40,
+        health_drop_by = false,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = false,
+        stamina_mul = 0.8,
+        aim_sway = 1,
+        reduced_by = {"sedative"},
+        effects = {shiver = 0.6, desaturate = 0.25, sway = 0.5},
+        serious = KAHS_SEMI_SERIOUS
+    },
+
+    -- given by the medicine or food itself, see "gives" on the medicaments
+    food_poisoning = {
+        name = "Food poisoning",
+        category = "kahsCategorySubstances",
+        description = "Something you ate disagrees with you. Badly.",
+        symptom = "Nausea",
+        symptom_description = "Your stomach cramps up and your mouth waters.",
+        symptom_icon = "warning",
+        diagnose_level = 1,
+        icon = "warning",
+        onset = 60,
+        speed_mul = 0.85,
+        stamina_mul = 0.7,
+        health_drop_by = 1,
+        health_drop_delay = 12,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = false,
+        dmg_type = DMG_POISON,
+        reduced_by = {"time", "sleeping"},
+        healed_by = {"ivbag"},
+        natural_heal_time = 480,
+        effects = {tint = Color(170, 200, 60), tint_amount = 0.12, sway = 1, blur = 0.15},
+        serious = KAHS_SEMI_SERIOUS
+    },
+
+    stimulant_rush = {
+        name = "Wide awake",
+        category = "kahsCategorySubstances",
+        description = "No fatigue, no doubt. It feels like it could last forever, but it will not. Another dose on top of it knocks you out.",
+        symptom = "Restless Energy",
+        symptom_description = "You feel like you could work for days.",
+        symptom_icon = "heart",
+        diagnose_level = 2,
+        icon = "heart",
+        speed_mul = 1.1,
+        stamina_mul = 1.8,
+        stimulates = true,
+        health_drop_by = false,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = false,
+        reduced_by = {"time", "sedative"},
+        leaves = "stimulant_crash",
+        natural_heal_time = 480,
+        effects = {pulse = 0.2, shiver = 0.1},
+        serious = KAHS_MILD
+    },
+
+    stimulant_crash = {
+        name = "Stimulant crash",
+        category = "kahsCategorySubstances",
+        description = "Everything the stimulant held back arrives at once. Only rest helps.",
+        symptom = "Collapse",
+        symptom_description = "All of your strength is gone at once.",
+        symptom_icon = "mood",
+        diagnose_level = 2,
+        icon = "mood",
+        speed_mul = 0.8,
+        stamina_mul = 0.5,
+        no_sprint = true,
+        health_drop_by = false,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = false,
+        reduced_by = {"time", "sleeping"},
+        natural_heal_time = 600,
+        effects = {desaturate = 0.4, vignette = 0.3, drowsy = 0.7, blur = 0.2},
+        serious = KAHS_SEMI_SERIOUS
+    },
+
+    mushroom_trip = {
+        name = "Hallucinating",
+        category = "kahsCategorySubstances",
+        description = "The mushrooms are working. Not everything you see and hear is there.",
+        symptom = "Strange Colours",
+        symptom_description = "The walls breathe and the colours have a sound.",
+        symptom_icon = "eye",
+        diagnose_level = 1,
+        icon = "eye",
+        hallucinates = 2,
+        aim_sway = 1,
+        health_drop_by = false,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = false,
+        reduced_by = {"time", "sedative"},
+        healed_by = {"haloperidol"},
+        natural_heal_time = 420,
+        effects = {warp = 1, sway = 1.5, tint = Color(90, 150, 255), tint_amount = 0.25, glow = Color(120, 80, 255), glow_amount = 0.4},
+        serious = KAHS_MILD
+    },
+
+    resonance_calm = {
+        name = "Attuned",
+        category = "kahsCategorySubstances",
+        description = "Perfect, quiet calm. Something is humming along with you.",
+        symptom = "Calm",
+        symptom_description = "You have not felt this peaceful in a long time.",
+        symptom_icon = "mood",
+        diagnose_level = 3,
+        icon = "mood",
+        health_drop_by = false,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = false,
+        reduced_by = {"time"},
+        leaves = "resonance_echo",
+        natural_heal_time = 420,
+        effects = {glow = Color(90, 210, 200), glow_amount = 0.25, warp = 0.2},
+        serious = KAHS_MILD
+    },
+
+    resonance_echo = {
+        name = "Echo of the Signal",
+        category = "kahsCategorySubstances",
+        description = "The calm is over and the Signal knows where you are. Antipsychotics shut it out.",
+        symptom = "Voices",
+        symptom_description = "Somebody is singing, very far away. It is getting closer.",
+        symptom_icon = "warning",
+        diagnose_level = 3,
+        icon = "eye",
+        hallucinates = 2,
+        aim_sway = 0.6,
+        health_drop_by = false,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = false,
+        reduced_by = {"time", "sedative", "levetiracetam"},
+        healed_by = {"haloperidol"},
+        natural_heal_time = 600,
+        effects = {tint = Color(200, 30, 30), tint_amount = 0.15, warp = 0.5, shiver = 0.3, specks = Color(200, 40, 40), specks_amount = 0.4},
+        serious = KAHS_SEMI_SERIOUS
     },
 
     -- poisons, from the medicaments of the same name
@@ -1282,7 +1591,7 @@ SH_KAHS_HEALTH_STATUSES = {
         can_kill = false,
         stamina_mul = 0.9,
         reduced_by = {"time", "sleeping"},
-        healed_by = {"ibuprofen", "paracetamol", "aspirin", "analgesics", "heroin", "medkit", "repair_spray", "repair_patch", "alcohol"},
+        healed_by = {"ibuprofen", "paracetamol", "aspirin", "analgesics", "heroin", "medkit", "repair_spray", "repair_patch", "alcohol", "expired_meds"},
         natural_heal_time = 600,
         effects = {pulse = 0.2},
         serious = KAHS_MILD

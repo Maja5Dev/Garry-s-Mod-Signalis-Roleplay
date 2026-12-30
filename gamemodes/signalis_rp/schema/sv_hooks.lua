@@ -258,6 +258,128 @@ local function GetNewModel(model, classID)
 	return path, {}
 end
 
+-- When models get new hairs before others, the ones after them have other numbers. Every entry is one such change, and has
+-- where the new ones start and how many there are
+local NEW_HAIRS = {
+	-- a hair between the normal one and the first longer one, and more for FKLR
+	{
+		abtr = {1, 1},
+		adlr = {1, 1},
+		arar = {1, 1},
+		eulr = {1, 1},
+		fklr = {1, 12},
+		habr = {1, 1},
+		klbr = {1, 1},
+		kncr = {1, 1},
+		lstr = {1, 1},
+		orlr = {2, 1},
+		sglr = {1, 1},
+		sptr = {2, 1},
+		star = {1, 1},
+		stcr = {1, 1},
+		tubr = {1, 1},
+		wrnr = {1, 1}
+	},
+	-- tied back and sharp hairs, only none is after them
+	{
+		abtr = {6, 9},
+		adlr = {6, 9},
+		alkr = {1, 9},
+		arar = {6, 9},
+		eulr = {6, 9},
+		fklr = {13, 9},
+		gestalt_civilian_f = {57, 8},
+		gestalt_civilian_m = {57, 8},
+		gestalt_f = {57, 8},
+		gestalt_m = {57, 8},
+		gestalt_mechanic_f = {57, 8},
+		gestalt_officer_f = {57, 8},
+		gestalt_officer_m = {57, 8},
+		gestalt_worker_f = {57, 8},
+		gestalt_worker_m = {57, 8},
+		habr = {6, 9},
+		imp_civilian_f = {57, 8},
+		imp_civilian_m = {57, 8},
+		imp_gestalt_f = {57, 8},
+		imp_gestalt_m = {57, 8},
+		imp_officer_f = {57, 8},
+		imp_officer_m = {57, 8},
+		imp_soldier_f = {57, 8},
+		imp_soldier_m = {57, 8},
+		imp_worker_f = {57, 8},
+		imp_worker_m = {57, 8},
+		klbr = {6, 9},
+		kncr = {6, 9},
+		lstr = {6, 9},
+		orlr = {7, 9},
+		sglr = {6, 9},
+		soldier = {57, 8},
+		sptr = {7, 9},
+		star = {6, 9},
+		stcr = {6, 9},
+		tubr = {6, 9},
+		wrnr = {6, 9}
+	}
+}
+
+local HAIR_VERSION = #NEW_HAIRS
+
+local function MoveHair(model, groups, version)
+	if (!istable(groups)) then return end
+
+	local hair = tonumber(groups[1] or groups["1"])
+	if (!hair) then return end
+
+	local name = model:lower():match("^models/maya/([%w_]+)%.mdl$") or ""
+	local newHair = hair
+
+	for i = version + 1, HAIR_VERSION do
+		local new = NEW_HAIRS[i][name]
+
+		if (new and newHair >= new[1]) then
+			newHair = newHair + new[2]
+		end
+	end
+
+	if (newHair == hair) then return end
+
+	groups = table.Copy(groups)
+	groups["1"] = nil
+	groups[1] = newHair
+
+	return groups
+end
+
+local function UpdateHairs(character)
+	local version = character:GetData("hairVersion", 0)
+	if (version >= HAIR_VERSION) then return end
+
+	local groups = MoveHair(character:GetModel(), character:GetData("groups"), version)
+
+	if (groups) then
+		character:SetData("groups", groups, true)
+	end
+
+	-- the look below an outfit that replaces the model
+	for key, value in pairs(table.Copy(character:GetData())) do
+		if (!isstring(key) or !key:StartWith("oldModel") or !isstring(value)) then continue end
+
+		local oldKey = "oldGroups" .. key:sub(#"oldModel" + 1)
+		groups = MoveHair(value, character:GetData(oldKey), version)
+
+		if (groups) then
+			character:SetData(oldKey, groups, true)
+		end
+	end
+
+	character:SetData("hairVersion", HAIR_VERSION, true)
+end
+
+-- new characters already pick from the new hairs
+function Schema:OnCharacterCreated(client, character)
+	character:SetData("hairVersion", HAIR_VERSION, true)
+end
+
 function Schema:CharacterRestored(character)
 	local classID = character.vars.class
 	local model, groups = GetNewModel(character:GetModel(), classID)
@@ -287,4 +409,6 @@ function Schema:CharacterRestored(character)
 			end
 		end
 	end
+
+	UpdateHairs(character)
 end

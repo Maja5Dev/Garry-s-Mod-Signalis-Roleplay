@@ -16,7 +16,7 @@ ix.class.AddOutfit(CLASS.models, {
 	hullMins = Vector(-12, -12, 0),
 	hullMaxs = Vector(12, 12, 86),
 	gender = "female"
-}, {[4] = 1}, 5)
+}, {[4] = 1}, 15)
 
 CLASS.health = 120 -- they are a bit more robust
 CLASS.physical_damage_taken = 0.9

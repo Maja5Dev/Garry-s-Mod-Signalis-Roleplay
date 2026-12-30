@@ -1,5 +1,5 @@
 
-DeriveGamemode("helix")
+DeriveGamemode("signalis_rp_helix")
 
 local fontSettings = {
 	font = "Perfect DOS VGA 437",

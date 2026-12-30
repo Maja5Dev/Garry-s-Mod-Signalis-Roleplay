@@ -249,7 +249,7 @@ function plymeta:KAHS_CanUseHealingItem(medication_parentclass)
     end
 
     -- it always does something
-    if medicament.gives then
+    if medicament.gives or medicament.gives_random then
         return true
     end
 
@@ -354,7 +354,7 @@ function plymeta:KAHS_UseHealingItem(activator, item_name, medication_parentclas
 
     local revives = self.kahsDowned and medicament.revives
 
-    if #treatable == 0 and !medicament.gives and !revives then
+    if #treatable == 0 and !medicament.gives and !medicament.gives_random and !revives then
         -- no medicine name here, the label on the bottle might not be what's inside
         activator:NotifyLocalized("kahsNothingToTreat")
         return false
@@ -411,6 +411,10 @@ function plymeta:KAHS_UseHealingItem(activator, item_name, medication_parentclas
 
     if medicament.gives then
         giveCheck(self, medicament.gives)
+    end
+
+    if medicament.gives_random then
+        giveCheck(self, {medicament.gives_random[math.random(#medicament.gives_random)]})
     end
 
     if medicament.worsens and ix.config.Get("AdvancedHealingSystemSideEffects", true) then
@@ -1176,6 +1180,12 @@ hook.Add("Tick", "KAHS_Tick", function()
 
                 if hStatus.name == "virus" then
                     v:KAHS_RecoverFromVirus()
+                end
+
+                -- wore off on its own, not turned off in the config
+                if stat.leaves and hStatus.stopsIn and hStatus.stopsIn < CurTime() then
+                    v:GiveHealthStatus(stat.leaves, nil, nil, nil, {"kahsReasonWoreOff", hStatus.name})
+                    hook.Run("HealthStatusWoreOff", v, hStatus.name, stat.leaves)
                 end
 
                 continue

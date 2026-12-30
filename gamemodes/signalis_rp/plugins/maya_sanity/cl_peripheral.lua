@@ -15,6 +15,7 @@ local DREAD_TIME = 240 -- seconds alone in the dark until the dread is at its wo
 local DREAD_MADNESS = 0.14 -- what the worst dread does to someone who is completely sane
 
 local VANISH_TIME = 0.14 -- how long a figure stays after you looked at it, just enough to doubt it
+local STALKER_VANISH_TIME = 0.6 -- the one who follows you wants to be seen
 local STRIDE = 78
 
 local NPC = "eternalis/environment/npc/"
@@ -53,8 +54,7 @@ local headSounds = {
 	},
 	screech = {NPC .. "creature_screech.wav"},
 	attack = {NPC .. "ghost_attack.wav"},
-	flatline = {"eternalis/player/death/flatline.wav"},
-	static = {"eternalis/signalis_radio/tcp_random_radio_static.mp3"}
+	flatline = {"eternalis/player/death/flatline.wav"}
 }
 
 local installed = {}
@@ -209,7 +209,8 @@ local function getFloor(client, position)
 end
 
 -- the darkest place out of a few random ones. from and to: part of the half FOV, 1 is the edge of the screen
-local function findSpot(client, from, to, near, far)
+-- bAnyLight: it doesn't have to be dark there
+local function findSpot(client, from, to, near, far, bAnyLight)
 	local eye = client:EyePos()
 	local yaw = client:EyeAngles().y
 	local half = getHalfFOV(client)
@@ -242,7 +243,7 @@ local function findSpot(client, from, to, near, far)
 	end
 
 	-- the light only stops protecting you once you're really gone
-	if best and (bestDarkness > 0.35 or madness > 0.85) then
+	if best and (bAnyLight or bestDarkness > 0.35 or madness > 0.85) then
 		return best, bestDarkness
 	end
 end
@@ -332,6 +333,9 @@ local function removeFigures()
 end
 
 local function createFigure(client, position, darkness, info)
+	-- nothing replaces the one that is about to get you
+	if figures[1] and figures[1].tackle then return false end
+
 	if !info.bCrowd then
 		removeFigures()
 	end
@@ -357,7 +361,7 @@ local function createFigure(client, position, darkness, info)
 	info.model = model
 	info.alpha = 0
 	-- hard to see: only an outline where it's a bit lit, a slightly different black where it's dark
-	info.maxAlpha = Lerp(darkness, 0.22, 0.8)
+	info.maxAlpha = info.bStalker and Lerp(darkness, 0.65, 0.9) or Lerp(darkness, 0.22, 0.8)
 	info.finish = CurTime() + (info.length or math.Rand(4, 6 + madness * 10))
 	info.eyes = madness > 0.6 and darkness > 0.6 and math.random(3) == 1
 
@@ -379,9 +383,9 @@ local function stalkerSeen(client, position)
 	-- it only comes really close at the end
 	stalker.distance = math.max(stalker.distance - 170, getStalkerLimit())
 
-	-- the closer it was, the harder it hits
+	-- the loud one is only for the tackle at the end
 	local near = 1 - math.Clamp(stalker.distance / 1200, 0, 1)
-	playInHead(near > 0.5 and "close" or "seen", 0.2 + near * 0.6, 4)
+	playInHead("seen", 0.2 + near * 0.25, 4)
 
 	-- then it runs, towards you
 	for i = 1, 3 + math.floor(near * 4) do
@@ -392,13 +396,12 @@ local function stalkerSeen(client, position)
 		end)
 	end
 
-	-- it can't get any closer than this, so now it's behind you. Then it starts over as someone else
+	-- it can't get any closer than this, so now it's behind you. Then it keeps its distance again for a while
 	if stalker.distance < 300 then
-		stalker = nil
+		stalker.distance = 800
 
 		timer.Simple(1.6, function()
 			if IsValid(client) and client:Alive() then
-				playInHead("growl", 0.6, 3)
 				playAt("breath", getBehind(client, 30, 45), 60, 0.7, 78)
 			end
 		end)
@@ -412,7 +415,90 @@ local function getViewAngle(position)
 	return math.deg(math.acos(math.Clamp(direction:Dot(EyeVector()), -1, 1)))
 end
 
+-- the end: it stands there, runs at you, and is on top of you half a second before you faint
+local TACKLE_FALL = 0.5 -- seconds between the tackle and fainting
+local TACKLE_TURN = 0.45 -- how long before the tackle your head turns to it
+local TACKLE_SPEED = 430
+local TACKLE_REACH = 30
+
+local function hitByTackle(client)
+	local path = pickSound(headSounds.close)
+
+	playInHead("screech", 1, 2)
+	playAt("hit", client:EyePos(), 75, 1, 80)
+
+	if path then
+		surface.PlaySound(path)
+	end
+
+	if ix.option.Get("sanityScreenEffects", true) then
+		util.ScreenShake(client:GetPos(), 14, 10, 0.8, 100)
+	end
+end
+
+local function updateTackle(client, figure)
+	local model, tackle = figure.model, figure.tackle
+	local time = CurTime()
+
+	-- fainting removes it, the time is only for when that didn't happen
+	if !client:Alive() or client:InVehicle() or time > tackle.contact + TACKLE_FALL + 0.5 then
+		removeFigure(figure)
+		return
+	end
+
+	local position = model:GetPos()
+	local direction = client:GetPos() - position
+	direction.z = 0
+
+	-- it can end up exactly inside of you
+	if direction:LengthSqr() < 1 then
+		direction = -client:EyeAngles():Forward()
+		direction.z = 0
+	end
+
+	direction:Normalize()
+
+	local goal = client:GetPos() - direction * TACKLE_REACH
+	local remaining = tackle.contact - time
+	local lean = 0
+
+	if remaining <= 0 then
+		if !tackle.bHit then
+			tackle.bHit = true
+			hitByTackle(client)
+		end
+
+		-- falls over together with you
+		lean = math.min(-remaining / TACKLE_FALL, 1) * 40
+		model:SetPos(goal)
+	elseif remaining <= position:Distance(goal) / TACKLE_SPEED or tackle.bRunning then
+		if !tackle.bRunning then
+			tackle.bRunning = true
+			playSequence(model, {"run_all_01", "run_all_panicked_01"})
+			model:SetPoseParameter("move_x", 1)
+		end
+
+		-- as fast as it takes to be there in time, running away doesn't help
+		model:SetPos(LerpVector(math.min(FrameTime() / remaining, 1), position, goal))
+
+		if tackle.nextStep < time then
+			tackle.nextStep = time + 0.19
+			playAt("step", position, 78, 0.9, 72)
+		end
+	end
+
+	model:SetAngles(Angle(lean, direction:Angle().y, 0))
+	model:FrameAdvance(FrameTime())
+
+	figure.alpha = math.Approach(figure.alpha, 1, FrameTime() * 2)
+end
+
 local function updateFigure(client, figure)
+	if figure.tackle then
+		updateTackle(client, figure)
+		return
+	end
+
 	local model = figure.model
 	local center = model:GetPos() + HEAD
 	local angle = getViewAngle(center)
@@ -435,9 +521,9 @@ local function updateFigure(client, figure)
 	if figure.bRush then
 		local toClient = client:GetPos() - model:GetPos()
 
-		-- it got you
-		if toClient:LengthSqr() < 80 * 80 then
-			figure.onCaught(client)
+		-- gone right before it gets you, only the last one doesn't stop. See updateTackle
+		if toClient:LengthSqr() < 220 * 220 then
+			playInHead("gone", 0.2, 2)
 			removeFigure(figure)
 			return
 		end
@@ -450,7 +536,7 @@ local function updateFigure(client, figure)
 
 	-- too close to the middle of the view, or you walked up to it
 	if !figure.bStare and !figure.vanish and (angle < half * 0.45 or center:DistToSqr(client:EyePos()) < 110 * 110) then
-		figure.vanish = CurTime() + VANISH_TIME
+		figure.vanish = CurTime() + (figure.bStalker and STALKER_VANISH_TIME or VANISH_TIME)
 
 		if figure.bStalker then
 			stalkerSeen(client, model:GetPos())
@@ -469,7 +555,7 @@ local function updateFigure(client, figure)
 
 		target = figure.maxAlpha
 	elseif figure.finish > CurTime() then
-		target = figure.bStare and figure.maxAlpha or figure.maxAlpha * math.Clamp((angle / half - 0.45) / 0.25, 0, 1)
+		target = (figure.bStare or figure.bStalker) and figure.maxAlpha or figure.maxAlpha * math.Clamp((angle / half - 0.45) / 0.25, 0, 1)
 	elseif figure.alpha <= 0.01 or angle > half + 10 then
 		removeFigure(figure)
 		return
@@ -606,7 +692,12 @@ local function Stalker(client)
 		stalker = {path = path, skin = skin, distance = 1200}
 	end
 
-	local spot, darkness = findSpot(client, 0.7, 0.95, math.max(stalker.distance - 250, 130), stalker.distance)
+	local spot, darkness = findSpot(client, 0.6, 0.95, math.max(stalker.distance - 250, 130), stalker.distance, true)
+
+	-- most rooms are smaller than that
+	if !spot then
+		spot, darkness = findSpot(client, 0.6, 0.95, 150, math.max(stalker.distance, 400), true)
+	end
 
 	if !spot then return false end
 
@@ -964,13 +1055,6 @@ local function Lamp(client)
 	return true
 end
 
--- a radio that isn't there
-local function Static()
-	playInHead("static", 0.12, 5)
-
-	return true
-end
-
 -- over the ceiling, from one side to the other
 local function Crawl(client)
 	local start = getBehind(client, 250, 450) + Vector(0, 0, 90)
@@ -1086,33 +1170,110 @@ local function Crowd(client)
 	return true
 end
 
-local function caught(client)
-	playInHead("close", 0.8, 3)
-
-	if ix.option.Get("sanityScreenEffects", true) then
-		blackout = {start = CurTime(), length = 0.5, cuts = {{0, 0.45}}}
-		util.ScreenShake(client:GetPos(), 8, 8, 0.7, 100)
-	end
-end
-
--- this one doesn't hide anymore
+-- it runs at you, and is gone right before it gets you
 local function Rush(client)
-	local spot = findSpot(client, 0, 0.4, 320, 900)
+	local spot = findSpot(client, 0, 0.6, 420, 1200, true)
 	if !spot then return false end
 
 	local figure = createFigure(client, spot, 1, {
-		bRush = true, bStare = true, speed = 420, velocity = Vector(0, 0, 0), length = 4, fadeSpeed = 4, onCaught = caught,
+		bRush = true, bStare = true, speed = 420, velocity = Vector(0, 0, 0), length = 4, fadeSpeed = 4,
 		path = stalker and stalker.path, skin = stalker and stalker.skin
 	})
 	if !figure then return false end
 
 	figure.model:SetPoseParameter("move_x", 1)
 	figure.eyes = true
-	playInHead("screech", 0.5, 3)
-	PLUGIN:ShowBigText()
+
+	for i = 0, 7 do
+		timer.Simple(i * 0.2, function()
+			if IsValid(figure.model) then
+				playAt("step", figure.model:GetPos(), 74, 0.6, 78)
+			end
+		end)
+	end
 
 	return true
 end
+
+-- in front of you when there's enough space, otherwise from behind. There's always some place it can come from
+local function findTackleSpot(client)
+	local half = getHalfFOV(client)
+	local spot = findSpot(client, 0, 0.6, 450, 1150, true)
+		or findSpot(client, 130 / half, 180 / half, 200, 1150, true)
+		or findSpot(client, 0, 180 / half, 100, 1150, true)
+
+	if spot then return spot end
+
+	local back = Angle(0, client:EyeAngles().y, 0):Forward() * -80
+
+	return client:GetPos() + back
+end
+
+local tackleEnd = 0
+
+local function Tackle(client, length)
+	length = length or 3.5
+	tackleEnd = CurTime() + length + 0.5
+
+	if !ix.option.Get("sanityPeripheral", true) then return false end
+
+	local spot = findTackleSpot(client)
+	local figure = createFigure(client, spot, 1, {
+		tackle = {contact = CurTime() + length - TACKLE_FALL, nextStep = 0},
+		path = stalker and stalker.path, skin = stalker and stalker.skin
+	})
+	if !figure then return false end
+
+	playSequence(figure.model, {"idle_all_01", "idle_all_02"})
+	figure.eyes = true
+	eyes, shade = nil, nil
+
+	-- so you know where to look
+	playAt("breath", spot + HEAD, 76, 0.9, 66)
+
+	return true
+end
+
+net.Receive("ixSanityTackle", function()
+	local length = net.ReadFloat()
+	local client = LocalPlayer()
+
+	if IsValid(client) and client:Alive() then
+		Tackle(client, length)
+	end
+end)
+
+function PLUGIN:IsTackled()
+	return tackleEnd > CurTime()
+end
+
+function PLUGIN:StopTackle()
+	tackleEnd = 0
+	removeFigures()
+end
+
+-- turns your head to it, then you go down. Changed in place like the view sway does, so other hooks still run
+hook.Add("CalcView", "ixPeripheralTackle", function(client, origin, angles)
+	local figure = figures[1]
+
+	if !figure or !figure.tackle or !IsValid(figure.model) or !ix.option.Get("sanityScreenEffects", true)
+	or client:GetViewEntity() != client or client:ShouldDrawLocalPlayer() then
+		return
+	end
+
+	local passed = CurTime() - figure.tackle.contact
+	local turn = math.Clamp(passed / TACKLE_TURN + 1, 0, 1)
+	if turn <= 0 then return end
+
+	local wanted = (figure.model:GetPos() + HEAD - origin):Angle()
+	angles:Set(LerpAngle(math.ease.InOutQuad(turn), angles, wanted))
+
+	local fall = math.Clamp(passed / TACKLE_FALL, 0, 1) ^ 2
+
+	angles.p = angles.p - fall * 35
+	angles.r = angles.r + fall * 25
+	origin.z = origin.z - fall * client:GetViewOffset().z * 0.35
+end)
 
 -- a second is missing. Never in a fight
 local function Lapse(client)
@@ -1139,7 +1300,6 @@ local events = {
 	creature = {run = Creature, stage = 2},
 	door = {run = Door, stage = 2},
 	lamp = {run = Lamp, stage = 2},
-	static = {run = Static, stage = 2},
 
 	stalker = {run = Stalker, stage = 3, bFigure = true},
 	crosser = {run = Crosser, stage = 3, bFigure = true},
@@ -1158,18 +1318,21 @@ local events = {
 	voices = {run = Voices, stage = 4},
 	chase = {run = Chase, stage = 4},
 	hit = {run = Hit, stage = 4},
+	rush = {run = Rush, stage = 4, bFigure = true},
 	twin = {run = Twin, stage = 4, bFigure = true},
 	blackout = {run = LightsOut, stage = 4, bFigure = true},
 
 	crowd = {run = Crowd, stage = 5, bFigure = true},
-	rush = {run = Rush, stage = 5, bFigure = true},
 	growl = {run = Growl, stage = 5},
 	flatline = {run = Flatline, stage = 5},
-	lapse = {run = Lapse, stage = 5}
+	lapse = {run = Lapse, stage = 5},
+
+	-- never at random, the server starts it when they faint. Only here for ix_hallucinate
+	tackle = {run = function(client) return Tackle(client) end, stage = 6}
 }
 
 local used = {} -- nothing repeats until everything else of its stage had its turn
-local sinceStalker = 0
+local nextStalker
 
 local function canRun(name, event)
 	return (!event.bFigure or ix.option.Get("sanityPeripheral", true) and #figures == 0) and !used[name]
@@ -1204,14 +1367,6 @@ local function runFromStage(client, stage)
 end
 
 local function runNextEvent(client, stage)
-	sinceStalker = sinceStalker + 1
-
-	-- it comes back again and again, more often the worse it gets
-	if stage >= 3 and sinceStalker >= 6 - stage and canRun("stalker", events.stalker) and Stalker(client) then
-		sinceStalker = 0
-		return
-	end
-
 	-- mostly the worst that can happen, with an older one in between
 	if stage > 1 and math.random(3) == 1 then
 		stage = math.random(stage - 1)
@@ -1219,6 +1374,20 @@ local function runNextEvent(client, stage)
 
 	for i = stage, 1, -1 do
 		if runFromStage(client, i) then return end
+	end
+end
+
+-- the one who follows you has its own clock, so it always comes back. More often the worse it gets
+local function updateStalker(client, pressure, stage)
+	if stage < 2 then
+		nextStalker = nil
+	elseif !nextStalker then
+		nextStalker = CurTime() + 8
+	elseif nextStalker < CurTime() then
+		local bShown = canRun("stalker", events.stalker) and Stalker(client)
+
+		-- keeps trying until there's a place for it
+		nextStalker = CurTime() + (bShown and Lerp(pressure, 55, 14) * math.Rand(0.85, 1.15) or 3)
 	end
 end
 
@@ -1239,9 +1408,11 @@ timer.Create("ixPeripheral", 1, 0, function()
 	local pressure, stage = PLUGIN:GetPressure()
 
 	if stage == 0 or PLUGIN:IsFainted() or PLUGIN:HasArrived() or !ix.config.Get("sanityHallucinations", true) then
-		nextEvent = nil
+		nextEvent, nextStalker = nil, nil
 		return
 	end
+
+	updateStalker(client, pressure, stage)
 
 	if bWorse or !nextEvent then
 		-- every stage starts with something new
@@ -1526,5 +1697,6 @@ function PLUGIN:CharacterLoaded()
 	echoSteps = {}
 	madness, dread = 0, 0
 	nextEvent = nil
-	used, sinceStalker = {}, 0
+	used, nextStalker = {}, nil
+	tackleEnd = 0
 end

@@ -194,7 +194,9 @@ function CanSuicide(item)
 		character.vars.class == "replika_fklr" or
 		character.vars.class == "replika_stcr" or
 		character.vars.class == "replika_stcr_imperial" or
-		character.vars.class == "replika_kncr"
+		character.vars.class == "replika_stcr_loyalist" or
+		character.vars.class == "replika_kncr" or
+		character.vars.class == "replika_habr"
 	)  then
 		return false
 	end

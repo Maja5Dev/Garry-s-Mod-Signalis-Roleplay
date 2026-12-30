@@ -18,7 +18,7 @@ local function AddOutfit(groups)
 		hullMaxs = Vector(12, 12, 73),
 		skin = "0",
 		gender = "female"
-	}, groups, 6)
+	}, groups, 16)
 end
 
 -- 2 is the headset, 4 is Armor, 5 is Gear, then the backpack, the radio on the chest and the shoulder pads

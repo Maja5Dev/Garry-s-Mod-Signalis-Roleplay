@@ -26,7 +26,7 @@ ix.class.AddOutfit(CLASS.models, {
 	hullMins = Vector(-13, -13, 0),
 	hullMaxs = Vector(13, 13, 92),
 	gender = "female"
-}, {[4] = 1}, 5)
+}, {[4] = 1}, 15)
 
 CLASS.health = 130 -- they are a bit more robust
 CLASS.physical_damage_taken = 0.87 -- replikas take less physical damage by default

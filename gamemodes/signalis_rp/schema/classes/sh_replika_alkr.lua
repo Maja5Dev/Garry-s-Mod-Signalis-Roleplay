@@ -16,7 +16,7 @@ ix.class.AddOutfit(CLASS.models, {
 	hullMins = Vector(-12, -12, 0),
 	hullMaxs = Vector(12, 12, 75),
 	gender = "female"
-}, {}, 1)
+}, {}, 10)
 
 CLASS.health = 120
 CLASS.physical_damage_taken = 0.8 -- titanium reinforced shell

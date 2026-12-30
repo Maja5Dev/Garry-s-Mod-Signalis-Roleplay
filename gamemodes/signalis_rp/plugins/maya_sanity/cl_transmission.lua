@@ -222,7 +222,7 @@ hook.Add("Think", "ixSanityTransmission", function()
 	if !IsValid(client) or !client.GetCharacter then return end
 
 	local level = PLUGIN:GetHallucinationLevel()
-	-- nothing plays over the silence right before they faint, and while they are out
+	-- nothing plays over the thumping right before they faint, and while they are out
 	local bQuiet = !client:Alive() or !client:GetCharacter() or PLUGIN:IsFainted() or PLUGIN:HasArrived()
 
 	if current then

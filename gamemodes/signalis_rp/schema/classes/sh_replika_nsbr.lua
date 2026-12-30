@@ -9,25 +9,17 @@ CLASS.isProtektor = false
 
 CLASS.isBioresonant = false
 
--- Catch-all prototype frames may wear any mass-production shell except FKLR, KNCR, and Imperial variants.
+-- Prototypes are built on the shells of mass-production units.
 CLASS.models = {}
 
--- one of every frame, with the hairs from its own class
+-- a few of the common frames, with the hairs from their own class
 -- ADLR
 ix.class.AddOutfit(CLASS.models, {
 	mdl = "models/maya/adlr.mdl",
 	hullMins = Vector(-11, -11, 0),
 	hullMaxs = Vector(11, 11, 73),
 	gender = "male"
-}, {}, 5)
-
--- ALKR
-ix.class.AddOutfit(CLASS.models, {
-	mdl = "models/maya/alkr.mdl",
-	hullMins = Vector(-12, -12, 0),
-	hullMaxs = Vector(12, 12, 75),
-	gender = "female"
-}, {}, 1)
+}, {}, 15)
 
 -- ARAR
 ix.class.AddOutfit(CLASS.models, {
@@ -35,21 +27,13 @@ ix.class.AddOutfit(CLASS.models, {
 	hullMins = Vector(-12, -12, 0),
 	hullMaxs = Vector(12, 12, 75),
 	gender = "female"
-}, {[2] = 1}, 5)
+}, {[2] = 1}, 15)
 
 -- EULR
 ix.class.AddOutfit(CLASS.models, {
 	mdl = "models/maya/eulr.mdl",
 	gender = "female"
-}, {[2] = 1}, 5)
-
--- KLBR
-ix.class.AddOutfit(CLASS.models, {
-	mdl = "models/maya/klbr.mdl",
-	hullMins = Vector(-10, -10, 0),
-	hullMaxs = Vector(10, 10, 60),
-	gender = "female"
-}, {[4] = 1}, 5)
+}, {[2] = 1}, 15)
 
 -- LSTR
 ix.class.AddOutfit(CLASS.models, {
@@ -57,31 +41,7 @@ ix.class.AddOutfit(CLASS.models, {
 	hullMins = Vector(-12, -12, 0),
 	hullMaxs = Vector(12, 12, 70),
 	gender = "female"
-}, {[2] = 1}, 5)
-
--- MNHR
-ix.class.AddOutfit(CLASS.models, {
-	mdl = "models/maya/mnhr.mdl",
-	hullMins = Vector(-20, -20, 0),
-	hullMaxs = Vector(20, 20, 100),
-	gender = "female"
-}, {}, 1)
-
--- SGLR
-ix.class.AddOutfit(CLASS.models, {
-	mdl = "models/maya/sglr.mdl",
-	hullMins = Vector(-12, -12, 0),
-	hullMaxs = Vector(12, 12, 73),
-	gender = "female"
-}, {}, 5)
-
--- SPTR
-ix.class.AddOutfit(CLASS.models, {
-	mdl = "models/maya/sptr.mdl",
-	hullMins = Vector(-10, -10, 0),
-	hullMaxs = Vector(10, 10, 60),
-	gender = "female"
-}, {}, 6)
+}, {[2] = 1}, 15)
 
 -- STAR
 ix.class.AddOutfit(CLASS.models, {
@@ -89,37 +49,7 @@ ix.class.AddOutfit(CLASS.models, {
 	hullMins = Vector(-12, -12, 0),
 	hullMaxs = Vector(12, 12, 86),
 	gender = "female"
-}, {[4] = 1}, 5)
-
--- STCR
-ix.class.AddOutfit(CLASS.models, {
-	mdl = "models/maya/stcr.mdl",
-	hullMins = Vector(-13, -13, 0),
-	hullMaxs = Vector(13, 13, 92),
-	gender = "female"
-}, {[4] = 1}, 5)
-
--- TUBR
-ix.class.AddOutfit(CLASS.models, {
-	mdl = "models/maya/tubr.mdl",
-	gender = "female"
-}, {}, 5)
-
--- ABTR
-ix.class.AddOutfit(CLASS.models, {
-	mdl = "models/maya/abtr.mdl",
-	hullMins = Vector(-12, -12, 0),
-	hullMaxs = Vector(12, 12, 75),
-	gender = "female"
-}, {}, 5)
-
--- WRNR
-ix.class.AddOutfit(CLASS.models, {
-	mdl = "models/maya/wrnr.mdl",
-	hullMins = Vector(-14, -14, 0),
-	hullMaxs = Vector(14, 14, 72),
-	gender = "female"
-}, {}, 5)
+}, {[4] = 1}, 15)
 
 CLASS.health = 110
 CLASS.physical_damage_taken = 0.9

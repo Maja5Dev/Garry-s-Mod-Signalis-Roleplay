@@ -1,6 +1,6 @@
 
 AddCSLuaFile("cl_init.lua")
-DeriveGamemode("helix")
+DeriveGamemode("signalis_rp_helix")
 
 function GM:GetGameDescription()
 	return "Signalis RP"

@@ -80,7 +80,7 @@ ix.config.Add("sanitySleep", 3, "Sanity gained every interval while sleeping", n
 ix.config.Add("sanityFaint", true, "Whether people who stay insane for too long faint", nil, {
 	category = "Sanity"
 })
-ix.config.Add("sanityFaintTime", 10, "Minutes someone can be insane (15 sanity or less) before they faint, the hallucinations build up over the same time. Getting better or lying down makes it go back", nil, {
+ix.config.Add("sanityFaintTime", 5, "Minutes someone can be insane (15 sanity or less) before they faint, the hallucinations build up over the same time. Getting better or lying down makes it go back", nil, {
 	data = {min = 0.5, max = 60, decimals = 1},
 	category = "Sanity"
 })

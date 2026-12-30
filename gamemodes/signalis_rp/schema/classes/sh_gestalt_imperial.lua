@@ -4,7 +4,7 @@ CLASS.isDefault = true
 CLASS.models = {}
 
 -- the generic models all have the same hairstyles, collected from every other model
-local HAIRS = 57
+local HAIRS = 65
 
 local function AddOutfit(gender, model, groups, hairs)
 	ix.class.AddOutfit(CLASS.models, {

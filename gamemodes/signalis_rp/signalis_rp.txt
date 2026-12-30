@@ -1,6 +1,6 @@
 "signalis_rp"
 {
-	"base"		"helix"
+	"base"		"signalis_rp_helix"
 	"title"		"Signalis RP"
 	"author"	""
 	"category"	"rp"

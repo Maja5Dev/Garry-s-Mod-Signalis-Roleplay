@@ -53,6 +53,9 @@ ITEM.functions.Drink = {
 			client:KAHS_UseHealingItem(client, itemTable.uniqueID, "alcohol")
 		end
 
+		-- getting drunk and hangovers, see the provisions plugin
+		hook.Run("PlayerDrank", client, itemTable)
+
 		return true
 	end,
 }

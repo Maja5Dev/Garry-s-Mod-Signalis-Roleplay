@@ -26,6 +26,7 @@ PLUGIN.itemKinds = {
 	cucumber = "chilled",
 	garlic = "chilled",
 	onion = "chilled",
+	pumpkin = "chilled",
 	butter = "chilled",
 	milk = "chilled",
 	egg_raw = "chilled",
@@ -68,6 +69,12 @@ PLUGIN.pallets = {
 	drinks = {variant = "food", crates = {
 		{"water", 10}, {"water", 10}, {"apple_juice", 8}, {"tea", 8}, {"coffee_black", 8}, {"beer_can", 6}
 	}},
+	preserves = {crates = {
+		{"canned_meat", 8}, {"sardines", 8}, {"crackers", 10}, {"mre", 4}, {"ration_l89", 6}, {"ration_rfn", 6}
+	}},
+	cooking = {crates = {
+		{"flour", 8}, {"milk", 10}, {"rice", 8}, {"pasta_box", 8}, {"cooking_oil", 6}, {"coffee_beans", 4}
+	}},
 	rations = {variant = "food", crates = {
 		{"ration_c", 6}, {"ration_s", 6}, {"ration_f99", 6}, {"ration_k4", 6}, {"ration_beef_tin", 6},
 		{"ration_knaeckebrot", 8}
@@ -84,6 +91,9 @@ PLUGIN.pallets = {
 		{"coffee", 4}, {"tea_leaves_black", 6}, {"tea_leaves_green", 6}, {"tea_leaves_chamomile", 6}, {"cocoa", 6}, {"vinegar", 4}
 	}},
 
+	field_seeds = {variant = "hydroponics", crates = {
+		{"seed_packet_pumpkin", 3}, {"seed_packet_wheat", 3}, {"seed_packet_potato", 3}, {"plant_nutrients", 4}
+	}},
 	vegetable_seeds = {variant = "hydroponics", crates = {
 		{"seed_packet_tomato", 3}, {"seed_packet_cabbage", 3}, {"seed_packet_cucumber", 3}, {"seed_packet_onion", 2},
 		{"seed_packet_garlic", 2}, {"seed_packet_potato", 2}, {"plant_nutrients", 4}
@@ -108,7 +118,9 @@ PLUGIN.crops = {
 	seed_packet_melon = {item = "melon", amount = 6, time = 1},
 	seed_packet_orange = {item = "orange", amount = 14, time = 1.2},
 	seed_packet_apple = {item = "apple", amount = 14, time = 1.2},
-	seed_packet_banana = {item = "banana", amount = 14, time = 1.2}
+	seed_packet_banana = {item = "banana", amount = 14, time = 1.2},
+	seed_packet_pumpkin = {item = "pumpkin", amount = 6, time = 1},
+	seed_packet_wheat = {item = "wheat", amount = 18, time = 0.7}
 }
 
 for seed in pairs(PLUGIN.crops) do

@@ -43,6 +43,8 @@ LANGUAGE = {
 	testKitTest = "Test contents",
 	testKitTestTip = "Take a sample from a bottle and find out what's really inside.",
 	testKitTesting = "Testing...",
+	testKitResultMethanol = "The reagent turns black. There is methanol in this, drinking it would be a mistake.",
+	testKitResultClean = "The reagent stays clear. It should be safe to drink.",
 	testKitResultMatch = "The reagent matches the label: %s.",
 	testKitResultMismatch = "The reagent doesn't match the label! It's actually %s.",
 	testKitResultUnlabeled = "The reagent shows this bottle holds %s.",
@@ -81,6 +83,8 @@ LANGUAGE = {
 	-- character creation
 	charHair = "Hair",
 	charOutfit = "Clothing",
+	charFemale = "Female",
+	charMale = "Male",
 
 	EditName = "Edit Name",
 	UpdateIssueDate = "Update Issue Date",

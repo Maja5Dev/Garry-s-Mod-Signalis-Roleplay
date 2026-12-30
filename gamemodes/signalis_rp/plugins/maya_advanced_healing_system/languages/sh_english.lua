@@ -100,6 +100,7 @@ LANGUAGE = {
 	kahsReasonMedicine = "The medicine you took",
 	kahsReasonCausedBy = "Brought on by your %s",
 	kahsReasonWrongBody = "That was never meant for your body",
+	kahsReasonWoreOff = "Your %s wore off",
 	kahsReasonFeelWorse = "You feel worse",
 	kahsBodyHead = "head",
 	kahsBodyChest = "chest",
