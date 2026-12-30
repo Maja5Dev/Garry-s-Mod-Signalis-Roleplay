@@ -499,7 +499,10 @@ function PLUGIN:ChatboxCreated()
 
 	entry.OnKeyCodeTyped = function(panel, key, ...)
 		-- There are never any suggestions while a command name is being typed, so tab still goes through the command list.
-		if (key == KEY_TAB and self:AcceptSuggestions(chatPanel)) then
+		-- Command arguments have their own suggestions, tab goes through those first.
+		local bArguments = IsValid(chatPanel.suggestions) and chatPanel.suggestions:IsOpen()
+
+		if (key == KEY_TAB and !bArguments and self:AcceptSuggestions(chatPanel)) then
 			return true
 		end
 
