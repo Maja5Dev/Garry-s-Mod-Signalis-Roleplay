@@ -32,11 +32,70 @@ function PLUGIN:SetLanguageFluency(character, uniqueID, fluency, client)
 	end
 end
 
--- Characters that know no languages at all get the server's default one, this also covers newly created characters.
+-- Old language IDs that were renamed or merged, and what they are called now.
+local RENAMED_LANGUAGES = {
+	polska = "polish",
+	suomi = "finnish",
+	magyar = "hungarian",
+	hayeren = "armenian",
+	amharinya = "amharic",
+	deutsch = "old_german",
+	german = "old_german",
+	nihongo = "japanese",
+	hanguko = "korean",
+	euskara = "basque",
+	shqip = "albanian",
+	kartuli = "georgian",
+	azrbaycan = "azerbaijani",
+	oromoo = "oromo",
+	bamanankan = "bambara",
+	kalaallisut = "greenlandic",
+	anishinaabemowin = "ojibwe",
+	olelo = "hawaiian"
+}
+
+-- Moves a character's old language IDs to the new ones, keeping the higher fluency if they knew both.
+local function UpdateRenamedLanguages(character)
+	local languages = table.Copy(character:GetLanguages())
+	local bChanged = false
+
+	for oldID, newID in pairs(RENAMED_LANGUAGES) do
+		if (languages[oldID]) then
+			languages[newID] = math.max(languages[oldID], languages[newID] or 0)
+			languages[oldID] = nil
+			bChanged = true
+		end
+	end
+
+	if (bChanged) then
+		character:SetData("languages", languages)
+	end
+
+	local speaking = RENAMED_LANGUAGES[character:GetData("speakLanguage", "")]
+
+	if (speaking) then
+		character:SetData("speakLanguage", speaking)
+	end
+end
+
+-- Whether the character knows any language that isn't disabled.
+local function KnowsAnyLanguage(character)
+	for uniqueID in pairs(character:GetLanguages()) do
+		if (PLUGIN.languages[uniqueID]) then
+			return true
+		end
+	end
+
+	return false
+end
+
+-- Characters that know no enabled languages get the server's default one, this also covers newly created characters.
 function PLUGIN:CharacterLoaded(character)
+	UpdateRenamedLanguages(character)
+
 	local default = self.languages[ix.config.Get("languageDefault", "")]
 
-	if (default and table.IsEmpty(character:GetLanguages())) then
+	if (default and !KnowsAnyLanguage(character)) then
 		self:SetLanguageFluency(character, default.uniqueID, 100)
 		character:SetData("speakLanguage", default.uniqueID)
 	end
@@ -204,6 +263,13 @@ net.Receive("ixLanguageMenuSave", function(length, client)
 	for uniqueID, fluency in pairs(languages) do
 		if (PLUGIN.languages[uniqueID] and isnumber(fluency)) then
 			clean[uniqueID] = math.Clamp(math.Round(fluency), 0, 100)
+		end
+	end
+
+	-- Disabled languages aren't in the menu, so keep what the character had instead of wiping it.
+	for uniqueID, fluency in pairs(character:GetLanguages()) do
+		if (!PLUGIN.languages[uniqueID]) then
+			clean[uniqueID] = fluency
 		end
 	end
 

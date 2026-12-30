@@ -40,7 +40,9 @@ PLUGIN.fluencyLevels = {
 	{0, "languageLevelRecognized"}
 }
 
+-- Every language that currently exists. Minor ones are only in here while the languageMinorEnabled config is on.
 PLUGIN.languages = {}
+PLUGIN.minorLanguages = {}
 PLUGIN.categories = {}
 
 ix.lang.AddTable("english", {
@@ -118,9 +120,16 @@ ix.config.Add("languageSignRange", 0.5, "How far sign languages can be seen, as 
 	category = "Languages"
 })
 
+ix.config.Add("languageMinorEnabled", false, "Whether the smaller old Earth languages exist, the biggest ones always do. While off nobody can see, speak or be given them.",
+	function(oldValue, newValue)
+		PLUGIN:SetMinorEnabled(newValue)
+	end, {
+	category = "Languages"
+})
+
 ix.flag.Add(PLUGIN.POLYGLOT_FLAG, "Polyglot: speaks and understands every language.")
 
--- extra fields: formalName, description, bSign, bHidden, unknown = {ic = ..., w = ..., y = ..., scream = ...} (a line or a list of lines
+-- extra fields: formalName, description, bSign, bHidden, bMinor, unknown = {ic = ..., w = ..., y = ..., scream = ...} (a line or a list of lines
 -- with %s for the speaker's name, shown to listeners who don't know the language).
 function PLUGIN:RegisterLanguage(uniqueID, data)
 	data.uniqueID = uniqueID
@@ -128,7 +137,23 @@ function PLUGIN:RegisterLanguage(uniqueID, data)
 	data.category = data.category or "Other Languages"
 	data.unknown = data.unknown or {}
 
-	self.languages[uniqueID] = data
+	if (data.bMinor) then
+		self.minorLanguages[uniqueID] = data
+	else
+		self.languages[uniqueID] = data
+	end
+end
+
+-- Characters keep their fluency in the saved data while these are off, so turning them back on restores it.
+function PLUGIN:SetMinorEnabled(bEnabled)
+	for uniqueID, language in pairs(self.minorLanguages) do
+		self.languages[uniqueID] = bEnabled and language or nil
+	end
+end
+
+-- Runs once the saved config is loaded, and on clients again when the server sends them its config.
+function PLUGIN:InitializedConfig()
+	self:SetMinorEnabled(ix.config.Get("languageMinorEnabled", false))
 end
 
 -- Accepts a language ID, name or formal name, ignoring case. Falls back to the shortest name that contains the text.
@@ -171,6 +196,9 @@ end
 ix.util.Include("sh_languages.lua")
 ix.util.Include("sv_plugin.lua")
 ix.util.Include("cl_plugin.lua")
+
+-- The tables above start over on a Lua refresh, which doesn't always run InitializedConfig.
+PLUGIN:SetMinorEnabled(ix.config.Get("languageMinorEnabled", false))
 
 -- Languages are kept in the character's data, so only the owner gets them and they save with the character.
 -- A language that isn't in the table is unknown, 0 means recognized and 100 means fully fluent.

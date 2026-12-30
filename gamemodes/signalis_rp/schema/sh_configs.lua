@@ -9,6 +9,21 @@ ix.config.SetDefault("maxAttributes", 60)
 -- the look of the menus, see cl_skin.lua
 ix.config.SetDefault("color", Color(204, 51, 0))
 ix.config.SetDefault("font", "Bahnschrift")
+ix.config.SetDefault("genericFont", "Bahnschrift")
+
+-- Helix sets every one of these to a pixel font, empty ones use the two fonts above
+for _, key in ipairs({
+	"uiFont3D2D", "uiFont3D2DMedium", "uiFont3D2DSmall", "uiFontTitle",
+	"uiFontSubTitle", "uiFontMenuMini", "uiFontMenuButton", "uiFontMenuButtonSmall",
+	"uiFontMenuButtonThick", "uiFontMenuButtonLabel", "uiFontMenuButtonHuge", "uiFontToolTip",
+	"uiFontMonoSmall", "uiFontMonoMedium", "uiFontBig", "uiFontMedium",
+	"uiFontNotice", "uiFontMediumLight", "uiFontMediumLightBlur", "uiFontGeneric",
+	"uiFontChat", "uiFontChatItalics", "uiFontSmallTitle", "uiFontMinimalTitle",
+	"uiFontSmall", "uiFontItemDesc", "uiFontSmallBold", "uiFontItemBold",
+	"uiFontIntroTitle", "uiFontIntroTitleBlur", "uiFontIntroSubtitle", "uiFontIntroSmall"
+}) do
+	ix.config.SetDefault(key, "")
+end
 
 ix.config.Add("keepAmmoOnDeath", true, "Whether characters keep the ammo they had loaded on them when they die.", nil, {
 	category = "characters"

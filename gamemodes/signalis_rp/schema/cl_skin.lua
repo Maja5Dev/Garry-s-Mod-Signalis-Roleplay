@@ -9,6 +9,7 @@ local BLACK = Color(14, 11, 12)
 local BOX = Color(20, 18, 19)
 local LINE = Color(105, 98, 98)
 local WHITE = Color(225, 228, 220)
+local TICK = Color(78, 74, 74)
 
 -- shared with the other Signalis looking menus
 Schema.ui = Schema.ui or {}
@@ -65,10 +66,18 @@ function ui.DrawCrosses(w, h, spacing, alpha)
 
 	for x = spacing * 0.5, w, spacing do
 		for y = spacing * 0.5, h, spacing do
-			drawRect(x - 3, y, 7, 1)
-			drawRect(x, y - 3, 1, 7)
+			drawRect(x - 5, y, 11, 1)
+			drawRect(x, y - 5, 1, 11)
 		end
 	end
+end
+
+-- the short line in front of menu buttons
+function ui.DrawTick(h, color)
+	local size = floor(h * 0.42)
+
+	setColor(color)
+	drawRect(0, floor((h - size) * 0.5), 5, size)
 end
 
 function ui.DrawScanlines(x, y, w, h, alpha)
@@ -139,6 +148,14 @@ SKIN.Colours.Warning = Color(222, 150, 30)
 SKIN.Colours.DarkerBackground = Color(8, 6, 7, 190)
 SKIN.Colours.SegmentedProgress.Bar = Color(120, 150, 85)
 
+-- headers are always filled with the main colour, so their text is dark
+SKIN.Colours.Window.TitleActive = BLACK
+SKIN.Colours.Window.TitleInactive = BLACK
+
+-- the second one is only used to measure the header
+SKIN.fontCategory = "ixSignalisTitle"
+SKIN.fontCategoryBlur = "ixSignalisTitle"
+
 -- windows
 
 local HEADER = 24
@@ -154,19 +171,14 @@ function SKIN:PaintFrame(panel, w, h)
 	ui.DrawFill(0, 0, w, h, BLACK, 10, 0.93)
 
 	if panel:GetTitle() != "" or panel.btnClose:IsVisible() then
+		local header = panel.headerHeight or HEADER
+
 		setColor(ix.config.Get("color"))
-		surface.DrawRect(0, 0, w, HEADER)
-
-		-- the notches at the end of the header
-		surface.SetDrawColor(0, 0, 0, 90)
-
-		for i = 1, 3 do
-			surface.DrawRect(w - HEADER - 6 - i * 8, 6, 4, HEADER - 12)
-		end
+		surface.DrawRect(0, 0, w, header)
 
 		if panel.bHighlighted then
 			surface.SetDrawColor(255, 255, 255, 30)
-			surface.DrawRect(0, 0, w, HEADER)
+			surface.DrawRect(0, 0, w, header)
 		end
 	end
 
@@ -183,7 +195,7 @@ function SKIN:PaintWindowCloseButton(panel, w, h)
 	if !panel.m_bBackground then return end
 
 	local size = 16
-	local x, y = math.floor((w - size) / 2), 4
+	local x, y = math.floor((w - size) / 2), math.floor((h - size) / 2)
 	local bDown = panel.Depressed or panel:IsSelected()
 
 	surface.SetDrawColor(0, 0, 0)
@@ -259,7 +271,7 @@ function SKIN:PaintCategoryPanel(panel, text, color)
 	surface.DrawRect(0, 0, w, textHeight)
 
 	surface.SetTextColor(BLACK)
-	surface.SetTextPos(6, 3)
+	surface.SetTextPos(12, 3)
 	surface.DrawText(text)
 
 	ui.DrawOutline(0, 0, w, h, color, 10)
@@ -287,14 +299,10 @@ function SKIN:PaintSettingsRowBackground(panel, w, h)
 end
 
 function SKIN:PaintHelixSlider(panel, w, h)
-	ui.DrawBox(0, 0, w, h, BLACK, LINE, 4)
+	ui.DrawBox(0, 0, w, h, BLACK, LINE, 0)
 
 	surface.SetDrawColor(ix.config.Get("color"))
-
-	-- in blocks instead of one bar
-	for x = 2, panel:GetVisualFraction() * (w - 4) - 2, 6 do
-		surface.DrawRect(x, 2, 4, h - 4)
-	end
+	surface.DrawRect(2, 2, panel:GetVisualFraction() * (w - 4), h - 4)
 end
 
 function SKIN:PaintScrollBarGrip(panel, w, h)
@@ -393,14 +401,73 @@ end
 
 -- inventory
 
-local SLOT_LINE = Color(62, 58, 58)
+local SLOT_FILL = Color(11, 9, 10)
+local SLOT_LINE = Color(40, 37, 37)
+local ITEM_FILL = Color(27, 25, 26)
 
 function SKIN:PaintInventorySlot(panel, w, h)
-	ui.DrawBox(1, 1, w - 2, h - 2, BOX, SLOT_LINE, 6, 0.9)
+	local item = panel.item
 
-	surface.SetDrawColor(62, 58, 58, 120)
-	surface.DrawRect(w * 0.5 - 2, h * 0.5, 5, 1)
-	surface.DrawRect(w * 0.5, h * 0.5 - 2, 1, 5)
+	if !IsValid(item) or !item.gridX then
+		setColor(SLOT_FILL)
+		surface.DrawRect(1, 1, w - 2, h - 2)
+		setColor(SLOT_LINE)
+		surface.DrawOutlinedRect(1, 1, w - 2, h - 2)
+
+		return
+	end
+
+	-- all slots under an item look like one box, so each one only draws the edges that are on the outside
+	local bLeft, bTop = panel.gridX == item.gridX, panel.gridY == item.gridY
+	local bRight, bBottom = panel.gridX == item.gridX + item.gridW - 1, panel.gridY == item.gridY + item.gridH - 1
+	local x, y = bLeft and 1 or 0, bTop and 1 or 0
+	local right, bottom = bRight and w - 1 or w, bBottom and h - 1 or h
+
+	setColor(ITEM_FILL)
+	surface.DrawRect(x, y, right - x, bottom - y)
+	setColor(item:IsHovered() and ix.config.Get("color") or LINE)
+
+	if bLeft then surface.DrawRect(x, y, 1, bottom - y) end
+	if bTop then surface.DrawRect(x, y, right - x, 1) end
+	if bRight then surface.DrawRect(right - 1, y, 1, bottom - y) end
+	if bBottom then surface.DrawRect(x, bottom - 1, right - x, 1) end
+end
+
+-- the windows of inventories have a taller header, with the name in the middle
+local INVENTORY = vgui.GetControlTable("ixInventory")
+
+INVENTORY.ixBaseInit = INVENTORY.ixBaseInit or INVENTORY.Init
+INVENTORY.ixBaseSetTitle = INVENTORY.ixBaseSetTitle or INVENTORY.SetTitle
+INVENTORY.ixBasePerformLayout = INVENTORY.ixBasePerformLayout or INVENTORY.PerformLayout
+
+function INVENTORY:Init()
+	self:ixBaseInit()
+
+	self.headerHeight = ix.util.UIScale(36)
+	self:DockPadding(5, self.headerHeight + 5, 5, 5)
+end
+
+function INVENTORY:SetTitle(text)
+	self:ixBaseSetTitle(text and text:utf8upper())
+	self:InvalidateLayout()
+end
+
+function INVENTORY:PerformLayout(w, h)
+	self:ixBasePerformLayout(w, h)
+
+	local header = self.headerHeight
+	local bClose = self.btnClose:IsVisible()
+	local space = w - 16 - (bClose and 31 or 0)
+
+	-- small bags don't have the space for a long name
+	surface.SetFont("ixSignalisTitle")
+	local bFits = surface.GetTextSize(self:GetTitle()) <= space
+
+	self.lblTitle:SetFont(bFits and "ixSignalisTitle" or "ixSignalisTitleSmall")
+	self.lblTitle:SetContentAlignment(bClose and 4 or 5)
+	self.lblTitle:SetPos(8, 0)
+	self.lblTitle:SetSize(space, header)
+	self.btnClose:SetTall(header)
 end
 
 -- the bars in the corner
@@ -441,22 +508,16 @@ function SKIN:PaintMenuBackground(panel, w, h, fraction)
 	surface.SetDrawColor(6, 4, 5, fraction * 225)
 	surface.DrawRect(0, 0, w, h)
 
-	ui.DrawCrosses(w, h, math.floor(h / 6), fraction * 45)
-
-	-- the line next to the buttons
-	setColor(ix.config.Get("color"), fraction)
-	surface.DrawRect(w * 0.25, h * 0.06, 1, h * 0.88)
-	surface.DrawRect(w * 0.25 - 2, h * 0.06, 5, 24)
+	ui.DrawCrosses(w, h, math.floor(h / 6), fraction * 85)
 
 	local client = LocalPlayer()
 	if !client:GetCharacter() then return end
 
-	local x, y = w - 16, h - 14
-	local bReplika = client:IsReplika()
+	-- in the margin below everything else
+	local text = ix.config.Get("facilityShortName", "S23") .. " // " .. ix.date.GetFormatted("%H:%M") .. " // "
+		.. (client:IsReplika() and "REPLIKA-BETRIEBSSYSTEM" or "PERSONALAKTE")
 
-	draw.SimpleText(bReplika and "REPLIKA-BETRIEBSSYSTEM" or "PERSONALAKTE", "ixSignalisSmall", x, y,
-		Color(LINE.r, LINE.g, LINE.b, fraction * 255), TEXT_ALIGN_RIGHT, TEXT_ALIGN_BOTTOM)
-	draw.SimpleText(ix.config.Get("facilityShortName", "S23") .. " // " .. ix.date.GetFormatted("%H:%M"), "ixSignalisSmall", x, y - ix.util.UIScale(18),
+	draw.SimpleText(text, "ixSignalisSmall", w - ix.util.UIScale(30), h - ix.util.UIScale(6),
 		Color(LINE.r, LINE.g, LINE.b, fraction * 255), TEXT_ALIGN_RIGHT, TEXT_ALIGN_BOTTOM)
 end
 
@@ -610,12 +671,56 @@ local BUTTON = vgui.GetControlTable("ixMenuButton")
 
 function BUTTON:PaintBackground(w, h)
 	local fraction = self.currentBackgroundAlpha / math.max(self.backgroundAlpha, 1)
+
+	if self.tickColor then
+		ui.DrawTick(h, self.tickColor)
+	end
+
 	if fraction <= 0 then return end
 
 	surface.SetDrawColor(BLACK.r, BLACK.g, BLACK.b, 200 * fraction)
 	surface.DrawRect(0, 0, w * fraction, h)
 	setColor(ix.config.Get("color"))
 	surface.DrawRect(0, 0, 4 * fraction, h)
+end
+
+-- tabs and lists where one button is selected, that one is filled and has dark text
+local SELECTION = vgui.GetControlTable("ixMenuSelectionButton")
+
+SELECTION.ixBaseSetSelected = SELECTION.ixBaseSetSelected or SELECTION.SetSelected
+
+function SELECTION:PaintBackground(w, h)
+	if self.selected then
+		setColor(self.backgroundColor)
+		surface.DrawRect(0, 0, w, h)
+
+		return
+	end
+
+	local fraction = self.currentBackgroundAlpha / math.max(self.backgroundAlpha, 1)
+
+	if fraction > 0 then
+		setColor(self.backgroundColor, 0.25 * fraction)
+		surface.DrawRect(0, 0, w * fraction, h)
+	end
+
+	ui.DrawTick(h, fraction > 0 and self.backgroundColor or TICK)
+end
+
+function SELECTION:SetTextColorInternal(color)
+	local fill = self.backgroundColor
+
+	-- the colours of some factions are too dark for it
+	if self.selected and fill.r * 0.3 + fill.g * 0.59 + fill.b * 0.11 > 70 then
+		color = BLACK
+	end
+
+	BUTTON.SetTextColorInternal(self, color)
+end
+
+function SELECTION:SetSelected(bValue, bSelectedSection)
+	self:ixBaseSetSelected(bValue, bSelectedSection)
+	self:SetTextColorInternal(self.color or color_white)
 end
 
 local NOTICE = vgui.GetControlTable("ixNotice")
@@ -668,15 +773,17 @@ function ix.bar.DrawAction()
 	surface.SetTextPos(x + 6, y - textH - 2)
 	surface.DrawText(ix.bar.actionText)
 
-	ui.DrawBox(x, y, w, h, BLACK, color, 6, 0.95)
+	ui.DrawBox(x, y, w, h, BLACK, color, 0, 0.95)
 	setColor(WHITE)
-
-	for blockX = x + 4, x + 4 + (w - 14) * fraction, 8 do
-		surface.DrawRect(blockX, y + 4, 6, h - 8)
-	end
+	surface.DrawRect(x + 4, y + 4, (w - 8) * fraction, h - 8)
 end
 
 -- fonts
+
+-- For menus and headers, the size is in pixels at 1080p
+local function createMenuFont(name, font, size, weight)
+	surface.CreateFont(name, {font = font, size = ix.util.UIScale(size), extended = true, weight = weight or 500})
+end
 
 -- Bahnschrift is the same DIN lettering as the signs of the game and comes with Windows. The configs are only the defaults,
 -- other fonts picked in the config menu still work.
@@ -685,15 +792,27 @@ function Schema:LoadFonts(font, genericFont)
 		-- Helix would create its fonts after this and replace the ones below
 		gmod.GetGamemode():LoadFonts(font, genericFont)
 
-		surface.CreateFont("ixMenuButtonFont", {font = font, size = ScreenScale(13), extended = true, weight = 400})
-		surface.CreateFont("ixMenuButtonFontSmall", {font = font, size = ScreenScale(9), extended = true, weight = 400})
-		surface.CreateFont("ixMenuButtonFontThick", {font = font, size = ScreenScale(13), extended = true, weight = 700})
-		surface.CreateFont("ixMenuButtonLabelFont", {font = font, size = 28, extended = true, weight = 400})
-		surface.CreateFont("ixMenuButtonHugeFont", {font = font, size = ScreenScale(26), extended = true, weight = 400})
-
 		surface.CreateFont("ixSignalisSmall", {font = "Lucida Console", size = 16, extended = true, antialias = false, weight = 800})
 		surface.CreateFont("ixSignalisMedium", {font = font, size = 24, extended = true, weight = 600})
 	end)
+
+	-- the font configs of Helix, empty ones use the default
+	local function getFace(key)
+		local face = ix.config.Get(key, "")
+
+		return face != "" and face or font
+	end
+
+	createMenuFont("ixMenuButtonFont", getFace("uiFontMenuButton"), 30)
+	createMenuFont("ixMenuButtonFontSmall", getFace("uiFontMenuButtonSmall"), 26)
+	createMenuFont("ixMenuButtonFontThick", getFace("uiFontMenuButtonThick"), 30, 700)
+	createMenuFont("ixMenuButtonLabelFont", getFace("uiFontMenuButtonLabel"), 28)
+	createMenuFont("ixMenuButtonHugeFont", getFace("uiFontMenuButtonHuge"), 72)
+
+	createMenuFont("ixSignalisTitle", font, 26, 600)
+	createMenuFont("ixSignalisTitleSmall", font, 18, 600)
+	createMenuFont("ixSignalisUnit", font, 62, 700)
+	createMenuFont("ixStats", font, 24)
 
 	return true
 end

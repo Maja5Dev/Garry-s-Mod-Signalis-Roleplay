@@ -68,8 +68,8 @@ PLUGIN:RegisterLanguage("putonghua", {
 
 -- Uncommon
 PLUGIN:RegisterLanguage("kbsl", {
-	name = "KBSL",
-	formalName = "Kommando Battle-Sign",
+	name = "ECS",
+	formalName = "Eusan Combat Sign",
 	category = "Uncommon Languages",
 	bSign = true,
 	description = "A specialized military vernacular sign language designed to be more readable and robust than regular sign languages. It is more complex and time consuming to learn, so it is rarely taught to individuals who only stay their minimum conscription length or have no need for it. It is mandatory to achieve at least basic fluency for all NCOs and COs within the Nation.",
@@ -148,31 +148,44 @@ PLUGIN:RegisterLanguage("jyutjyu", {
 	}
 })
 
--- Minor, old Earth languages. Hidden on the help tab until the character knows them.
-local MINOR_LANGUAGES = {
-	"Welsh", "Bulgarian", "Arabic", "Hindi", "Bengali", "Italian", "Portuguese", "Spanish", "Farsi", "Malay",
-	"Swahili", "French", "Turkish", "Zulu", "Ukrainian", "Polish", "Serbian", "Scots Gaelic", "Irish", "Yiddish",
-	"Czech", "Latin", "Latvian", "Dutch", "Estonian", "Lithuanian", "Norwegian", "Swedish", "Danish", "Icelandic",
-	"Afrikaans", "Hokkien", "Wu", "Hakka", "Xiang", "Gan", "Indonesian", "Thai", "Vietnamese", "Tagalog",
-	"Urdu", "Hebrew", "Greek", "Yoruba", "Amharic", "Pashto", "Punjabi", "Burmese", "Khmer", "Lao",
-	"Tibetan", "Uyghur", "Mongolian", "Kazakh", "Romanian", "Finnish", "Hungarian", "Armenian", "Croatian", "Slovak",
-	"Catalan", "Ainu", "Pawnee", "Sumerian", "Akkadian", "Sanskrit", "Avestan", "Gothic", "Hittite", "Faroese",
-	"Navajo", "Breton", "Mazatec", "Choctaw", "Lakota", "Cree", "Igbo", "Shona", "Maori", "Olelo", "English",
-	"Deutsch", "Nihongo", "Hanguko", "Euskara", "Suomi", "Magyar", "Polska", "Shqip", "Kartuli", "Azərbaycan",
-	"Hayeren", "Oromoo", "Somali", "Hausa", "Amharinya", "Tigrinya", "Wolof", "Bamanankan", "Malagasy", "Luganda",
-	"Kalaallisut", "Inuktitut", "Quechua", "Aymara", "Guarani", "Nahuatl", "Kiche", "Maya", "Tseltal", "Mixtec",
-	"Cherokee", "Hopi", "Zuni", "Anishinaabemowin", "Innu", "Mi'kmaq", "Gwich'in", "Haida", "Tlingit", "Salish",
-	"Bislama", "Tok Pisin", "Fijian", "Samoan", "Tongan", "Chamorro", "Marshallese", "Palauan", "Tahitian", "RapaNui",
-	"Javanese", "Sundanese", "Madurese", "Balinese", "Minangkabau", "Buginese", "Makassarese", "Acehnese", "Tetum", "Iban",
-	"Sinhala", "Tamil", "Telugu", "Kannada", "Malayalam", "Marathi", "Gujarati", "Oriya", "Assamese", "Maithili",
-	"Santali", "Sindhi", "Nepali", "Dzongkha", "Bhojpuri", "Marwari", "Konkani", "Tulu", "Dogri", "Kashmiri",
-	"Cebuano", "Ilocano", "Hiligaynon", "Waray", "Kapampangan", "Pangasinan", "Bikol", "Chavacano", "Maguindanao", "Tausug",
-	"Belarusian", "Macedonian", "Bosnian", "Montenegrin", "Slovenian", "Luxembourgish", "Frisian", "Saterlandic", "Ladin", "Romansh",
-	"Galician", "Asturian", "Aragonese", "Occitan", "Corsican", "Sardinian", "Sicilian", "Neapolitan", "Venetian", "Lombard",
-	"Ancient Egyptian", "Coptic", "Phoenician", "Etruscan", "Elamite", "Lycian", "Lydian", "Pali", "Chamicuro", "Mapudungun", "Old Norse"
+-- Old Earth languages. Hidden on the help tab until the character knows them.
+-- The biggest ones always exist.
+local MAJOR_LANGUAGES = {
+	"English", "Spanish", "Hindi", "Arabic", "French", "Bengali", "Portuguese", "Indonesian", "Old German", "Japanese"
 }
 
-for _, name in ipairs(MINOR_LANGUAGES) do
+-- The rest don't exist unless the languageMinorEnabled config is on.
+local MINOR_LANGUAGES = {
+	"Bulgarian", "Italian", "Farsi", "Malay", "Swahili", "Turkish", "Zulu", "Ukrainian", "Polish", "Serbian",
+	"Czech", "Latvian", "Dutch", "Estonian", "Lithuanian", "Norwegian", "Swedish", "Danish", "Afrikaans", "Hokkien",
+	"Wu", "Hakka", "Xiang", "Gan", "Thai", "Vietnamese", "Tagalog", "Urdu", "Hebrew", "Greek",
+	"Yoruba", "Amharic", "Pashto", "Punjabi", "Burmese", "Khmer", "Lao", "Tibetan", "Uyghur", "Mongolian",
+	"Kazakh", "Romanian", "Finnish", "Hungarian", "Armenian", "Croatian", "Slovak", "Catalan", "Igbo", "Shona",
+	"Korean", "Albanian", "Georgian", "Azerbaijani", "Oromo", "Somali", "Hausa", "Tigrinya", "Wolof", "Bambara",
+	"Malagasy", "Luganda", "Quechua", "Aymara", "Guarani", "Nahuatl", "Kiche", "Tok Pisin", "Javanese", "Sundanese",
+	"Madurese", "Balinese", "Minangkabau", "Buginese", "Makassarese", "Acehnese", "Tetum", "Iban", "Sinhala", "Tamil",
+	"Telugu", "Kannada", "Malayalam", "Marathi", "Gujarati", "Oriya", "Assamese", "Maithili", "Santali", "Sindhi",
+	"Nepali", "Bhojpuri", "Marwari", "Konkani", "Tulu", "Dogri", "Kashmiri", "Cebuano", "Ilocano", "Hiligaynon",
+	"Waray", "Kapampangan", "Pangasinan", "Bikol", "Maguindanao", "Tausug", "Belarusian", "Macedonian", "Bosnian", "Slovenian",
+	"Galician", "Sardinian", "Sicilian", "Neapolitan", "Venetian", "Lombard", "Welsh", "Scots Gaelic", "Irish", "Yiddish",
+	"Icelandic", "Faroese", "Navajo", "Breton", "Mazatec", "Choctaw", "Lakota", "Cree", "Maori", "Hawaiian",
+	"Basque", "Greenlandic", "Inuktitut", "Maya", "Tseltal", "Mixtec", "Cherokee", "Hopi", "Zuni", "Ojibwe",
+	"Innu", "Mi'kmaq", "Gwich'in", "Salish", "Fijian", "Bislama", "Samoan", "Tongan", "Chamorro", "Marshallese",
+	"Palauan", "Tahitian", "RapaNui", "Dzongkha", "Chavacano", "Montenegrin", "Luxembourgish", "Frisian", "Saterlandic", "Ladin",
+	"Romansh", "Asturian", "Aragonese", "Occitan", "Corsican", "Mapudungun", "Ainu", "Pawnee", "Haida", "Tlingit",
+	"Chamicuro"
+}
+
+/*
+-- Disabled, move a name back into the list above to enable it.
+-- Duplicates of Polish, Finnish, Hungarian, Armenian and Amharic
+	"Polska", "Suomi", "Magyar", "Hayeren", "Amharinya"
+-- Dead languages
+	"Latin", "Sanskrit", "Pali", "Coptic", "Sumerian", "Akkadian", "Avestan", "Gothic",
+	"Hittite", "Ancient Egyptian", "Phoenician", "Etruscan", "Elamite", "Lycian", "Lydian", "Old Norse"
+*/
+
+local function RegisterEarthLanguage(name, bMinor)
 	-- IDs only keep letters and underscores so they are easy to type, e.g. "Mi'kmaq" becomes "mikmaq".
 	local uniqueID = name:lower():gsub("%s+", "_"):gsub("[^%w_]", "")
 
@@ -180,6 +193,15 @@ for _, name in ipairs(MINOR_LANGUAGES) do
 		name = name,
 		category = "Minor Languages",
 		bHidden = true,
+		bMinor = bMinor,
 		description = "An old semi-forgotten language used by people of the past and potentially people today."
 	})
+end
+
+for _, name in ipairs(MAJOR_LANGUAGES) do
+	RegisterEarthLanguage(name)
+end
+
+for _, name in ipairs(MINOR_LANGUAGES) do
+	RegisterEarthLanguage(name, true)
 end

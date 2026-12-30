@@ -37,6 +37,12 @@ ix.lang.AddTable("english", {
 	equipmentKeysDesc = "A key or key card.",
 	equipmentKeysPut = "Put on keyring",
 	equipmentKeysTake = "Take off keyring",
+	equipmentAmmo = "Ammo",
+	equipmentAmmoMore = "More ammo",
+	equipmentAmmoSpare = "Spare",
+	equipmentAmmoBoxes = "Boxes",
+	equipmentAmmoDesc = "Rounds in your guns, spare rounds to reload with, and rounds in boxes that aren't loaded yet.",
+	equipmentAmmoLine = "%s: %d in the gun, %d spare, %d in boxes",
 	equipmentPocketLeft = "Pocket L",
 	equipmentPocketRight = "Pocket R",
 	equipmentPocketDesc = "Any small item, up to two spaces big."

@@ -1,11 +1,11 @@
 
-ITEM.name = "Heavy Exoskeleton Suit"
-ITEM.description = "A padded suit covered in thick plates, too heavy to walk in without the powered AEON exoskeleton it's mounted on."
+ITEM.name = "Heavy Assault Suit"
+ITEM.description = "The armor plating of a KASR in navy blue and black, refitted for a Gestalt and worn with a closed helmet."
 ITEM.category = "Clothing"
-ITEM.model = "models/cplpmo/exo/gestalt armored exoskeleton.mdl"
+ITEM.model = "models/armor prop/gestalt/gmaa/gestalt_medium_assault_armor.mdl"
 ITEM.outfitCategory = "body"
 
-ITEM.replacement = "models/rotfront/heavy_exo_m.mdl"
+ITEM.replacement = "models/rotfront/psou_heavy_m.mdl"
 ITEM.newSkin = 0
 
 ITEM.weight = 14

@@ -15,6 +15,16 @@ local BOX_HEADER = 9
 -- where the character model goes: x, y, width, height
 local MODEL_AREA = {66, 18, 168, 288}
 local TOGGLE_X, TOGGLE_Y = 245, 3
+-- the list of ammo, and where its columns end
+local AMMO_AREA = {130, 384, 164, 56}
+local AMMO_GUN, AMMO_SPARE, AMMO_BOXES = 94, 127, 160
+local AMMO_ROWS, AMMO_ROW_HEIGHT = 5, 9
+-- the box below the drawing for everything that doesn't fit into the list
+local AMMO_MORE_HEADER, AMMO_MORE_ROW_HEIGHT, AMMO_MORE_MARGIN = 14, 12, 6
+local AMMO_MORE_SPARE, AMMO_MORE_BOXES = 107, 144
+-- the letters in font.png, the same ones that are in the drawing
+local FONT_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-./+"
+local FONT_CELL = 6
 -- the image is more broken below each of these parts of the health: menu_replika_1.png, menu_replika_2.png and so on
 local DAMAGE_STAGES = {0.8, 0.6, 0.4, 0.2}
 -- the middle of the face, the eyes start to glow at the first damage stage
@@ -325,7 +335,7 @@ function PANEL:Paint(w, h)
 		local header = self:GetHeaderHeight()
 
 		DrawArtCentered(bLocked and "locked" or self.slot.icon, w * 0.5, header + (h - header) * 0.5, scale,
-			bLocked and 255 or bAccepts and 160 or 70)
+			bLocked and 255 or bAccepts and 230 or 45)
 	end
 
 	-- everything that doesn't fit steps back
@@ -353,6 +363,247 @@ end
 
 vgui.Register("ixEquipmentSlot", PANEL, "Panel")
 
+-- the ammo
+
+local COLOR_USED = Color(225, 228, 220)
+local COLOR_UNUSED = Color(120, 118, 117)
+local COLOR_EMPTY = Color(204, 53, 0)
+
+-- Writes with the letters of the drawing. x is the right end if bRight is set
+local function DrawArtText(text, x, y, scale, color, bRight)
+	local material = GetMaterial("font", scale)
+	if (material:IsError()) then return end
+
+	text = string.upper(text)
+
+	if (bRight) then
+		x = x - #text * FONT_CELL + 1
+	end
+
+	surface.SetMaterial(material)
+	surface.SetDrawColor(color)
+
+	for i = 1, #text do
+		local index = string.find(FONT_LETTERS, text[i], 1, true)
+
+		if (index) then
+			local left, top = math.floor((x + (i - 1) * FONT_CELL) * scale), math.floor(y * scale)
+			local size = math.floor(FONT_CELL * scale)
+
+			surface.DrawTexturedRectUV(left, top, size, size, (index - 1) / #FONT_LETTERS, 0, index / #FONT_LETTERS, 1)
+		end
+	end
+end
+
+-- words that say how it's packed and not what it is
+local PACKAGE_WORDS = {ammo = true, box = true, mag = true, loader = true, shells = true, canisters = true, warhead = true}
+
+local ammoNames
+
+-- "7.62x55mm Ammo Box" is just 7.62x55mm
+local function GetAmmoName(id)
+	if (!ammoNames) then
+		ammoNames = {}
+
+		for _, item in SortedPairs(ix.item.list) do
+			if (!item.ammo or !item.ammoAmount or !item.name) then continue end
+
+			local ammoID = game.GetAmmoID(item.ammo)
+			if (ammoID == -1 or ammoNames[ammoID]) then continue end
+
+			local name = string.match(item.name, "^%.?%d[%w%.]*")
+
+			-- "12 gauge" needs both words
+			if (!name or tonumber(name) and name[1] != ".") then
+				local words = {}
+
+				for word in string.gmatch(item.name, "%S+") do
+					if (!PACKAGE_WORDS[string.lower(word)] and #words < 2) then
+						words[#words + 1] = word
+					end
+				end
+
+				name = table.concat(words, " ")
+			end
+
+			ammoNames[ammoID] = name
+		end
+	end
+
+	return ammoNames[id] or game.GetAmmoName(id) or "?"
+end
+
+-- Every kind of ammo the player has or has a gun for, the gun in their hands comes first
+local function GetAmmoList(client)
+	local list, byID = {}, {}
+
+	local function Get(id)
+		if (!byID[id]) then
+			byID[id] = {name = GetAmmoName(id), spare = client:GetAmmoCount(id), boxes = 0, order = 3}
+			list[#list + 1] = byID[id]
+		end
+
+		return byID[id]
+	end
+
+	local active = client:GetActiveWeapon()
+
+	for _, weapon in ipairs(client:GetWeapons()) do
+		local id = weapon:GetPrimaryAmmoType()
+		if (id < 0) then continue end
+
+		-- things like grenades have no magazine
+		local bMagazine = weapon:GetMaxClip1() > 0
+		if (!bMagazine and client:GetAmmoCount(id) == 0) then continue end
+
+		local ammo = Get(id)
+		ammo.order = math.min(ammo.order, weapon == active and 1 or 2)
+
+		if (bMagazine) then
+			ammo.gun = (ammo.gun or 0) + math.max(weapon:Clip1(), 0)
+		end
+	end
+
+	for id, count in pairs(client:GetAmmo()) do
+		if (count > 0) then
+			Get(id)
+		end
+	end
+
+	local character = client:GetCharacter()
+	local inventory = character and character:GetInventory()
+
+	for _, item in pairs(inventory and inventory:GetItems() or {}) do
+		local id = item.ammo and item.ammoAmount and game.GetAmmoID(item.ammo) or -1
+
+		if (id != -1) then
+			local ammo = Get(id)
+			ammo.boxes = ammo.boxes + item:GetData("rounds", item.ammoAmount)
+		end
+	end
+
+	table.sort(list, function(a, b)
+		if (a.order != b.order) then
+			return a.order < b.order
+		end
+
+		return a.name < b.name
+	end)
+
+	return list
+end
+
+local ammoFonts = {}
+
+-- the font has to follow the size of the drawing
+local function GetAmmoFont(size)
+	size = math.max(math.Round(size), 13)
+
+	local name = "ixEquipmentAmmo" .. size
+
+	if (!ammoFonts[name]) then
+		surface.CreateFont(name, {font = ix.config.Get("font"), size = size, weight = 600, extended = true})
+		ammoFonts[name] = true
+	end
+
+	return name
+end
+
+-- One line of a list, all positions are on the screen. columns has the right end of each number, the number and its colour
+local function DrawAmmoRow(font, name, color, x, y, columns)
+	surface.SetFont(font)
+
+	name = name:utf8upper()
+
+	-- long names are cut off before the first number
+	local space = columns[1][1] - x - surface.GetTextSize("0000")
+
+	while (name != "" and surface.GetTextSize(name) > space) do
+		name = name:utf8sub(1, -2)
+	end
+
+	draw.SimpleText(name, font, x, y, color, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+
+	for _, column in ipairs(columns) do
+		draw.SimpleText(column[2], font, column[1], y, column[3] or color, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
+	end
+end
+
+PANEL = {}
+
+function PANEL:Init()
+	self.list = {}
+	self.nextUpdate = 0
+	self.scroll = 0
+
+	self:SetHelixTooltip(function(tooltip)
+		local name = tooltip:AddRow("name")
+		name:SetImportant()
+		name:SetText(L("equipmentAmmo"))
+		name:SizeToContents()
+
+		local description = tooltip:AddRow("description")
+		description:SetText(L("equipmentAmmoDesc"))
+		description:SizeToContents()
+
+		for i, ammo in ipairs(self.list) do
+			local row = tooltip:AddRow("ammo" .. i)
+			row:SetText(L("equipmentAmmoLine", ammo.name, ammo.gun or 0, ammo.spare, ammo.boxes))
+			row:SizeToContents()
+		end
+	end)
+end
+
+function PANEL:Think()
+	if (!self:GetParent().bOwn or RealTime() < self.nextUpdate) then return end
+
+	self.nextUpdate = RealTime() + 0.2
+	self.list = GetAmmoList(LocalPlayer())
+end
+
+function PANEL:Paint(w, h)
+	local scale = self:GetParent().scale
+	local count = #self.list
+
+	if (count == 0) then
+		-- the ammo of others isn't known
+		DrawArtText(self:GetParent().bOwn and "NO AMMO" or "NO DATA", 62, 29, scale, COLOR_UNUSED)
+		return
+	end
+
+	-- the ones that don't fit are below the drawing, without space for that this scrolls instead
+	local offset = self:GetParent().bAmmoBelow and 0 or math.Clamp(self.scroll, 0, math.max(count - AMMO_ROWS, 0))
+	self.scroll = offset
+
+	local font = GetAmmoFont(9.5 * scale)
+
+	for i = 1, math.min(count, AMMO_ROWS) do
+		local ammo = self.list[i + offset]
+		local color = ammo.order < 3 and COLOR_USED or COLOR_UNUSED
+
+		DrawAmmoRow(font, ammo.name, color, 4 * scale, (BOX_HEADER + 1.5 + (i - 0.5) * AMMO_ROW_HEIGHT) * scale, {
+			{AMMO_GUN * scale, ammo.gun or "-", ammo.gun == 0 and COLOR_EMPTY},
+			{AMMO_SPARE * scale, ammo.spare, ammo.spare == 0 and ammo.order < 3 and COLOR_EMPTY},
+			{AMMO_BOXES * scale, ammo.boxes > 0 and ammo.boxes or "-"}
+		})
+	end
+
+	if (count > AMMO_ROWS and !self:GetParent().bAmmoBelow) then
+		local height = AMMO_ROWS * AMMO_ROW_HEIGHT * scale
+
+		surface.SetDrawColor(COLOR_EMPTY)
+		surface.DrawRect(w - 2, (BOX_HEADER + 1) * scale + height * offset / count, 2, height * AMMO_ROWS / count)
+	end
+end
+
+function PANEL:OnMouseWheeled(delta)
+	self.scroll = self.scroll - delta
+
+	return true
+end
+
+vgui.Register("ixEquipmentAmmo", PANEL, "Panel")
+
 -- the drawing with all of them
 
 PANEL = {}
@@ -368,6 +619,8 @@ function PANEL:Init()
 
 		self.slotPanels[i] = panel
 	end
+
+	self.ammo = self:Add("ixEquipmentAmmo")
 
 	self:FindInventory()
 end
@@ -454,6 +707,12 @@ function PANEL:PerformLayout(w, h)
 		self:PlaceOnArt(self.slotPanels[i], unpack(slot.box))
 	end
 
+	self:PlaceOnArt(self.ammo, unpack(AMMO_AREA))
+
+	local space = h / self.scale - ART_H - AMMO_MORE_MARGIN * 2 - AMMO_MORE_HEADER
+	self.ammoBelowRows = math.floor(space / AMMO_MORE_ROW_HEIGHT)
+	self.bAmmoBelow = self.bOwn and self.ammoBelowRows >= 2
+
 	if (IsValid(self.model)) then
 		self:PlaceOnArt(self.model, unpack(MODEL_AREA))
 	end
@@ -535,6 +794,47 @@ function PANEL:DrawTears(name, damage)
 	end
 end
 
+-- All the ammo that didn't fit into the list, in two columns below the drawing
+function PANEL:DrawMoreAmmo()
+	local list = self.ammo.list
+	local count = #list - AMMO_ROWS
+
+	if (!self.bAmmoBelow or count <= 0) then return end
+
+	local ui, scale = Schema.ui, self.scale
+	local rows = math.min(math.ceil(count / 2), self.ammoBelowRows)
+	local color = ix.config.Get("color")
+	local x, y = self.artX, self.artY + math.floor((ART_H + AMMO_MORE_MARGIN) * scale)
+	local w, header = math.floor(ART_W * scale), math.floor(AMMO_MORE_HEADER * scale)
+	local headerFont, font = GetAmmoFont(9.5 * scale), GetAmmoFont(11 * scale)
+
+	ui.DrawBox(x, y, w, header + math.floor((rows * AMMO_MORE_ROW_HEIGHT + AMMO_MORE_MARGIN) * scale), ui.black, color, 10)
+	surface.SetDrawColor(color)
+	surface.DrawRect(x, y, w, header)
+
+	for column = 0, 1 do
+		local left = x + column * w * 0.5
+		local spareX, boxesX = left + AMMO_MORE_SPARE * scale, left + AMMO_MORE_BOXES * scale
+
+		DrawAmmoRow(headerFont, column == 0 and L("equipmentAmmoMore") or "", ui.black, left + 4 * scale, y + header * 0.5, {
+			{spareX, L("equipmentAmmoSpare"):utf8upper()},
+			{boxesX, L("equipmentAmmoBoxes"):utf8upper()}
+		})
+
+		for row = 1, rows do
+			local ammo = list[AMMO_ROWS + column * rows + row]
+			if (!ammo) then break end
+
+			local rowY = y + header + (AMMO_MORE_MARGIN * 0.5 + (row - 0.5) * AMMO_MORE_ROW_HEIGHT) * scale
+
+			DrawAmmoRow(font, ammo.name, ammo.order < 3 and COLOR_USED or COLOR_UNUSED, left + 4 * scale, rowY, {
+				{spareX, ammo.spare},
+				{boxesX, ammo.boxes > 0 and ammo.boxes or "-"}
+			})
+		end
+	end
+end
+
 -- They slowly light up and fade, and pulse a little
 function PANEL:DrawEyes(glow)
 	-- already glowing if the menu is opened while hurt
@@ -570,6 +870,7 @@ function PANEL:Paint(w, h)
 	end
 
 	DrawArt(name, self.artX or 0, self.artY or 0, self.scale)
+	self:DrawMoreAmmo()
 
 	-- not before the first layout
 	if (!damage or !self.artX) then return end

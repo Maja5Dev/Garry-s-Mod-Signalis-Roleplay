@@ -93,6 +93,7 @@ function PANEL:Init()
 	end
 
 	local first = true
+	local buttons = {}
 
 	for k, v in pairs(PLUGIN.craft.recipes) do
 		if (v:OnCanSee(LocalPlayer()) == false) then
@@ -105,17 +106,12 @@ function PANEL:Init()
 	end
 
 	for category, realName in SortedPairs(self.categoryPanels) do
-		local button = self.categories:Add("ixMenuButton")
+		local button = self.categories:Add("ixMenuSelectionButton")
 		button:Dock(TOP)
 		button:SetText(category)
 		button:SizeToContents()
-		button.Paint = function(this, w, h)
-			if (self.selected == this) then
-				Schema.ui.DrawFill(1, 0, w - 2, h, ix.config.Get("color"), 8)
-			elseif (this:IsHovered()) then
-				Schema.ui.DrawOutline(1, 0, w - 2, h, Schema.ui.line, 8)
-			end
-		end
+		button:SetBackgroundColor(ix.config.Get("color"))
+		button:SetButtonList(buttons)
 		button.DoClick = function(this)
 			if (self.selected != this) then
 				self.selected = this
@@ -130,6 +126,7 @@ function PANEL:Init()
 
 		if (first) then
 			self.selected = button
+			button:SetSelected(true)
 			first = false
 		end
 

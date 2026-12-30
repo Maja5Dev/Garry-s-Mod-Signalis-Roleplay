@@ -87,15 +87,25 @@ if (CLIENT) then
 		category = "Weight"
 	})
 
-	-- a bar made of small blocks, like the bars of the HUD
-	local function drawSegments(fraction, w, color)
-		local filled = (w - 8) * fraction
+	local function PaintWeight(character, w, h)
+		local ui = Schema.ui
+		local carry, maxWeight = character:GetData("carry", 0), ix.weight.BaseWeight(character)
+		local bImperial = ix.option.Get("imperial", false)
+		local unit = bImperial and 2.20462 or 1
 
-		surface.SetDrawColor(color)
+		ui.DrawBox(0, 0, w, h, ui.black, ui.line, 0)
+		surface.SetDrawColor(ix.config.Get("color"))
+		surface.DrawRect(2, 2, (w - 4) * math.min(carry / maxWeight, 1), h - 4)
 
-		for x = 0, filled - 1, 6 do
-			surface.DrawRect(4 + x, 4, math.min(4, filled - x), ix.util.UIScale(24) - 8)
+		-- blinks, because it slows you down
+		if (carry > maxWeight and RealTime() % 1 < 0.6) then
+			surface.SetDrawColor(ui.white)
+			surface.DrawRect(2, 2, (w - 4) * math.min((carry - maxWeight) / maxWeight, 1), h - 4)
 		end
+
+		local text = math.Round(carry * unit, 2) .. " / " .. math.Round(maxWeight * unit, 2) .. (bImperial and " LBS" or " KG")
+
+		draw.SimpleTextOutlined(text, "ixSignalisTitle", w - 10, h * 0.5, ui.white, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER, 1, ui.black)
 	end
 
 	function PLUGIN:PopulateItemTooltip(tooltip, item)
@@ -121,8 +131,8 @@ if (CLIENT) then
 				local canvasLayout = canvas.PerformLayout
 				canvas.PerformLayout = nil -- we'll layout after we add the panels instead of each time one is added
 				canvas:SetBorder(0)
-				canvas:SetSpaceX(2)
-				canvas:SetSpaceY(2)
+				canvas:SetSpaceX(8)
+				canvas:SetSpaceY(8)
 				canvas:Dock(FILL)
 
 				ix.gui.menuInventoryContainer = canvas
@@ -131,7 +141,6 @@ if (CLIENT) then
 				panel:SetPos(0, 0)
 				panel:SetDraggable(false)
 				panel:SetSizable(false)
-				panel:SetTitle(nil)
 				panel.bNoBackgroundBlur = true
 				panel.childPanels = {}
 
@@ -154,66 +163,17 @@ if (CLIENT) then
 				end
 
 				local character = LocalPlayer():GetCharacter()
-				local carry = character:GetData("carry", 0)
-				local color = ix.config.Get("color")
-				local maxWeight = ix.weight.BaseWeight(character)
-
 				local w, h = panel:GetSize()
+				local barHeight = ix.util.UIScale(32)
 
-				local barHeight = ix.util.UIScale(24)
-
-				panel:SetTall(h + barHeight)
-
-				w = w - 10
+				panel:SetTall(h + barHeight + 8)
 
 				local weight = panel:Add("DPanel")
-					weight:SetPos(5, h - 4)
-					weight:SetSize(w, barHeight)
-					weight.Paint = function(self, w, h)
-						Schema.ui.DrawBox(0, 0, w, h, Schema.ui.black, Schema.ui.line, 6)
-					end
-					local bar = weight:Add("DPanel")
-						bar:SetSize(w, barHeight)
-						bar.Paint = function(self)
-							drawSegments(math.min(carry / maxWeight, 1), w, color)
-						end
-					local barO = weight:Add("DPanel")
-						barO:SetSize(w, barHeight)
-						barO.Paint = function(self)
-							-- blinks, because it slows you down
-							if (carry > maxWeight and RealTime() % 1 < 0.6) then
-								drawSegments(math.min((carry - maxWeight) / maxWeight, 1), w, Schema.ui.white)
-							end
-						end
-					local barT = weight:Add("DLabel")
-						barT:SetSize(w, barHeight)
-						barT:SetFont("ixSmallFont")
-						barT:SetContentAlignment(5)
-						barT:SetTextColor(Schema.ui.white)
-						barT:SetExpensiveShadow(1, color_black)
-						barT.Paint = function(self, w, h)
-							local textWidth = self:GetContentSize() + 12
-
-							surface.SetDrawColor(Schema.ui.black)
-							surface.DrawRect((w - textWidth) * 0.5, 3, textWidth, h - 6)
-						end
-						local lastCarry, bLastImperial
-
-						barT.Think = function()
-							local bImperial = ix.option.Get("imperial", false)
-
-							carry = character:GetData("carry", 0)
-
-							if (carry == lastCarry and bImperial == bLastImperial) then return end
-
-							lastCarry, bLastImperial = carry, bImperial
-
-							if (bImperial) then
-								barT:SetText(math.Round(carry * 2.20462, 2).." lbs / "..math.Round(maxWeight * 2.20462, 2).." lbs")
-							else
-								barT:SetText(math.Round(carry, 2).." kg / "..maxWeight.." kg")
-							end
-						end
+				weight:SetPos(5, h - 4)
+				weight:SetSize(w - 10, barHeight)
+				weight.Paint = function(self, w, h)
+					PaintWeight(character, w, h)
+				end
 
 				canvas.PerformLayout = canvasLayout
 				canvas:Layout()
