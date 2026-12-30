@@ -2,13 +2,11 @@
 function Schema:LoadData()
 	self:LoadRationDispensers()
 	self:LoadVendingMachines()
-	self:LoadForceFields()
 end
 
 function Schema:SaveData()
 	self:SaveRationDispensers()
 	self:SaveVendingMachines()
-	self:SaveForceFields()
 end
 
 function Schema:PlayerUse(client, entity)

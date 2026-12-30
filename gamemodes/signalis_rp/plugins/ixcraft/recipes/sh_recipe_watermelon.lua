@@ -9,9 +9,6 @@ RECIPE.requirements = {
 RECIPE.results = {
 	["melon"] = 1
 }
-RECIPE.tools = {
-	"cid"
-}
 RECIPE.flag = "V"
 
 RECIPE:PostHook("OnCanCraft", function(recipeTable, client)

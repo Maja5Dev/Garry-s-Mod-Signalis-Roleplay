@@ -235,8 +235,12 @@ if SERVER then
 		DynamicCameraUpdateTrueModel(ply)
 	end)
 	
-	net.Receive("DynamicCameraHullViewSetup", function()
-		DynamicCameraUpdateView(Entity(net.ReadInt(17)))
+	-- clients only ever ask for their own view
+	net.Receive("DynamicCameraHullViewSetup", function(len, ply)
+		if (ply.nextHullViewSetup or 0) > CurTime() then return end
+		ply.nextHullViewSetup = CurTime() + 1
+
+		DynamicCameraUpdateView(ply)
 	end)
 	
 	net.Receive("DynamicCameraOutfitterConnectHelp", function(len, ply)

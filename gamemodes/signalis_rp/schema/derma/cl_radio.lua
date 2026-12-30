@@ -1044,8 +1044,6 @@ function PANEL:Init()
 
 	frequencyTextEntry.OnValueChange = function(this, value)
 		if value then
-			changedValue = true
-
 			if tonumber(value) > 250000 then
 				local caretPos = this:GetCaretPos()
 				this:SetText("250000")

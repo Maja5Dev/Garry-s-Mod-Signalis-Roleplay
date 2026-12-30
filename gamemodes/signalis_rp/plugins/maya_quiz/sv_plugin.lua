@@ -10,7 +10,7 @@ lua_run local query = mysql:Delete("ix_quiz_whitelist") query:Where("steamid", '
 */
 
 hook.Add("OnLoadDatabaseTables", "QuizModule_OnLoadDatabaseTables", function()
-	query = mysql:Create("ix_quiz_whitelist")
+	local query = mysql:Create("ix_quiz_whitelist")
         query:Create("whitelist_id", "INT(11) UNSIGNED NOT NULL AUTO_INCREMENT")
 		query:Create("steamid", "VARCHAR(20) NOT NULL")
 		query:Create("quiz_completed_time", "INT(11) UNSIGNED NOT NULL")
@@ -29,8 +29,9 @@ local function checkPlayerQuizWhitelist(ply)
     query:Callback(function(data)
         if istable(data) and #data > 0 and tonumber(data[1].was_banned) == 0 then
             if data[1].quiz_completed_time and tonumber(data[1].quiz_completed_time) == 0 and tonumber(data[1].answered_incorrectly) >= ix.config.Get("QuizModuleFiledAttempts", 3) then
+                -- They could join again, so the ban is over and they get all of their attempts back
                 local updateQuery = mysql:Update("ix_quiz_whitelist")
-                updateQuery:Update("was_banned", 0)
+                updateQuery:Update("answered_incorrectly", 0)
                 updateQuery:Where("steamid", ply:SteamID64())
                 updateQuery:Execute()
             end

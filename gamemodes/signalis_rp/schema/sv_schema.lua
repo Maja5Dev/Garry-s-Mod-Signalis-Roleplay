@@ -20,16 +20,6 @@ function Schema:SaveVendingMachines()
 	ix.data.Set("vendingMachines", data)
 end
 
-function Schema:SaveForceFields()
-	local data = {}
-
-	for _, v in ipairs(ents.FindByClass("ix_forcefield")) do
-		data[#data + 1] = {v:GetPos(), v:GetAngles(), v:GetMode()}
-	end
-
-	ix.data.Set("forceFields", data)
-end
-
 -- data loading
 function Schema:LoadRationDispensers()
 	for _, v in ipairs(ix.data.Get("rationDispensers") or {}) do
@@ -51,17 +41,6 @@ function Schema:LoadVendingMachines()
 		vendor:SetAngles(v[2])
 		vendor:Spawn()
 		vendor:SetStock(v[3])
-	end
-end
-
-function Schema:LoadForceFields()
-	for _, v in ipairs(ix.data.Get("forceFields") or {}) do
-		local field = ents.Create("ix_forcefield")
-
-		field:SetPos(v[1])
-		field:SetAngles(v[2])
-		field:Spawn()
-		field:SetMode(v[3])
 	end
 end
 

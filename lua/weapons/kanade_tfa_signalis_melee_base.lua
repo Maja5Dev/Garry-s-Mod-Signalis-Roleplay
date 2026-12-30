@@ -270,10 +270,10 @@ function SWEP:Strike(attk, precision)
 	distance = attk.len
 	direction = attk.dir
 	maxhull = attk.hull
-	eang = ow:EyeAngles()
-	fwd = ow:EyeAngles():Forward()
+	local eang = ow:EyeAngles()
+	local fwd = ow:EyeAngles():Forward()
 	tr.start = ow:GetShootPos()
-	scl = direction:Length() / precision / 2
+	local scl = direction:Length() / precision / 2
 	tr.maxs = Vector(scl, scl, scl)
 	tr.mins = -tr.maxs
 	tr.mask = MASK_SHOT
@@ -315,13 +315,13 @@ function SWEP:Strike(attk, precision)
 
 	local totalResults = {}
 	for i = 1, precision do
-		dirv = LerpVector((i - 0.5) / precision, -direction / 2, direction / 2)
+		local dirv = LerpVector((i - 0.5) / precision, -direction / 2, direction / 2)
 		strikedir:Zero()
 		strikedir:Add(dirv.x * eang:Right())
 		strikedir:Add(dirv.y * eang:Forward())
 		strikedir:Add(dirv.z * eang:Up())
 		tr.endpos = tr.start + distance * fwd + strikedir
-		traceres = util.TraceLine(tr)
+		local traceres = util.TraceLine(tr)
 		table.insert(totalResults, traceres)
 	end
 
