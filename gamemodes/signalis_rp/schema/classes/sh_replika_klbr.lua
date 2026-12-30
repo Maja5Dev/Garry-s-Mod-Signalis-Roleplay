@@ -9,18 +9,11 @@ CLASS.isProtektor = true
 
 CLASS.isBioresonant = true
 
-CLASS.models = {
-	{
-		mdl = "models/voxaid/signalis_kolibri/kolibri_pm.mdl",
-		hullMins = Vector(-10, -10, 0),
-		hullMaxs = Vector(10, 10, 60),
-		gender = "female"
-	}
-}
+CLASS.models = {}
 
 -- the normal hair, then longer and fluffier step by step
 ix.class.AddOutfit(CLASS.models, {
-	mdl = "models/rotfront/klbr.mdl",
+	mdl = "models/maya/klbr.mdl",
 	hullMins = Vector(-10, -10, 0),
 	hullMaxs = Vector(10, 10, 60),
 	gender = "female"

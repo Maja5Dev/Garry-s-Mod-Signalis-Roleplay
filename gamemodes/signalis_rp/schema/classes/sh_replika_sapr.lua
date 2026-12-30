@@ -9,15 +9,16 @@ CLASS.isProtektor = false
 
 CLASS.isBioresonant = false
 
-CLASS.models = {
-	{
-		mdl = "models/bbls_mnhr/mynah_pm.mdl",
-		hullMins = Vector(-20, -20, 0),
-		hullMaxs = Vector(20, 20, 100),
-		skin = "5",
-		gender = "female"
-	}
-}
+CLASS.models = {}
+
+-- there is no SAPR in the Maya models, the MNHR has the same frame
+ix.class.AddOutfit(CLASS.models, {
+	mdl = "models/maya/mnhr.mdl",
+	hullMins = Vector(-20, -20, 0),
+	hullMaxs = Vector(20, 20, 100),
+	gender = "female"
+}, {}, 1)
+
 CLASS.health = 220
 CLASS.physical_damage_taken = 1
 CLASS.bullet_damage_taken = 1

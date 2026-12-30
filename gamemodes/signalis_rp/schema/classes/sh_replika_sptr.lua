@@ -9,18 +9,11 @@ CLASS.isProtektor = false
 
 CLASS.isBioresonant = true
 
-CLASS.models = {
-	{
-		mdl = "models/atukanuva/sptr/sptr_pm.mdl",
-		hullMins = Vector(-10, -10, 0),
-		hullMaxs = Vector(10, 10, 60),
-		gender = "female"
-	}
-}
+CLASS.models = {}
 
 -- the two hairs of the SPTR, then the first one longer and fluffier step by step
 ix.class.AddOutfit(CLASS.models, {
-	mdl = "models/rotfront/sptr.mdl",
+	mdl = "models/maya/sptr.mdl",
 	hullMins = Vector(-10, -10, 0),
 	hullMaxs = Vector(10, 10, 60),
 	gender = "female"

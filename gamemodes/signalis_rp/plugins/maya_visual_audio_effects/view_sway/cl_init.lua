@@ -10,10 +10,15 @@ ix.option.Add("viewSwayIntensity", ix.type.number, 0.4, {
 -- how much of the sway is left when the weapon is raised, so aiming doesn't suffer
 local RAISED_SCALE = 0.4
 
+-- how many times stronger it is with no sanity left. Standing still gets the most, walking already moves a lot
+local INSANE_IDLE = 2.2
+local INSANE_WALK = 1.25
+
 local active = 0 -- fades everything out in the air, vehicles, noclip etc.
 local move = 0 -- 0 = standing still, 1 = walking speed or faster
 local run = 0 -- 0 = walking speed, 1 = running speed
 local raised = 1
+local insanity = 0 -- 0 = fully sane, 1 = no sanity left
 
 local idleTime = 0
 local stride = 0 -- one full circle is two steps
@@ -28,6 +33,9 @@ local function IsSwayEnabled(client)
 end
 
 local function UpdateSway(client)
+	-- the insane lose control of the camera for a moment, see maya_sanity/cl_camera.lua
+	if (client.IsCameraStuck and client:IsCameraStuck()) then return end
+
 	local frameTime = FrameTime()
 	local walkSpeed = math.max(ix.config.Get("walkSpeed", 130), 1)
 	local runSpeed = ix.config.Get("runSpeed", 225)
@@ -44,13 +52,16 @@ local function UpdateSway(client)
 	run = Lerp(frameTime * 4, run, runGoal)
 	raised = Lerp(frameTime * 6, raised, client:IsWepRaised() and RAISED_SCALE or 1)
 
+	-- sanity changes in steps, so fade to the new strength
+	insanity = math.Approach(insanity, client.GetInsanity and client:GetInsanity() or 0, frameTime * 0.2)
+
 	-- the speed only changes how fast these advance, so the sway never jumps
 	idleTime = idleTime + frameTime
 	stride = (stride + frameTime * Lerp(move, 3.5, 6) * Lerp(run, 1, 1.5)) % (math.pi * 2)
 
 	local scale = active * raised * ix.option.Get("viewSwayIntensity", 1)
-	local idle = scale * Lerp(move, 1, 0.3)
-	local walk = scale * move
+	local idle = scale * Lerp(move, 1, 0.3) * Lerp(insanity, 1, INSANE_IDLE)
+	local walk = scale * move * Lerp(insanity, 1, INSANE_WALK)
 
 	local side = math.sin(stride)
 	local step = math.sin(stride * 2) -- the head dips once for every step

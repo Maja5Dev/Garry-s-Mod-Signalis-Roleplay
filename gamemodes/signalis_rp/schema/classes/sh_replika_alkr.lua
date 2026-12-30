@@ -9,14 +9,15 @@ CLASS.isProtektor = false
 
 CLASS.isBioresonant = false
 
-CLASS.models = {
-	{
-		mdl = "models/replika/bbls_alkr/alkr_pm.mdl",
-		hullMins = Vector(-12, -12, 0),
-		hullMaxs = Vector(12, 12, 75),
-		gender = "female"
-	}
-}
+CLASS.models = {}
+
+ix.class.AddOutfit(CLASS.models, {
+	mdl = "models/maya/alkr.mdl",
+	hullMins = Vector(-12, -12, 0),
+	hullMaxs = Vector(12, 12, 75),
+	gender = "female"
+}, {}, 1)
+
 CLASS.health = 120
 CLASS.physical_damage_taken = 0.8 -- titanium reinforced shell
 CLASS.bullet_damage_taken = 0.8 -- titanium reinforced shell

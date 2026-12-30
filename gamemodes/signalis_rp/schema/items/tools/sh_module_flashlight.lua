@@ -63,10 +63,10 @@ end
 
 if CLIENT then
 	local LIGHT_TEXTURE = "eternalis/flashlight/flashlight3"
-	local LIGHT_COLOR = Color(230, 230, 200)
-	local LIGHT_BRIGHTNESS = 2
+	local LIGHT_COLOR = Color(250, 230, 200)
+	local LIGHT_BRIGHTNESS = 4
 	local LIGHT_FOV = 80
-	local LIGHT_FAR = 550
+	local LIGHT_FAR = 750
 	local LIGHT_NEAR = 4
 
 	-- Where the lamp sits relative to the eyes: on the right shoulder, a little forward

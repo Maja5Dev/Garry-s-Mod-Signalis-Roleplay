@@ -43,6 +43,11 @@ end)
 -- Hurt ramp baked into the old always-on feel: up to +6 alpha at 0 HP (scale 1).
 local HURT_ALPHA_BONUS = 6
 
+-- With no sanity left. It's squared, so it only gets strong when it's really low
+local INSANE_ALPHA_BONUS = 5
+local INSANE_ADD_BONUS = 18
+local insanity = 0
+
 ix.filmgrain = ix.filmgrain or {}
 
 local function IsFilmgrainEnabled()
@@ -117,11 +122,16 @@ hook.Add("RenderScreenspaceEffects", "FilmGrain", function()
 
     local hurt = GetHurtFactor()
     local hurtBonus = hurt * HURT_ALPHA_BONUS
-    local alpha = math.Clamp(ix.option.Get("filmgrainEffectAlpha", 5) + hurtBonus, 0, 255)
+    local client = LocalPlayer()
+
+    -- sanity changes in steps, so fade to the new strength
+    insanity = math.Approach(insanity, IsValid(client) and client:Alive() and client.GetInsanity and client:GetInsanity() ^ 2 or 0, FrameTime() * 0.2)
+
+    local alpha = math.Clamp(ix.option.Get("filmgrainEffectAlpha", 5) + hurtBonus + insanity * INSANE_ALPHA_BONUS, 0, 255)
     -- The additive layer is the heavy one: base value keeps the x10 feel,
     -- but the hurt bonus only adds a fraction so low HP doesn't white out.
     local addalpha = math.Clamp(
-        ix.option.Get("filmgrainEffectAddAlpha", 5) * 10 + hurtBonus * 4,
+        ix.option.Get("filmgrainEffectAddAlpha", 5) * 10 + hurtBonus * 4 + insanity * INSANE_ADD_BONUS,
         0,
         255
     )

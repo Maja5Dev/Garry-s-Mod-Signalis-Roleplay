@@ -9,27 +9,20 @@ CLASS.isProtektor = true
 
 CLASS.isBioresonant = false
 
-CLASS.models = {
-	{
-		mdl = "models/citric/signalis_stcr/stcr_pm.mdl",
-		hullMins = Vector(-13, -13, 0),
-		hullMaxs = Vector(13, 13, 92),
-        skin = "0",
-		gender = "female"
-	},
-	{
-		mdl = "models/citric/signalis_stcr/stcr_pm.mdl",
-		hullMins = Vector(-13, -13, 0),
-		hullMaxs = Vector(13, 13, 92),
-        skin = "2",
-		gender = "female",
-        canUse = function(ply) return ply:IsStaff() end
-	},
-}
+CLASS.models = {}
+
+-- SWNR
+ix.class.AddOutfit(CLASS.models, {
+	mdl = "models/maya/swnr.mdl",
+	hullMins = Vector(-13, -13, 0),
+	hullMaxs = Vector(13, 13, 92),
+	gender = "female",
+	canUse = function(ply) return ply:IsStaff() end
+}, {[4] = 1}, 1)
 
 -- the normal hair, then longer and fluffier step by step
 ix.class.AddOutfit(CLASS.models, {
-	mdl = "models/rotfront/stcr.mdl",
+	mdl = "models/maya/stcr.mdl",
 	hullMins = Vector(-13, -13, 0),
 	hullMaxs = Vector(13, 13, 92),
 	gender = "female"

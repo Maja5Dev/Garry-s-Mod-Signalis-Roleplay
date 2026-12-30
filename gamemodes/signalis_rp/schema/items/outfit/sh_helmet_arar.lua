@@ -4,7 +4,7 @@ ITEM.description = "Helmet that protects the head from injury due to falling obj
 ITEM.category = "Clothing"
 ITEM.model = "models/eternalis/items/equipment/arar_helmet.mdl"
 ITEM.outfitCategory = "hat"
-ITEM.rotfrontGroups = {["Headgear"] = 1}
+ITEM.mayaGroups = {["Headgear"] = 1}
 
 ITEM.bodyGroups = {
 	["helmet"] = 0

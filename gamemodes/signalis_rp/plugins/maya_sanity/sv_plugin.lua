@@ -1,6 +1,7 @@
 local PLUGIN = PLUGIN
 
 util.AddNetworkString("ixSanityFaint")
+util.AddNetworkString("ixSanityTransmission")
 
 local plymeta = FindMetaTable("Player")
 

@@ -4,7 +4,7 @@ ITEM.description = "A pilotka hat."
 ITEM.category = "Clothing"
 ITEM.model = "models/eternalis/items/equipment/pilotka_hat.mdl"
 ITEM.outfitCategory = "hat"
-ITEM.rotfrontGroups = {["Headgear"] = 1}
+ITEM.mayaGroups = {["Headgear"] = 1}
 
 ITEM.bodyGroups = function(item, client)
     local character = client:GetCharacter()
@@ -43,7 +43,7 @@ function ITEM:CanEquipOutfit(client)
         character.vars.class == "replika_eulr" or
         character.vars.class == "replika_eulr_imperial" or
         character.vars.class == "replika_lstr" or
-        client:GetModel() == "models/voxaid/alina/alina_pm.mdl"
+        character.vars.class == "gestalt_alina"
    ) then
         return true
     end

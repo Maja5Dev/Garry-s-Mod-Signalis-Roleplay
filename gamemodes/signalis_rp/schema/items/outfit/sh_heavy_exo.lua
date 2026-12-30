@@ -5,7 +5,7 @@ ITEM.category = "Clothing"
 ITEM.model = "models/armor prop/gestalt/gmaa/gestalt_medium_assault_armor.mdl"
 ITEM.outfitCategory = "body"
 
-ITEM.replacement = "models/rotfront/psou_heavy_m.mdl"
+ITEM.replacement = "models/maya/psou_heavy_m.mdl"
 ITEM.newSkin = 0
 
 ITEM.weight = 14
@@ -57,7 +57,7 @@ function ITEM:OnUnequipped()
 	local groups = character:GetData("groups", {})
 
 	for _, item in ipairs(self:GetOtherOutfits(character)) do
-		local bodyGroups = item:GetRotfrontGroups(client) or item.bodyGroups or {}
+		local bodyGroups = item:GetMayaGroups(client) or item.bodyGroups or {}
 
 		if (isfunction(bodyGroups)) then
 			bodyGroups = item:bodyGroups(client)

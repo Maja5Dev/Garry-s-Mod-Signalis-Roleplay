@@ -203,18 +203,18 @@ ix.anim.SetModelClass("models/voxaid/isa/isa_pm.mdl", "gestalt")
 ix.anim.SetModelClass("models/male/m_geshtalt.mdl", "gestalt")
 ix.anim.SetModelClass("models/female/f_geshtalt.mdl", "gestalt")
 
--- the Rotfront models from signalis_content_playermodels. Without this they get the animations of citizens and T-pose when walking
+-- the Maya models from signalis_content_playermodels. Without this they get the animations of citizens and T-pose when walking
 for _, name in ipairs({
 	"lstr", "adlr", "arar", "eulr", "klbr", "star", "stcr", "mnhr", "fklr", "kncr", "abtr", "sglr", "tubr",
 	"wrnr", "sptr", "alkr", "habr", "tblr", "shbr", "hasr", "krhr", "swnr", "stcr_171", "stcr_614", "shortwave",
 	"disir", "adda", "atra", "anna", "kasr", "mnhr_bare", "lstr_spezial", "arar_spezial", "lstr_649", "lstr_941",
 	"ir", "sera", "sora", "phobos", "saturn", "star_corrupted", "stcr_corrupted", "nat_commissar", "nat_star",
 	"nat_stcr", "alf_lstr", "alf_klbr", "alf_tunneler", "choir_conductor", "choir_cantor", "choir_thrall_star",
-	"duke_guard_m", "duke_guard_f", "vance_mnhr", "vance_shbr", "vult_crew", "vult_hasr", "paint_lstr",
+	"duke_guard_m", "duke_guard_f", "vance_mnhr", "vance_shbr", "vult_crew", "vult_hasr",
 	"orlr", "psou_raider_star", "psou_raider_stcr", "psou_raider_shbr", "psou_spark_lstr", "psou_spark_arar",
 	"psou_spark_klbr", "psou_spark_eulr", "psou_spark_kncr", "psou_spark_mnhr"
 }) do
-	ix.anim.SetModelClass("models/rotfront/" .. name .. ".mdl", "replika")
+	ix.anim.SetModelClass("models/maya/" .. name .. ".mdl", "replika")
 end
 
 -- men don't have the pistol animations that gestalts use
@@ -222,9 +222,9 @@ for _, name in ipairs({
 	"alf_fighter_m", "choir_cultist_m", "choir_thrall", "duke_vanekestrel", "empire_soldier", "gestalt_m", "gestalt_civilian_m",
 	"gestalt_officer_m", "gestalt_worker_m", "nat_guard_m", "ocelot", "richter", "soldier", "sorrow",
 	"imp_gestalt_m", "imp_civilian_m", "imp_worker_m", "imp_soldier_m", "imp_officer_m", "psou_raider_m", "psou_exo_m", "psou_heavy_m",
-	"paint_gestalt_m", "paint_soldier", "vance_admiral", "vance_marine_m", "vult_raider_m"
+	"vance_admiral", "vance_marine_m", "vult_raider_m"
 }) do
-	ix.anim.SetModelClass("models/rotfront/" .. name .. ".mdl", "replika")
+	ix.anim.SetModelClass("models/maya/" .. name .. ".mdl", "replika")
 end
 
 for _, name in ipairs({
@@ -232,7 +232,7 @@ for _, name in ipairs({
 	"facilitator", "ulrike", "ilana", "sandra", "wugr", "artemiy", "dilana", "ersel", "helga", "minami",
 	"mae", "odilia", "augustina", "somin", "wizefa", "matilda", "sarita", "nat_guard_f", "alf_fighter_f",
 	"imp_gestalt_f", "imp_civilian_f", "imp_worker_f", "imp_soldier_f", "imp_officer_f", "psou_raider_f", "psou_exo_f",
-	"choir_cultist_f", "duke_courtier", "vance_marine_f", "vult_solis", "vult_raider_f", "paint_matilda"
+	"choir_cultist_f", "duke_courtier", "vance_marine_f", "vult_solis", "vult_raider_f"
 }) do
-	ix.anim.SetModelClass("models/rotfront/" .. name .. ".mdl", "gestalt")
+	ix.anim.SetModelClass("models/maya/" .. name .. ".mdl", "gestalt")
 end

@@ -2,6 +2,7 @@ LANGUAGE = {
 	-- commands
 	cmdSanity = "Check your mental state.",
 	cmdCharSetSanity = "Set a character's sanity, from 0 to 100.",
+	cmdCharTransmission = "Make someone hear number stations through static. Strength is from 0 to 1.",
 	cmdCharToggleSanity = "Toggle whether a character's sanity is tracked.",
 
 	sanitySet = "%s now has %s sanity.",
@@ -17,7 +18,7 @@ LANGUAGE = {
 
 	-- options
 	optSanityScreenEffects = "Enable low sanity screen effects",
-	optdSanityScreenEffects = "Screen distortion and your view turning on its own when your character is insane.",
+	optdSanityScreenEffects = "Screen distortion, shifting colors, stronger filmgrain and your view drifting, lagging and getting stuck when your character is insane.",
 
 	optSanityPeripheral = "Enable hallucinated figures",
 	optdSanityPeripheral = "Things at the edge of your view when your sanity is low, or after too long alone in the dark.",

@@ -4,6 +4,7 @@ ITEM.description = "Bullet-Resistant Armor Plating."
 ITEM.category = "Clothing"
 ITEM.model = "models/eternalis/items/equipment/stcr_armor.mdl"
 ITEM.outfitCategory = "body"
+ITEM.mayaGroups = {["Armor"] = 1}
 
 ITEM.bodyGroups = {
 	["armor"] = 0

@@ -130,13 +130,9 @@ local function Blood(client)
 	end
 end
 
--- something right next to you, sometimes you turn around to look for it
+-- something right next to you
 local function Noise(client)
 	playAt("noises", client:GetPos() + Vector(math.random(-400, 400), math.random(-400, 400), 20), 100)
-
-	if math.random(1, 3) == 2 and ix.option.Get("sanityScreenEffects", true) and !client:InVehicle() then
-		client:SetEyeAngles(Angle(client:EyeAngles().p, math.random(-179, 179), 0))
-	end
 end
 
 local function Ambient()

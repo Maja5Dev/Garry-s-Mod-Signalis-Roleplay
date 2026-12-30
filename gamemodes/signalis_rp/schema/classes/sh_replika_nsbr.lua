@@ -10,120 +10,116 @@ CLASS.isProtektor = false
 CLASS.isBioresonant = false
 
 -- Catch-all prototype frames may wear any mass-production shell except FKLR, KNCR, and Imperial variants.
-CLASS.models = {
-	-- ADLR
-	{
-		mdl = "models/citric/signalis_adlr/adler_pm.mdl",
-		hullMins = Vector(-11, -11, 0),
-		hullMaxs = Vector(11, 11, 73),
-		gender = "male"
-	},
-	-- ALKR
-	{
-		mdl = "models/replika/bbls_alkr/alkr_pm.mdl",
-		hullMins = Vector(-12, -12, 0),
-		hullMaxs = Vector(12, 12, 75),
-		gender = "female"
-	},
-	-- ARAR
-	{
-		mdl = "models/voxaid/signalis_arar/arar_pm.mdl",
-		hullMins = Vector(-12, -12, 0),
-		hullMaxs = Vector(12, 12, 75),
-		gender = "female"
-	},
-	-- EULR
-	{
-		mdl = "models/voxaid/signalis_eule/eule_pm.mdl",
-		skin = "0",
-		gender = "female"
-	},
-	{
-		mdl = "models/voxaid/signalis_eule/eule_pm.mdl",
-		skin = "5",
-		gender = "female"
-	},
-	-- KLBR
-	{
-		mdl = "models/voxaid/signalis_kolibri/kolibri_pm.mdl",
-		hullMins = Vector(-10, -10, 0),
-		hullMaxs = Vector(10, 10, 60),
-		gender = "female"
-	},
-	-- LSTR
-	{
-		mdl = "models/citric/signalis_lstr/elster_pm.mdl",
-		hullMins = Vector(-12, -12, 0),
-		hullMaxs = Vector(12, 12, 70),
-		skin = "0",
-		bodygroups = "00001",
-		gender = "female"
-	},
-	-- MNHR
-	{
-		mdl = "models/voxaid/signalis_mynah/mynah_pm.mdl",
-		hullMins = Vector(-20, -20, 0),
-		hullMaxs = Vector(20, 20, 100),
-		gender = "female"
-	},
-	-- SAPR
-	{
-		mdl = "models/bbls_mnhr/mynah_pm.mdl",
-		hullMins = Vector(-20, -20, 0),
-		hullMaxs = Vector(20, 20, 100),
-		skin = "5",
-		gender = "female"
-	},
-	-- SGLR
-	{
-		mdl = "models/babylon/habs/sglr/sglr.mdl",
-		hullMins = Vector(-12, -12, 0),
-		hullMaxs = Vector(12, 12, 73),
-		gender = "female"
-	},
-	-- SPTR
-	{
-		mdl = "models/atukanuva/sptr/sptr_pm.mdl",
-		hullMins = Vector(-10, -10, 0),
-		hullMaxs = Vector(10, 10, 60),
-		gender = "female"
-	},
-	-- STAR
-	{
-		mdl = "models/voxaid/signalis_star/star_pm.mdl",
-		hullMins = Vector(-12, -12, 0),
-		hullMaxs = Vector(12, 12, 86),
-		gender = "female"
-	},
-	-- STCR
-	{
-		mdl = "models/citric/signalis_stcr/stcr_pm.mdl",
-		hullMins = Vector(-13, -13, 0),
-		hullMaxs = Vector(13, 13, 92),
-		skin = "0",
-		gender = "female"
-	},
-	-- TUBR
-	{
-		mdl = "models/babylon/habs/tubr/tubr.mdl",
-		skin = "0",
-		gender = "female"
-	},
-	-- ABTR
-	{
-		mdl = "models/babylon/habs/abtr/abtr.mdl",
-		hullMins = Vector(-12, -12, 0),
-		hullMaxs = Vector(12, 12, 75),
-		gender = "female"
-	},
-	-- WRNR
-	{
-		mdl = "models/babylon/habs/wren/wren.mdl",
-		hullMins = Vector(-14, -14, 0),
-		hullMaxs = Vector(14, 14, 72),
-		gender = "female"
-	},
-}
+CLASS.models = {}
+
+-- one of every frame, with the hairs from its own class
+-- ADLR
+ix.class.AddOutfit(CLASS.models, {
+	mdl = "models/maya/adlr.mdl",
+	hullMins = Vector(-11, -11, 0),
+	hullMaxs = Vector(11, 11, 73),
+	gender = "male"
+}, {}, 5)
+
+-- ALKR
+ix.class.AddOutfit(CLASS.models, {
+	mdl = "models/maya/alkr.mdl",
+	hullMins = Vector(-12, -12, 0),
+	hullMaxs = Vector(12, 12, 75),
+	gender = "female"
+}, {}, 1)
+
+-- ARAR
+ix.class.AddOutfit(CLASS.models, {
+	mdl = "models/maya/arar.mdl",
+	hullMins = Vector(-12, -12, 0),
+	hullMaxs = Vector(12, 12, 75),
+	gender = "female"
+}, {[2] = 1}, 5)
+
+-- EULR
+ix.class.AddOutfit(CLASS.models, {
+	mdl = "models/maya/eulr.mdl",
+	gender = "female"
+}, {[2] = 1}, 5)
+
+-- KLBR
+ix.class.AddOutfit(CLASS.models, {
+	mdl = "models/maya/klbr.mdl",
+	hullMins = Vector(-10, -10, 0),
+	hullMaxs = Vector(10, 10, 60),
+	gender = "female"
+}, {[4] = 1}, 5)
+
+-- LSTR
+ix.class.AddOutfit(CLASS.models, {
+	mdl = "models/maya/lstr.mdl",
+	hullMins = Vector(-12, -12, 0),
+	hullMaxs = Vector(12, 12, 70),
+	gender = "female"
+}, {[2] = 1}, 5)
+
+-- MNHR
+ix.class.AddOutfit(CLASS.models, {
+	mdl = "models/maya/mnhr.mdl",
+	hullMins = Vector(-20, -20, 0),
+	hullMaxs = Vector(20, 20, 100),
+	gender = "female"
+}, {}, 1)
+
+-- SGLR
+ix.class.AddOutfit(CLASS.models, {
+	mdl = "models/maya/sglr.mdl",
+	hullMins = Vector(-12, -12, 0),
+	hullMaxs = Vector(12, 12, 73),
+	gender = "female"
+}, {}, 5)
+
+-- SPTR
+ix.class.AddOutfit(CLASS.models, {
+	mdl = "models/maya/sptr.mdl",
+	hullMins = Vector(-10, -10, 0),
+	hullMaxs = Vector(10, 10, 60),
+	gender = "female"
+}, {}, 6)
+
+-- STAR
+ix.class.AddOutfit(CLASS.models, {
+	mdl = "models/maya/star.mdl",
+	hullMins = Vector(-12, -12, 0),
+	hullMaxs = Vector(12, 12, 86),
+	gender = "female"
+}, {[4] = 1}, 5)
+
+-- STCR
+ix.class.AddOutfit(CLASS.models, {
+	mdl = "models/maya/stcr.mdl",
+	hullMins = Vector(-13, -13, 0),
+	hullMaxs = Vector(13, 13, 92),
+	gender = "female"
+}, {[4] = 1}, 5)
+
+-- TUBR
+ix.class.AddOutfit(CLASS.models, {
+	mdl = "models/maya/tubr.mdl",
+	gender = "female"
+}, {}, 5)
+
+-- ABTR
+ix.class.AddOutfit(CLASS.models, {
+	mdl = "models/maya/abtr.mdl",
+	hullMins = Vector(-12, -12, 0),
+	hullMaxs = Vector(12, 12, 75),
+	gender = "female"
+}, {}, 5)
+
+-- WRNR
+ix.class.AddOutfit(CLASS.models, {
+	mdl = "models/maya/wrnr.mdl",
+	hullMins = Vector(-14, -14, 0),
+	hullMaxs = Vector(14, 14, 72),
+	gender = "female"
+}, {}, 5)
 
 CLASS.health = 110
 CLASS.physical_damage_taken = 0.9

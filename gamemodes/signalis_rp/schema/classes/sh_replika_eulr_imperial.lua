@@ -8,13 +8,14 @@ CLASS.isAdministration = false
 CLASS.isProtektor = false
 CLASS.isBioresonant = false
 
-CLASS.models = {
-	{
-		mdl = "models/voxaid/signalis_eule/eule_pm.mdl",
-        skin = "9",
-		gender = "female"
-	}
-}
+CLASS.models = {}
+
+-- the normal hair, then longer and fluffier step by step
+ix.class.AddOutfit(CLASS.models, {
+	mdl = "models/maya/eulr.mdl",
+	gender = "female"
+}, {[2] = 1}, 5)
+
 CLASS.health = 100
 CLASS.physical_damage_taken = 0.9
 CLASS.bullet_damage_taken = 0.75

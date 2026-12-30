@@ -268,7 +268,7 @@ local function WhileRadioRunning()
 							if !v.soundLoading then
 								v.soundLoading = true
 
-								sound.PlayFile(v.snd, "noplay", function(station, errCode, errStr)
+								sound.PlayFile(ix.numberStation.GetFile(v.snd), "noplay", function(station, errCode, errStr)
 									v.soundLoading = false
 
 									if IsValid(station) then

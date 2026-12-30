@@ -9,37 +9,11 @@ CLASS.isProtektor = false
 
 CLASS.isBioresonant = false
 
-CLASS.models = {
-	{
-		mdl = "models/citric/signalis_lstr/elster_pm.mdl",
-		hullMins = Vector(-12, -12, 0),
-		hullMaxs = Vector(12, 12, 70),
-        skin = "0",
-        bodygroups = "00001",
-		gender = "female"
-	},
-	{
-		mdl = "models/citric/signalis_lstr/elster_pm.mdl",
-		hullMins = Vector(-12, -12, 0),
-		hullMaxs = Vector(12, 12, 70),
-        skin = "7",
-		gender = "female",
-        canUse = function(ply) return ply:IsStaff() end
-	},
-	{
-		mdl = "models/citric/signalis_lstr/elster_pm.mdl",
-		hullMins = Vector(-12, -12, 0),
-		hullMaxs = Vector(12, 12, 70),
-        skin = "10",
-        bodygroups = "00001",
-		gender = "female",
-        canUse = function(ply) return ply:IsStaff() end
-	},
-}
+CLASS.models = {}
 
 -- the normal hair, then longer and fluffier step by step
 ix.class.AddOutfit(CLASS.models, {
-	mdl = "models/rotfront/lstr.mdl",
+	mdl = "models/maya/lstr.mdl",
 	hullMins = Vector(-12, -12, 0),
 	hullMaxs = Vector(12, 12, 70),
 	gender = "female"

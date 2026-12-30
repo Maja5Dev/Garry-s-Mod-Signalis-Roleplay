@@ -94,6 +94,10 @@ function PLUGIN:InputMouseApply(cmd, x, y, angles)
 	if (!ix.freelook.IsActive()) then return end
 
 	local client = LocalPlayer()
+
+	-- the insane lose control of the camera for a moment, see maya_sanity/cl_camera.lua
+	if (client.IsCameraStuck and client:IsCameraStuck()) then return true end
+
 	local limit = ix.config.Get("freelookAngle", 60)
 
 	-- only sideways, looking up and down still works like normal

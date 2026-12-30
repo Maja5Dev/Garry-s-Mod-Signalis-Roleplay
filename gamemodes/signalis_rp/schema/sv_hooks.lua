@@ -193,3 +193,98 @@ end
 function Schema:PlayerSpray(client)
 	return true
 end
+
+-- What the models from before the Maya ones turn into on characters that still have them
+local OLD_MODELS = {
+	["models/citric/signalis_adlr/adler_pm.mdl"] = "adlr",
+	["models/citric/signalis_ariane/ariane_pm.mdl"] = "gestalt_f",
+	["models/citric/signalis_fklr/falke_pm.mdl"] = "fklr",
+	["models/citric/signalis_lstr/elster_pm.mdl"] = "lstr",
+	["models/citric/signalis_stcr/stcr_pm.mdl"] = "stcr",
+	["models/voxaid/alina/alina_pm.mdl"] = "alina",
+	["models/voxaid/arav2/arav2_pm.mdl"] = "arar",
+	["models/voxaid/isa/isa_pm.mdl"] = "isa",
+	["models/voxaid/signalis_arar/arar_pm.mdl"] = "arar",
+	["models/voxaid/signalis_eule/eule_pm.mdl"] = "eulr",
+	["models/voxaid/signalis_habr/habr_pm.mdl"] = "habr",
+	["models/voxaid/signalis_kolibri/kolibri_pm.mdl"] = "klbr",
+	["models/voxaid/signalis_mynah/mynah_pm.mdl"] = "mnhr",
+	["models/voxaid/signalis_star/star_pm.mdl"] = "star",
+	["models/replika/bbls_alkr/alkr_pm.mdl"] = "alkr",
+	["models/bbls_mnhr/mynah_pm.mdl"] = "mnhr",
+	["models/krizhovnik/kncr2.mdl"] = "kncr",
+	["models/babylon/habs/abtr/abtr.mdl"] = "abtr",
+	["models/babylon/habs/sglr/sglr.mdl"] = "sglr",
+	["models/babylon/habs/tubr/tubr.mdl"] = "tubr",
+	["models/babylon/habs/wren/wren.mdl"] = "wrnr",
+	["models/atukanuva/sptr/sptr_pm.mdl"] = "sptr",
+	["models/female/f_geshtalt.mdl"] = "gestalt_f",
+	["models/male/m_geshtalt.mdl"] = "gestalt_m",
+	["models/eft/cultists/cultist_warrior_pm.mdl"] = "choir_cultist_m"
+}
+
+-- the same models were used for something else by these
+local OLD_CLASS_MODELS = {
+	gestalt = {["models/citric/signalis_adlr/adler_pm.mdl"] = "gestalt_m"},
+	gestalt_imperial = {["models/voxaid/isa/isa_pm.mdl"] = "imp_gestalt_f"}
+}
+
+-- Returns the new model, and the bodygroups for it if the old ones don't fit
+local function GetNewModel(model, classID)
+	model = model:lower()
+
+	-- only the folder has another name
+	if (model:StartWith("models/rotfront/")) then
+		return "models/maya/" .. model:sub(#"models/rotfront/" + 1)
+	end
+
+	-- the painted test copies, all the models are painted now
+	if (model:StartWith("models/maya/paint_")) then
+		return "models/maya/" .. model:sub(#"models/maya/paint_" + 1)
+	end
+
+	local name = OLD_CLASS_MODELS[classID] and OLD_CLASS_MODELS[classID][model] or OLD_MODELS[model]
+	if (!name) then return end
+
+	local path = "models/maya/" .. name .. ".mdl"
+	local class = ix.class.GetClass(classID)
+
+	for _, v in ipairs(class and class.models or {}) do
+		if (v.mdl == path) then
+			return path, table.Copy(v.bodygroups)
+		end
+	end
+
+	return path, {}
+end
+
+function Schema:CharacterRestored(character)
+	local classID = character.vars.class
+	local model, groups = GetNewModel(character:GetModel(), classID)
+
+	if (model) then
+		character.vars.model = model
+
+		if (groups) then
+			character:SetData("groups", groups, true)
+			character:SetData("skin", 0, true)
+		end
+	end
+
+	-- what they looked like before putting on an outfit that replaces the model
+	for key, value in pairs(table.Copy(character:GetData())) do
+		if (!isstring(key) or !key:StartWith("oldModel") or !isstring(value)) then continue end
+
+		local category = key:sub(#"oldModel" + 1)
+		model, groups = GetNewModel(value, classID)
+
+		if (model) then
+			character:SetData(key, model, true)
+
+			if (groups) then
+				character:SetData("oldGroups" .. category, groups, true)
+				character:SetData("oldSkin" .. category, nil, true)
+			end
+		end
+	end
+end

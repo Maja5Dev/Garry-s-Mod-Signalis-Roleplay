@@ -9,14 +9,15 @@ CLASS.isProtektor = false
 
 CLASS.isBioresonant = true
 
-CLASS.models = {
-	{
-		mdl = "models/citric/signalis_fklr/falke_pm.mdl",
-		hullMins = Vector(-13, -13, 0),
-		hullMaxs = Vector(13, 13, 95),
-		gender = "female"
-	}
-}
+CLASS.models = {}
+
+ix.class.AddOutfit(CLASS.models, {
+	mdl = "models/maya/fklr.mdl",
+	hullMins = Vector(-13, -13, 0),
+	hullMaxs = Vector(13, 13, 95),
+	gender = "female"
+}, {[4] = 1}, 1)
+
 CLASS.health = 150
 CLASS.physical_damage_taken = 0.75
 CLASS.bullet_damage_taken = 0.65

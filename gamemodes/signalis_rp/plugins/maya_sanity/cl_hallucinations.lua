@@ -96,7 +96,7 @@ end
 
 local function RadioVoice(client)
 	local path = RADIO_SOUNDS[math.random(#RADIO_SOUNDS)]
-	if radio or !file.Exists("sound/" .. path, "GAME") then return end
+	if radio or PLUGIN:IsTransmitting() or !file.Exists("sound/" .. path, "GAME") then return end
 
 	radio = CreateSound(client, path)
 	radio:PlayEx(0.25, math.random(80, 100))

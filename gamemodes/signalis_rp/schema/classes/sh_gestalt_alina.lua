@@ -3,15 +3,15 @@ CLASS.faction = FACTION_GESTALT
 CLASS.isDefault = false
 CLASS.availableByDefault = false
 
-CLASS.models = {
-    {
-        mdl = "models/voxaid/alina/alina_pm.mdl",
-        hullMins = Vector(-10, -10, 0),
-        hullMaxs = Vector(10, 10, 59),
-        --bodygroups = "01",
-		gender = "female"
-    }
-}
+CLASS.models = {}
+
+ix.class.AddOutfit(CLASS.models, {
+	mdl = "models/maya/alina.mdl",
+	hullMins = Vector(-10, -10, 0),
+	hullMaxs = Vector(10, 10, 59),
+	gender = "female"
+}, {}, 1)
+
 CLASS.health = 70 -- amount of health the player has
 CLASS.physical_damage_taken = 1 --  multiplier of how much damage the player receives from fall damage, prop damage, physical/melee attacks
 CLASS.bullet_damage_taken = 1 --  multiplier of how much damage the player receives from bullet damage

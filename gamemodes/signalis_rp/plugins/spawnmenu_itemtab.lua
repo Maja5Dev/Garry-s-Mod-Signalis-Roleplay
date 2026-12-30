@@ -73,9 +73,99 @@ else
 
 	local PLUGIN = PLUGIN;
 
+	-- Every result is a model icon, so short searches are capped to avoid a freeze
+	local MAX_SEARCH_RESULTS = 150;
+
+	local function GetItemName(item)
+		return tostring((item.GetName and item:GetName()) or item.name or item.uniqueID);
+	end
+
+	-- Adds a search bar above the category tree, results replace the category's icons
+	local function AddItemSearch(p)
+		local resultPanel = vgui.Create("ContentContainer", p);
+		resultPanel:SetVisible(false);
+		resultPanel:SetTriggerSpawnlistChange(false);
+
+		local previousPanel = nil;
+
+		local entry = vgui.Create("DTextEntry", p.ContentNavBar);
+		entry:Dock(TOP);
+		entry:DockMargin(0, 0, 0, 3);
+		entry:SetTall(20);
+		entry:SetPlaceholderText("#spawnmenu.search");
+
+		local function ShowResults()
+			if(p.SelectedPanel != resultPanel) then
+				previousPanel = p.SelectedPanel;
+				p:SwitchPanel(resultPanel);
+			end
+		end
+
+		local function Search()
+			local query = string.Trim(entry:GetValue()):utf8lower();
+			resultPanel:Clear();
+
+			if(query == "") then
+				if(p.SelectedPanel == resultPanel and IsValid(previousPanel)) then
+					p:SwitchPanel(previousPanel);
+				end
+				return;
+			end
+
+			local results = {};
+			for uid, item in pairs(ix.item.list) do
+				local name = GetItemName(item);
+
+				if(name:utf8lower():find(query, 1, true) or uid:lower():find(query, 1, true)) then
+					results[#results + 1] = {name = name, uniqueID = uid};
+				end
+			end
+			table.sort(results, function(a, b)
+				if(a.name == b.name) then return a.uniqueID < b.uniqueID end;
+				return a.name < b.name;
+			end);
+
+			local text = #results .. " results for \"" .. query .. "\"";
+			if(#results > MAX_SEARCH_RESULTS) then
+				text = text .. " (showing first " .. MAX_SEARCH_RESULTS .. ")";
+			end
+
+			local header = vgui.Create("ContentHeader", resultPanel);
+			header:SetText(text);
+			resultPanel:Add(header);
+
+			for i = 1, math.min(#results, MAX_SEARCH_RESULTS) do
+				spawnmenu.CreateContentIcon("item", resultPanel, {
+					nicename = results[i].name,
+					spawnname = results[i].uniqueID,
+				});
+			end
+
+			ShowResults();
+		end
+
+		entry.OnChange = function()
+			-- Wait for a pause in typing before rebuilding the icons
+			timer.Create("ixSpawnMenuItemSearch", 0.2, 1, function()
+				if(IsValid(p) and IsValid(entry)) then Search() end;
+			end);
+		end
+
+		-- Return to the results when clicking the search bar after browsing a category
+		entry.OnFocusChanged = function(_, gained)
+			if(gained and string.Trim(entry:GetValue()) != "") then ShowResults() end;
+		end
+
+		entry.OnKeyCode = function(_, code)
+			if(code == KEY_F1 or code == KEY_ESCAPE) then hook.Run("OnSpawnMenuClose") end;
+		end
+	end
+
 	spawnmenu.AddCreationTab("Items", function()
 		local p = vgui.Create("SpawnmenuContentPanel");
 		local t, n = p.ContentNavBar.Tree, p.OldSpawnlists;
+
+		AddItemSearch(p);
 	
 		local categoryList = {};
 
@@ -122,7 +212,7 @@ else
 	
 				for k, item in SortedPairsByMemberValue(itemList, "name") do
 					spawnmenu.CreateContentIcon("item", self.PropPanel, {
-						nicename = (item.GetName and item:GetName()) or item.name,
+						nicename = GetItemName(item),
 						spawnname = item.uniqueID,
 					})
 				end

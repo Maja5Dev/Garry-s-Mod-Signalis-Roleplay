@@ -9,51 +9,11 @@ CLASS.isProtektor = false
 
 CLASS.isBioresonant = false
 
-CLASS.models = {
-	{
-		mdl = "models/voxaid/signalis_eule/eule_pm.mdl",
-        skin = "0",
-		gender = "female"
-	},
-	/*
-	{
-		mdl = "models/voxaid/signalis_eule/eule_pm.mdl",
-        skin = "2",
-		gender = "female"
-	},
-	{
-		mdl = "models/voxaid/signalis_eule/eule_pm.mdl",
-        skin = "3",
-		gender = "female"
-	},
-	{
-		mdl = "models/voxaid/signalis_eule/eule_pm.mdl",
-        skin = "4",
-		gender = "female"
-	},
-	{
-		mdl = "models/voxaid/signalis_eule/eule_pm.mdl",
-        skin = "5",
-		gender = "female"
-	},
-	{
-		mdl = "models/voxaid/signalis_eule/eule_pm.mdl",
-        skin = "9",
-		gender = "female"
-	},
-	*/
-	-- medical
-	{
-		mdl = "models/voxaid/signalis_eule/eule_pm.mdl",
-        skin = "11",
-		gender = "female",
-        canUse = function(ply) return ply:IsStaff() end
-	},
-}
+CLASS.models = {}
 
 -- the normal hair, then longer and fluffier step by step
 ix.class.AddOutfit(CLASS.models, {
-	mdl = "models/rotfront/eulr.mdl",
+	mdl = "models/maya/eulr.mdl",
 	gender = "female"
 }, {[2] = 1}, 5)
 

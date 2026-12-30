@@ -23,6 +23,66 @@ ITEM.recordings = {
 		name = "The Swedish rhapsody",
 		sound = "sound/eternalis/signalis_radio/tcp_d1_01_the_swedish_rhapsody_irdial.mp3",
 		length = 454
+	},
+
+	-- From cryptomuseum.com, recorded by Karsten Hansky. These are in the sound folder of this addon.
+	{
+		name = "G06 German lady (2014)",
+		sound = "sound/eternalis/environment/radio/cm_g06_2014.mp3",
+		length = 242,
+		bDownload = true
+	},
+	{
+		name = "G06 German lady (2019)",
+		sound = "sound/eternalis/environment/radio/cm_g06_2019.mp3",
+		length = 426,
+		bDownload = true
+	},
+	{
+		name = "S06 Russian man (2014)",
+		sound = "sound/eternalis/environment/radio/cm_s06_2014.mp3",
+		length = 30,
+		bDownload = true
+	},
+	{
+		name = "HM01 Cuban station (2013)",
+		sound = "sound/eternalis/environment/radio/cm_hm01_2013.mp3",
+		length = 67,
+		bDownload = true
+	},
+	{
+		name = "E11a English (2013)",
+		sound = "sound/eternalis/environment/radio/cm_e11a_2013.mp3",
+		length = 355,
+		bDownload = true
+	},
+	{
+		name = "S11a Russian (2014)",
+		sound = "sound/eternalis/environment/radio/cm_s11a_2014.mp3",
+		length = 420,
+		bDownload = true
+	},
+	{
+		name = "RDL Russian morse (2015)",
+		sound = "sound/eternalis/environment/radio/cm_rdl_2015.mp3",
+		length = 44,
+		bDownload = true
+	},
+	{
+		name = "V32 Farsi, jammed (2026)",
+		sound = "sound/eternalis/environment/radio/cm_v32_2026_jammed.wav",
+		length = 126,
+		bDownload = true
+	},
+	{
+		name = "V32 Farsi (2026)",
+		sound = "sound/eternalis/environment/radio/cm_v32_2026.wav",
+		length = 202,
+		bDownload = true
+	},
+	{
+		name = "Number station",
+		bNumbers = true -- the sound is made out of the numbers that were typed in, see sh_number_station.lua
 	}
 }
 
@@ -63,6 +123,12 @@ end
 if (SERVER) then
 	util.AddNetworkString("ixSignalGeneratorOpen")
 	util.AddNetworkString("ixSignalGeneratorSave")
+
+	for _, recording in ipairs(ITEM.recordings) do
+		if (recording.bDownload) then
+			resource.AddSingleFile(recording.sound)
+		end
+	end
 
 	-- The broadcast is its own entity because every client has to know about it, while dropped items are only
 	-- networked to nearby players. It's recreated on every change so radios stop playing the old recording.
@@ -137,6 +203,10 @@ if (SERVER) then
 		local customSound = string.Trim(net.ReadString())
 		local customLength = net.ReadFloat()
 		local transcription = net.ReadString()
+		local numbers = net.ReadString()
+		local melody = net.ReadUInt(4)
+		local repeats = net.ReadUInt(2)
+		local voice = net.ReadString()
 
 		-- Only the generator this player opened last can be changed
 		if (client.ixSignalGenerator != itemID) then
@@ -165,7 +235,14 @@ if (SERVER) then
 		local limits = item.limits
 		local recording = item.recordings[recordingID]
 
-		if (recording) then
+		if (recording and recording.bNumbers) then
+			transcription = "" -- made automatically from the numbers
+
+			-- Without any numbers there is nothing to broadcast, so the current sound stays
+			if (ix.numberStation.Normalize(numbers) != "") then
+				item:SetData("sound", ix.numberStation.GetSound(numbers, melody, repeats, voice))
+			end
+		elseif (recording) then
 			item:SetData("sound", recording.sound)
 			item:SetData("length", recording.length)
 		elseif (client:IsAdmin() and customSound != "" and #customSound <= 255) then

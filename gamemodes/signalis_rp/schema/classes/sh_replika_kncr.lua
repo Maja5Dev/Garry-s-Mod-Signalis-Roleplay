@@ -9,19 +9,11 @@ CLASS.isProtektor = true
 
 CLASS.isBioresonant = false
 
-CLASS.models = {
-	{
-		mdl = "models/krizhovnik/kncr2.mdl",
-		hullMins = Vector(-16, -16, 0),
-		hullMaxs = Vector(16, 16, 82),
-		gender = "female",
-        bodygroups = "01",
-	}
-}
+CLASS.models = {}
 
 -- the normal hair, then longer and fluffier step by step
 ix.class.AddOutfit(CLASS.models, {
-	mdl = "models/rotfront/kncr.mdl",
+	mdl = "models/maya/kncr.mdl",
 	hullMins = Vector(-16, -16, 0),
 	hullMaxs = Vector(16, 16, 82),
 	gender = "female"

@@ -9,18 +9,11 @@ CLASS.isProtektor = false
 
 CLASS.isBioresonant = false
 
-CLASS.models = {
-	{
-		mdl = "models/voxaid/signalis_arar/arar_pm.mdl",
-		hullMins = Vector(-12, -12, 0),
-		hullMaxs = Vector(12, 12, 75),
-		gender = "female"
-	}
-}
+CLASS.models = {}
 
 -- the normal hair, then longer and fluffier step by step
 ix.class.AddOutfit(CLASS.models, {
-	mdl = "models/rotfront/arar.mdl",
+	mdl = "models/maya/arar.mdl",
 	hullMins = Vector(-12, -12, 0),
 	hullMaxs = Vector(12, 12, 75),
 	gender = "female"

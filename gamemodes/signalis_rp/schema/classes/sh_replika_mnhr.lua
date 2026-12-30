@@ -9,14 +9,15 @@ CLASS.isProtektor = false
 
 CLASS.isBioresonant = false
 
-CLASS.models = {
-	{
-		mdl = "models/voxaid/signalis_mynah/mynah_pm.mdl",
-		hullMins = Vector(-20, -20, 0),
-		hullMaxs = Vector(20, 20, 100),
-		gender = "female"
-	}
-}
+CLASS.models = {}
+
+ix.class.AddOutfit(CLASS.models, {
+	mdl = "models/maya/mnhr.mdl",
+	hullMins = Vector(-20, -20, 0),
+	hullMaxs = Vector(20, 20, 100),
+	gender = "female"
+}, {}, 1)
+
 CLASS.health = 200
 CLASS.physical_damage_taken = 0.9
 CLASS.bullet_damage_taken = 0.75

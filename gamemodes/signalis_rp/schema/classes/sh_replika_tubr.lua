@@ -8,17 +8,11 @@ CLASS.isAdministration = false
 CLASS.isProtektor = false
 CLASS.isBioresonant = true
 
-CLASS.models = {
-	{
-		mdl = "models/babylon/habs/tubr/tubr.mdl",
-		skin = "0",
-		gender = "female"
-	}
-}
+CLASS.models = {}
 
 -- the normal hair, then longer and fluffier step by step
 ix.class.AddOutfit(CLASS.models, {
-	mdl = "models/rotfront/tubr.mdl",
+	mdl = "models/maya/tubr.mdl",
 	gender = "female"
 }, {}, 5)
 

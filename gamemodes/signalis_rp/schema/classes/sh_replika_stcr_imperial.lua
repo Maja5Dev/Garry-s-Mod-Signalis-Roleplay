@@ -8,15 +8,16 @@ CLASS.isAdministration = false
 CLASS.isProtektor = false
 CLASS.isBioresonant = false
 
-CLASS.models = {
-	{
-		mdl = "models/citric/signalis_stcr/stcr_pm.mdl",
-		hullMins = Vector(-13, -13, 0),
-		hullMaxs = Vector(13, 13, 92),
-        skin = "6",
-		gender = "female"
-	}
-}
+CLASS.models = {}
+
+-- the normal hair, then longer and fluffier step by step
+ix.class.AddOutfit(CLASS.models, {
+	mdl = "models/maya/stcr.mdl",
+	hullMins = Vector(-13, -13, 0),
+	hullMaxs = Vector(13, 13, 92),
+	gender = "female"
+}, {[4] = 1}, 5)
+
 CLASS.health = 130 -- they are a bit more robust
 CLASS.physical_damage_taken = 0.87 -- replikas take less physical damage by default
 CLASS.bullet_damage_taken = 0.72 -- replikas take less bullet damage by default

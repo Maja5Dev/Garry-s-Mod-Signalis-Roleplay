@@ -16,7 +16,14 @@ local STATIONS = {
 	{RADIO .. "tcp_d2_24_german_lady_irdial.mp3", "horrorSpeakers1"},
 	{RADIO .. "tcp_d3_31_spruchnummer_1_irdial.mp3", "horrorSpeakers1"},
 	{RADIO .. "tcp_random_corrupted_communication.mp3", "horrorSpeakers2"},
-	{RADIO .. "tcp_d3_17_3_note_interval_signal_irdial.mp3", "horrorSpeakers3"}
+	{RADIO .. "tcp_d3_17_3_note_interval_signal_irdial.mp3", "horrorSpeakers3"},
+
+	-- Not used yet. They are in the sound folder of this addon, so players also need them (resource.AddFile or the
+	-- content addon) before they get enabled. The ones ending in "voice" had their music cut out.
+	-- {RADIO .. "tcp_d4_28_the_backwards_music_station_irdial.mp3", "horrorSpeakers2"},
+	-- {RADIO .. "tcp_d4_32_the_buzzer_irdial.mp3", "horrorSpeakers2"},
+	-- {RADIO .. "tcp_d3_08_magnetic_fields_voice_irdial.mp3", "horrorSpeakers1"},
+	-- {RADIO .. "tcp_d3_16_tyrolean_voice_irdial.mp3", "horrorSpeakers1"}
 }
 
 local PIPES = {METAL .. "hit.wav", METAL .. "drop.wav", METAL .. "take.wav"}

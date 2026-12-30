@@ -8,34 +8,11 @@ CLASS.isAdministration = false
 CLASS.isProtektor = true
 CLASS.isBioresonant = false
 
-CLASS.models = {
-	{
-		mdl = "models/voxaid/signalis_star/star_pm.mdl",
-		hullMins = Vector(-12, -12, 0),
-		hullMaxs = Vector(12, 12, 86),
-		gender = "female"
-	},
-	{
-		mdl = "models/voxaid/signalis_star/star_pm.mdl",
-		hullMins = Vector(-12, -12, 0),
-		hullMaxs = Vector(12, 12, 86),
-        skin = "8",
-		gender = "female",
-        canUse = function(ply) return ply:IsStaff() end
-	},
-	{
-		mdl = "models/voxaid/signalis_star/star_pm.mdl",
-		hullMins = Vector(-12, -12, 0),
-		hullMaxs = Vector(12, 12, 86),
-        skin = "9",
-		gender = "female",
-        canUse = function(ply) return ply:IsStaff() end
-	}
-}
+CLASS.models = {}
 
 -- the normal hair, then longer and fluffier step by step
 ix.class.AddOutfit(CLASS.models, {
-	mdl = "models/rotfront/star.mdl",
+	mdl = "models/maya/star.mdl",
 	hullMins = Vector(-12, -12, 0),
 	hullMaxs = Vector(12, 12, 86),
 	gender = "female"

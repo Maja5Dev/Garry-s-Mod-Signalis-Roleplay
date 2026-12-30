@@ -65,6 +65,9 @@ ix.config.Add("sanityWhispers", true, "Whether the insane read whispers in their
 ix.config.Add("sanityFalseSpeech", true, "Whether the insane sometimes read a whisper from someone nearby who never said it. Only they see it, it's not in the logs", nil, {
 	category = "Sanity"
 })
+ix.config.Add("sanityTransmissions", true, "Whether the insane sometimes hear number stations reading random numbers over each other through static", nil, {
+	category = "Sanity"
+})
 ix.config.Add("sanityWitness", 8, "Sanity lost by seeing someone die", nil, {
 	data = {min = 0, max = 100},
 	category = "Sanity"
@@ -147,6 +150,8 @@ ix.util.Include("cl_hallucinations.lua")
 ix.util.Include("cl_inspection.lua")
 ix.util.Include("cl_buildup.lua")
 ix.util.Include("cl_peripheral.lua")
+ix.util.Include("cl_transmission.lua")
+ix.util.Include("cl_camera.lua")
 
 ix.command.Add("Sanity", {
 	description = "@cmdSanity",
@@ -184,6 +189,24 @@ ix.command.Add("CharSetSanity", {
 		target:SetSanity(amount)
 
 		return "@sanitySet", character:GetName(), target:GetSanity()
+	end
+})
+
+-- strength: 0 to 1, how bad it is. More voices, and from 0.65 on it gets louder until it suddenly cuts off
+ix.command.Add("CharTransmission", {
+	description = "@cmdCharTransmission",
+	adminOnly = true,
+	arguments = {ix.type.character, bit.bor(ix.type.number, ix.type.optional)},
+	OnRun = function(self, client, character, strength)
+		local target = character:GetPlayer()
+
+		if !IsValid(target) then
+			return "@plyNoExist"
+		end
+
+		net.Start("ixSanityTransmission")
+			net.WriteFloat(math.Clamp(strength or 0.5, 0, 1))
+		net.Send(target)
 	end
 })
 

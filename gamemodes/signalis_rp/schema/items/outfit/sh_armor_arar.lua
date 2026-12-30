@@ -18,7 +18,8 @@ ITEM.width = 2
 ITEM.height = 2
 
 function ITEM:CanEquipOutfit(client)
-    if client:GetModel() == "models/voxaid/araV2/araV2_pm.mdl" then
+    local character = client:GetCharacter()
+    if character and character.vars.class == "replika_arar" then
         return true
     end
 

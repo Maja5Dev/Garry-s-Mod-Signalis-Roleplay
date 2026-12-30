@@ -1,69 +1,16 @@
 CLASS.name = "Gestalt"
 CLASS.faction = FACTION_GESTALT
 CLASS.isDefault = true
-CLASS.models = {
-    {
-        mdl = "models/voxaid/isa/isa_pm.mdl",
-        hullMins = Vector(-10, -10, 0),
-        hullMaxs = Vector(10, 10, 70),
-        skin = "3",
-		gender = "female",
-        canUse = function(ply) return ply:IsStaff() end
-    },
-    {
-        mdl = "models/voxaid/isa/isa_pm.mdl",
-        hullMins = Vector(-10, -10, 0),
-        hullMaxs = Vector(10, 10, 70),
-        skin = "3",
-        bodygroups = "00001",
-		gender = "female",
-        canUse = function(ply) return ply:IsStaff() end
-    },
+CLASS.models = {}
 
-    /* 
-    -- penrose program
-    {
-        mdl = "models/citric/signalis_ariane/ariane_pm.mdl",
-        hullMins = Vector(-10, -10, 0),
-        hullMaxs = Vector(10, 10, 68),
-        skin = "2",
-		gender = "female"
-    },
-    -- polytechnical school
-    {
-        mdl = "models/citric/signalis_ariane/ariane_pm.mdl",
-        hullMins = Vector(-10, -10, 0),
-        hullMaxs = Vector(10, 10, 68),
-        skin = "1",
-		gender = "female"
-    },
-    -- penrose - cancer :sob:
-    {
-        mdl = "models/citric/signalis_ariane/ariane_pm.mdl",
-        hullMins = Vector(-10, -10, 0),
-        hullMaxs = Vector(10, 10, 68),
-        skin = "0",
-		gender = "female"
-    },
-    */
-
-    -- New adlr based gestalt
-    {
-        mdl = "models/citric/signalis_ADLR/Adler_pm.mdl",
-        skin = "3",
-		gender = "male"
-    },
-    {
-        mdl = "models/citric/signalis_ADLR/Adler_pm.mdl",
-        skin = "4",
-		gender = "male"
-    },
-    {
-        mdl = "models/citric/signalis_ADLR/Adler_pm.mdl",
-        skin = "9",
-		gender = "male"
-    },
-}
+-- Isa
+ix.class.AddOutfit(CLASS.models, {
+	mdl = "models/maya/isa.mdl",
+	hullMins = Vector(-10, -10, 0),
+	hullMaxs = Vector(10, 10, 70),
+	gender = "female",
+	canUse = function(ply) return ply:IsStaff() end
+}, {}, 2)
 
 -- the generic models all have the same hairstyles, collected from every other model
 local HAIRS = 57
@@ -79,43 +26,34 @@ local function AddOutfit(gender, model, skin, groups, hairs)
 end
 
 -- women
-local FEMALE = "models/female/f_geshtalt.mdl"
-
-AddOutfit("female", FEMALE, "5", {}, 5)
-AddOutfit("female", FEMALE, "3", {}, 5) -- school uniform
-AddOutfit("female", FEMALE, "11", {}, 5) -- school uniform with trousers
-AddOutfit("female", FEMALE, "12", {}, 5) -- gray sweater
-
 -- cardigans in red, green, blue and ochre
 for body = 0, 3 do
-	AddOutfit("female", "models/rotfront/gestalt_civilian_f.mdl", "0", {[0] = body}, HAIRS)
+	AddOutfit("female", "models/maya/gestalt_civilian_f.mdl", "0", {[0] = body}, HAIRS)
 end
 
-AddOutfit("female", "models/rotfront/gestalt_civilian_f.mdl", "0", {[4] = 2}, HAIRS) -- poncho
-AddOutfit("female", "models/rotfront/gestalt_civilian_f.mdl", "0", {[11] = 1}, HAIRS) -- medical gown
+AddOutfit("female", "models/maya/gestalt_civilian_f.mdl", "0", {[4] = 2}, HAIRS) -- poncho
+AddOutfit("female", "models/maya/gestalt_civilian_f.mdl", "0", {[11] = 1}, HAIRS) -- medical gown
 
 -- work clothes in orange, olive, red and teal
 for body = 0, 3 do
-	AddOutfit("female", "models/rotfront/gestalt_worker_f.mdl", "0", {[0] = body}, HAIRS)
+	AddOutfit("female", "models/maya/gestalt_worker_f.mdl", "0", {[0] = body}, HAIRS)
 end
 
-AddOutfit("female", "models/rotfront/gestalt_f.mdl", "0", {}, HAIRS) -- black uniform
-AddOutfit("female", "models/rotfront/gestalt_f.mdl", "0", {[10] = 1}, HAIRS) -- with a medical coat
+AddOutfit("female", "models/maya/gestalt_f.mdl", "0", {}, HAIRS) -- black uniform
+AddOutfit("female", "models/maya/gestalt_f.mdl", "0", {[10] = 1}, HAIRS) -- with a medical coat
 
 -- men
-AddOutfit("male", "models/male/m_geshtalt.mdl", "5", {}, 5)
-
 -- suits in ochre, gray, blue and olive, then the same with a long coat
 for body = 0, 7 do
-	AddOutfit("male", "models/rotfront/gestalt_civilian_m.mdl", "0", {[0] = body}, HAIRS)
+	AddOutfit("male", "models/maya/gestalt_civilian_m.mdl", "0", {[0] = body}, HAIRS)
 end
 
 -- work clothes in orange, olive, red and teal
 for body = 0, 3 do
-	AddOutfit("male", "models/rotfront/gestalt_worker_m.mdl", "0", {[0] = body}, HAIRS)
+	AddOutfit("male", "models/maya/gestalt_worker_m.mdl", "0", {[0] = body}, HAIRS)
 end
 
-AddOutfit("male", "models/rotfront/gestalt_m.mdl", "0", {}, HAIRS) -- black uniform
+AddOutfit("male", "models/maya/gestalt_m.mdl", "0", {}, HAIRS) -- black uniform
 
 CLASS.health = 75 -- amount of health the player has
 CLASS.physical_damage_taken = 1 --  multiplier of how much damage the player receives from fall damage, prop damage, physical/melee attacks

@@ -13,7 +13,7 @@ CLASS.models = {}
 
 local function AddOutfit(groups)
 	ix.class.AddOutfit(CLASS.models, {
-		mdl = "models/rotfront/orlr.mdl",
+		mdl = "models/maya/orlr.mdl",
 		hullMins = Vector(-12, -12, 0),
 		hullMaxs = Vector(12, 12, 73),
 		skin = "0",
