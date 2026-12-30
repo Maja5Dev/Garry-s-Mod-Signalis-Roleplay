@@ -213,6 +213,7 @@ for _, name in ipairs({
 	"duke_guard_m", "duke_guard_f", "vance_mnhr", "vance_shbr", "vult_crew", "vult_hasr",
 	"orlr", "psou_raider_star", "psou_raider_stcr", "psou_raider_shbr", "psou_spark_lstr", "psou_spark_arar",
 	"psou_spark_klbr", "psou_spark_eulr", "psou_spark_kncr", "psou_spark_mnhr",
+	"psou_operative_lstr", "psou_signal_lstr", "psou_sniper_lstr", "psou_heavy_lstr", "psou_grenadier_lstr",
 	"star_commander", "lstr_ranger", "stcr_radio", "eulr_medic", "lstr_infiltrator",
 	"arar_engineer", "klbr_signal", "eulr_guard", "lstr_assault", "adlr_security"
 }) do
