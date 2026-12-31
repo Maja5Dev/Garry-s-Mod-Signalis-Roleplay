@@ -926,10 +926,6 @@ hook.Add("ScalePlayerDamage", "KAHS_ScalePlayerDamage", function(ply, hitgroup, 
     ply.kahsHitGroupTime = CurTime()
 end)
 
-local function chance(percent)
-    return math.random(1, 100) <= percent
-end
-
 local bodyParts = {
     [HITGROUP_HEAD] = "kahsBodyHead",
     [HITGROUP_CHEST] = "kahsBodyChest",
@@ -988,154 +984,125 @@ hook.Add("PostEntityTakeDamage", "KAHS_PostEntityTakeDamage", function(ply, dmgi
     -- every new status from this hit gets this reason in chat
     ply.kahsReason = getDamageReason(dmginfo, hitgroup)
 
-    local get_internal_wounds = false
-    local get_organ_damage = false
-    local get_bruises = false
-    local get_lacerations = false
+    local damage = dmginfo:GetDamage()
+    -- the chances below are for hits of 25 damage or more, weaker hits scale them down
+    local severity = math.Clamp(damage / 25, 0, 1) * ix.config.Get("AdvancedHealingSystemDamageStatusChance", 1)
 
-    if dmginfo:GetDamage() > 2 then
-        ply:GiveHealthStatus("shock")
+    local function tryGive(statusName, percent, time)
+        if math.Rand(0, 100) < percent * severity then
+            ply:GiveHealthStatus(statusName, time)
+        end
     end
 
-    ply:GiveHealthStatus("pain")
+    local function isType(...)
+        for _, dmgType in ipairs({...}) do
+            if dmginfo:IsDamageType(dmgType) then return true end
+        end
+
+        return false
+    end
+
+    if damage >= 10 then
+        tryGive("shock", 35)
+    end
+
+    tryGive("pain", 80)
 
     -- fall
-    if dmginfo:IsDamageType(DMG_FALL) then
-        if math.random(1, 11) < 6 then
-            get_bruises = true
-        end
+    if isType(DMG_FALL) then
+        tryGive("bruises", 50)
+        tryGive("lacerations", 10)
 
-        if math.random(1, 10) < 3 then
-            get_lacerations = true
-        end
-
-        if dmginfo:GetDamage() > 20 and math.random(1, 10) < 4 then
-            ply:GiveHealthStatus("broken_leg")
+        if damage > 20 then
+            tryGive("broken_leg", 30)
         end
     end
 
     -- slash
-    if dmginfo:IsDamageType(DMG_SLASH) then
-        ply:GiveHealthStatus("slash_wounds")
+    if isType(DMG_SLASH) then
+        tryGive("slash_wounds", 60)
+        tryGive("bruises", 10)
+        tryGive("lacerations", 20)
 
-        if math.random(1, 11) < 3 then
-            get_bruises = true
-        end
-
-        if math.random(1, 10) < 6 then
-            get_lacerations = true
-        end
-
-        if head and chance(20) then
-            ply:GiveHealthStatus("concussion")
+        if head then
+            tryGive("concussion", 10)
         end
     end
 
     -- blunt damage
-    if dmginfo:IsDamageType(DMG_CLUB) or dmginfo:IsDamageType(DMG_BLAST) or dmginfo:IsDamageType(DMG_CRUSH) then
-        get_bruises = true
+    if isType(DMG_CLUB, DMG_BLAST, DMG_CRUSH) then
+        tryGive("bruises", 60)
+        tryGive("lacerations", 10)
 
-        if !limb and math.random(1, 11) < 3 then
-            get_organ_damage = true
+        if !limb then
+            tryGive("organ_damage", 8)
+            tryGive("internal_wounds", 15)
         end
 
-        if !limb and math.random(1, 10) < 5 then
-            get_internal_wounds = true
+        if head then
+            tryGive("concussion", 35)
+        elseif isType(DMG_BLAST) then
+            tryGive("concussion", 20)
         end
 
-        if math.random(1, 10) < 4 then
-            get_lacerations = true
-        end
-
-        if (head and chance(70)) or (dmginfo:IsDamageType(DMG_BLAST) and chance(30)) then
-            ply:GiveHealthStatus("concussion")
-        end
-
-        if leg and chance(25) then
-            ply:GiveHealthStatus("broken_leg")
-        elseif arm and chance(25) then
-            ply:GiveHealthStatus("broken_arm")
+        if leg then
+            tryGive("broken_leg", 12)
+        elseif arm then
+            tryGive("broken_arm", 12)
         end
     end
 
     -- gun damage
-    if dmginfo:IsDamageType(DMG_BULLET) or dmginfo:IsDamageType(DMG_BUCKSHOT) or dmginfo:IsDamageType(DMG_SNIPER) then
-        ply:GiveHealthStatus("gunshot_wounds")
+    if isType(DMG_BULLET, DMG_BUCKSHOT, DMG_SNIPER) then
+        tryGive("gunshot_wounds", 75)
+        tryGive("retained_bullet", 15)
+        tryGive("lacerations", 15)
 
         -- limb shots don't reach the organs
-        if !limb and math.random(1, 10) < 5 then
-            get_organ_damage = true
+        if !limb then
+            tryGive("organ_damage", 15)
+            tryGive("internal_wounds", 20)
         end
 
-        if !limb and math.random(1, 10) < 6 then
-            get_internal_wounds = true
-        end
-
-        if math.random(1, 10) < 5 then
-            get_lacerations = true
-        end
-
-        if math.random(1, 10) < 3 then
-            ply:GiveHealthStatus("retained_bullet")
-        end
-
-        if head and chance(50) then
-            ply:GiveHealthStatus("concussion")
-        elseif leg and chance(30) then
-            ply:GiveHealthStatus("broken_leg")
-        elseif arm and chance(30) then
-            ply:GiveHealthStatus("broken_arm")
+        if head then
+            tryGive("concussion", 25)
+        elseif leg then
+            tryGive("broken_leg", 15)
+        elseif arm then
+            tryGive("broken_arm", 15)
         end
     end
 
     -- burn damage
-    if dmginfo:IsDamageType(DMG_ACID) or dmginfo:IsDamageType(DMG_SLOWBURN) or dmginfo:IsDamageType(DMG_PLASMA) or dmginfo:IsDamageType(DMG_BURN) then
-        ply:GiveHealthStatus("burn", math.random(100,300))
+    if isType(DMG_ACID, DMG_SLOWBURN, DMG_PLASMA, DMG_BURN) then
+        tryGive("burn", 50, math.random(100, 300))
     end
 
     -- radiation
-    if dmginfo:IsDamageType(DMG_RADIATION) then
-        ply:GiveHealthStatus("radiation", math.random(50,200))
-    end
-    -- nervegas / paralysis
-    if dmginfo:IsDamageType(DMG_NERVEGAS) or dmginfo:IsDamageType(DMG_POISON) then
-        ply:GiveHealthStatus("nerve_damage", math.random(10,30))
-    end
-    if dmginfo:IsDamageType(DMG_PARALYZE) then
-        ply:GiveHealthStatus("paralysis", math.random(10,30))
-    end
-    --drown
-    if dmginfo:IsDamageType(DMG_DROWN) then
-        ply:GiveHealthStatus("oxygen_low", 10)
+    if isType(DMG_RADIATION) then
+        tryGive("radiation", 50, math.random(50, 200))
     end
 
-    -- apply effects
-    if get_internal_wounds then
-        ply:GiveHealthStatus("internal_wounds")
+    -- nervegas / paralysis
+    if isType(DMG_NERVEGAS, DMG_POISON) then
+        tryGive("nerve_damage", 60, math.random(10, 30))
     end
-    if get_organ_damage then
-        ply:GiveHealthStatus("organ_damage")
+
+    -- these two are what the damage is, not a side effect of it
+    if isType(DMG_PARALYZE) then
+        ply:GiveHealthStatus("paralysis", math.random(10, 30))
     end
-    if get_bruises then
-        ply:GiveHealthStatus("bruises")
-    end
-    if get_lacerations then
-        ply:GiveHealthStatus("lacerations")
+
+    if isType(DMG_DROWN) then
+        ply:GiveHealthStatus("oxygen_low", 10)
     end
 
     ply.kahsReason = nil
 end)
 
-local coughSounds = {
-    "ambient/voices/cough1.wav",
-    "ambient/voices/cough2.wav",
-    "ambient/voices/cough3.wav",
-    "ambient/voices/cough4.wav"
-}
-
 -- loud enough that people nearby hear it, so hiding while sick is harder
 function KAHS_Cough(ply)
-    ply:EmitSound(coughSounds[math.random(#coughSounds)], 70, math.random(95, 105))
+    ply:EmitSound(ply:GetCoughSound(), 70, math.random(95, 105))
     ply:ViewPunch(Angle(math.Rand(2, 4), math.Rand(-1, 1), 0))
 
     KAHS_CoughVirus(ply)
@@ -1203,14 +1170,14 @@ hook.Add("Tick", "KAHS_Tick", function()
             -- no symptoms yet
             if hStatus.dormant then continue end
 
-            -- an untreated bleeding wound makes you lose blood (~5s on average)
-            if hStatus.bleeding and math.random(1, 50) == 1 and !v:GetHealthStatusByName("bloodloss") then
+            -- an untreated bleeding wound makes you lose blood (~30s on average)
+            if hStatus.bleeding and math.random(1, 300) == 1 and !v:GetHealthStatusByName("bloodloss") then
                 v:GiveHealthStatus("bloodloss", nil, nil, nil, {"kahsReasonBleeding", hStatus.name})
             end
 
-            -- untreated wounds can get infected (~2min on average)
+            -- untreated wounds can get infected (~10min on average)
             if stat.can_get_infected and !hStatus.infected and KAHS_IsStatusAllowed("infection")
-            and math.Rand(0, 1200) < KAHS_GetTraitMultiplier(v, "infection") then
+            and math.Rand(0, 6000) < KAHS_GetTraitMultiplier(v, "infection") then
                 hStatus.infected = true
                 v:GiveHealthStatus("infection", nil, nil, nil, {"kahsReasonInfected", hStatus.name})
             end

@@ -1,7 +1,7 @@
 ITEM.name = "Broom"
 ITEM.description = "A wide push broom. Equip it, aim at dirt on the floor and hold the attack key to sweep it up."
 
-ITEM.model = "models/props_c17/pushbroom.mdl"
+ITEM.model = "models/signalis_rp/push_broom.mdl"
 ITEM.class = "ix_broom"
 
 ITEM.weaponCategory = "tool"

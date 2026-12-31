@@ -7,11 +7,6 @@ function meta:IsFemale()
 	if character then
 		local class = ix.class.GetClass(character.vars.class)
 
-		if self:IsReplika() then
-			-- the imperial one too
-			return !string.find(character.vars.class, "adlr", 1, true)
-		end
-
 		if class then
 			for k,v in pairs(class.models) do
 				if v.mdl == self:GetModel() then
@@ -22,9 +17,41 @@ function meta:IsFemale()
 				end
 			end
 		end
+
+		if self:IsReplika() then
+			-- the imperial one too
+			return !string.find(character.vars.class, "adlr", 1, true)
+		end
+	end
+
+	-- a model the class doesn't have, set by an admin or from an older character
+	local model = self:GetModel() or ""
+
+	return string.find(model, "_f%.mdl$") != nil or string.find(model, "female", 1, true) != nil
+end
+
+-- bleeding or low on health, from the same point as the low health effects
+function meta:IsInBadShape()
+	if self:Health() <= self:GetMaxHealth() * ix.config.Get("lowHealthEffectsHealthThreshold", 25) / 100 then
+		return true
+	end
+
+	-- from the healing system, only the server knows these
+	for _, v in ipairs(self.healthStatuses or {}) do
+		if v.bleeding or v.name == "bloodloss" then
+			return true
+		end
 	end
 
 	return false
+end
+
+function meta:GetCoughSound()
+	if !self:IsFemale() then
+		return table.Random(SIGNALIS_MALE_COUGH_SOUNDS)
+	end
+
+	return table.Random(self:IsInBadShape() and SIGNALIS_FEMALE_BAD_COUGH_SOUNDS or SIGNALIS_FEMALE_COUGH_SOUNDS)
 end
 
 function meta:IsReplika()

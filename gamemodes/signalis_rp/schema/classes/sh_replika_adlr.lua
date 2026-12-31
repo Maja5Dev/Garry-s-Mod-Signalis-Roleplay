@@ -19,6 +19,27 @@ ix.class.AddOutfit(CLASS.models, {
 	gender = "male"
 }, {}, 15)
 
+-- they wear their own gear
+local function AddOutfit(model, hairs, canUse)
+	ix.class.AddOutfit(CLASS.models, {
+		mdl = "models/maya/" .. model .. ".mdl",
+		hullMins = Vector(-11, -11, 0),
+		hullMaxs = Vector(11, 11, 73),
+		skin = "0",
+		gender = "male",
+		ownGear = true,
+		canUse = canUse
+	}, {}, hairs)
+end
+
+AddOutfit("adlr_security", 16) -- security
+
+-- special ones, only for staff
+local function IsStaff(ply) return ply:IsStaff() end
+
+AddOutfit("phobos", 1, IsStaff)
+AddOutfit("saturn", 1, IsStaff)
+
 CLASS.health = 110
 CLASS.physical_damage_taken = 0.82 -- titanium skeleton makes them a bit stronger
 CLASS.bullet_damage_taken = 0.72 -- titanium skeleton makes them a bit stronger

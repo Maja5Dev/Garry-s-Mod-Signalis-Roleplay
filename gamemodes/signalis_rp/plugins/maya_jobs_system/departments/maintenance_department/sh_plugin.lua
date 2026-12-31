@@ -17,27 +17,28 @@ local WRENCH = "wrench_socket"
 local FUSE = "fuse"
 
 -- What can go wrong with each kind of machine. The numbers of these are networked and saved, so new ones go at the end.
--- Items with bUsed are used up by the repair. Without an item it's done by hand.
+-- Items with bUsed are used up by the repair. Without an item it's done by hand. The effect is what can be seen
+-- coming out of the machine, see cl_effects.lua of the electrical department.
 PLUGIN.faults = {
 	oxygen = {
-		{id = "leak", item = WRENCH, time = 8},
-		{id = "cell", item = FUSE, bUsed = true, time = 6}
+		{id = "leak", item = WRENCH, time = 8, effect = "steam"},
+		{id = "cell", item = FUSE, bUsed = true, time = 6, effect = "sparks"}
 	},
 	ventilation = {
-		{id = "jam", time = 10},
-		{id = "belt", item = WRENCH, time = 8}
+		{id = "jam", time = 10, effect = "smoke"},
+		{id = "belt", item = WRENCH, time = 8, effect = "smoke"}
 	},
 	treatment = {
-		{id = "clog", time = 10},
-		{id = "leak", item = WRENCH, time = 8}
+		{id = "clog", time = 10, effect = "smoke"},
+		{id = "leak", item = WRENCH, time = 8, effect = "water"}
 	},
 	boiler = {
-		{id = "valve", item = WRENCH, time = 10}, -- also happens whenever it gets too hot
-		{id = "burner", item = FUSE, bUsed = true, time = 6}
+		{id = "valve", item = WRENCH, time = 10, effect = "steam"}, -- also happens whenever it gets too hot
+		{id = "burner", item = FUSE, bUsed = true, time = 6, effect = "smoke"}
 	},
 	heater = {
-		{id = "element", item = FUSE, bUsed = true, time = 6},
-		{id = "leak", item = WRENCH, time = 8}
+		{id = "element", item = FUSE, bUsed = true, time = 6, effect = "sparks"},
+		{id = "leak", item = WRENCH, time = 8, effect = "water"}
 	}
 }
 
@@ -105,6 +106,15 @@ function PLUGIN:IsWaterCold()
 	return self:GetWaterTemperature() < self.waterCold
 end
 
+-- 0 is fine, 2 is the worst
+function PLUGIN:GetAirLevel(air)
+	return air < self.airLow and 2 or air < self.airStale and 1 or 0
+end
+
+function PLUGIN:GetColdLevel(temperature)
+	return temperature < self.temperatureFreezing and 2 or temperature < self.temperatureCold and 1 or 0
+end
+
 local CATEGORY = "Maintenance Department"
 
 ix.config.Add("maintenanceRequireJob", true, "Whether only mechanics, the head of maintenance and staff can operate and repair the machines.", nil, {
@@ -161,13 +171,14 @@ ix.config.Add("maintenanceDirtMax", 100, "The most dirty spots there can be at o
 
 -- Models are only used for newly spawned entities.
 for key, info in pairs({
-	maintenanceOxygenModel = {"models/signalis_rp/oxy_station.mdl", "oxygen generators"},
-	maintenanceVentilationModel = {"models/props_wasteland/laundry_dryer002.mdl", "ventilation units"},
-	maintenanceTreatmentModel = {"models/signalis_rp/mix_machine.mdl", "water treatment units"},
-	maintenanceBoilerModel = {"models/props_c17/furnitureboiler001a.mdl", "water boilers"},
-	maintenanceHeaterModel = {"models/props_c17/furnitureradiator001a.mdl", "heaters"},
-	maintenanceSinkModel = {"models/props_c17/furnituresink001a.mdl", "sinks"},
-	maintenanceShowerModel = {"models/props_wasteland/shower_system001a.mdl", "showers"}
+	maintenanceOxygenModel = {"models/signalis_rp/oxygen_generator.mdl", "oxygen generators"},
+	maintenanceVentilationModel = {"models/signalis_rp/ventilation_unit.mdl", "ventilation units"},
+	maintenanceTreatmentModel = {"models/signalis_rp/water_treatment.mdl", "water treatment units"},
+	maintenanceBoilerModel = {"models/signalis_rp/water_boiler.mdl", "water boilers"},
+	maintenanceHeaterModel = {"models/signalis_rp/heater.mdl", "heaters"},
+	maintenanceSinkModel = {"models/signalis_rp/sink.mdl", "sinks"},
+	maintenanceShowerModel = {"models/signalis_rp/shower.mdl", "showers"},
+	maintenanceMonitorModel = {"models/signalis_rp/status_monitor.mdl", "status monitors"}
 }) do
 	ix.config.Add(key, info[1], "The model of newly spawned " .. info[2] .. ".", nil, {
 		category = CATEGORY

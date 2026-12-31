@@ -1,7 +1,7 @@
 
 RECIPE.name = "Plant nutrients"
 RECIPE.description = "Mix: Plant nutrients. Makes 2."
-RECIPE.model = "models/bleach/bleach.mdl"
+RECIPE.model = "models/signalis_rp/plant_nutrients.mdl"
 RECIPE.category = "Chemistry"
 RECIPE.station = "chemistry_table"
 RECIPE.requirements = {

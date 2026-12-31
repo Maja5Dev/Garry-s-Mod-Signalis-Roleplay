@@ -19,6 +19,30 @@ ix.class.AddOutfit(CLASS.models, {
 	gender = "female"
 }, {[2] = 1}, 15)
 
+-- they wear their own gear
+local function AddOutfit(model, hairs, canUse)
+	ix.class.AddOutfit(CLASS.models, {
+		mdl = "models/maya/" .. model .. ".mdl",
+		hullMins = Vector(-12, -12, 0),
+		hullMaxs = Vector(12, 12, 70),
+		skin = "0",
+		gender = "female",
+		ownGear = true,
+		canUse = canUse
+	}, {}, hairs)
+end
+
+AddOutfit("lstr_ranger", 16) -- camouflage and a radio
+AddOutfit("lstr_infiltrator", 16) -- belts and long hair
+AddOutfit("lstr_assault", 16) -- white armor and a headset
+
+-- special ones, only for staff
+local function IsStaff(ply) return ply:IsStaff() end
+
+AddOutfit("lstr_spezial", 1, IsStaff)
+AddOutfit("lstr_649", 1, IsStaff)
+AddOutfit("lstr_941", 1, IsStaff)
+
 CLASS.health = 115
 CLASS.physical_damage_taken = 0.7 -- carbon fiber-reinforced shell
 CLASS.bullet_damage_taken = 0.7 -- carbon fiber-reinforced shell
@@ -93,6 +117,6 @@ function CLASS:OnCharacterCreated(client, character)
 		issued = Schema:GetSignalisDate()
 	})
 	inventory:Add("pilotka", 1, {
-		equip = true
+		equip = !ix.class.WearsOwnGear(character)
 	})
 end

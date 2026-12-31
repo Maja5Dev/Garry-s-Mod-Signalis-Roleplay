@@ -91,6 +91,50 @@ for _, gender in ipairs({"female", "male"}) do
 	AddOutfit(gender, model, "0", {[10] = 4}, HAIRS) -- leather jacket
 end
 
+AddOutfit("male", "models/maya/gestalt_doctor_m.mdl", "0", {}, 12) -- doctor
+
+-- characters, only for staff like Isa
+local function AddCharacter(gender, name, groups, hairs)
+	ix.class.AddOutfit(CLASS.models, {
+		mdl = "models/maya/" .. name .. ".mdl",
+		hullMins = Vector(-10, -10, 0),
+		hullMaxs = Vector(10, 10, 70),
+		skin = "0",
+		gender = gender,
+		canUse = function(ply) return ply:IsStaff() end
+	}, groups, hairs)
+end
+
+AddCharacter("female", "ariane", {}, 2)
+AddCharacter("female", "adele", {}, 1)
+AddCharacter("female", "adele", {[10] = 1}, 1) -- trench coat
+AddCharacter("female", "facilitator", {}, 1)
+AddCharacter("female", "ulrike", {}, 1)
+AddCharacter("female", "ilana", {}, 1)
+AddCharacter("female", "sandra", {}, 1)
+AddCharacter("female", "sandra", {[0] = 1}, 1)
+AddCharacter("female", "dilana", {}, 1)
+AddCharacter("female", "dilana", {[10] = 1}, 1) -- coat
+AddCharacter("female", "ersel", {}, 1)
+AddCharacter("female", "helga", {}, 1)
+AddCharacter("female", "helga", {[11] = 1}, 1) -- coat
+AddCharacter("female", "helga", {[12] = 1}, 1) -- poncho
+AddCharacter("female", "minami", {}, 1)
+AddCharacter("female", "minami", {[12] = 1}, 1) -- medical gown
+AddCharacter("female", "mae", {}, 1)
+AddCharacter("female", "odilia", {}, 1)
+AddCharacter("female", "odilia", {[10] = 1}, 1) -- coat
+AddCharacter("female", "augustina", {}, 1)
+AddCharacter("female", "somin", {}, 1)
+AddCharacter("female", "somin", {[10] = 1}, 1) -- coat
+AddCharacter("female", "wizefa", {}, 1)
+AddCharacter("female", "matilda", {}, 3)
+AddCharacter("female", "sarita", {}, 3)
+AddCharacter("male", "artemiy", {}, 1)
+AddCharacter("male", "ocelot", {}, 1)
+AddCharacter("male", "sorrow", {}, 1)
+AddCharacter("male", "richter", {}, 1)
+
 CLASS.health = 75 -- amount of health the player has
 CLASS.physical_damage_taken = 1 --  multiplier of how much damage the player receives from fall damage, prop damage, physical/melee attacks
 CLASS.bullet_damage_taken = 1 --  multiplier of how much damage the player receives from bullet damage

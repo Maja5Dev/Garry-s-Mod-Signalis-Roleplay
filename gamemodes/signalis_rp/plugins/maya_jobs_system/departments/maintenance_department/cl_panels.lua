@@ -1,6 +1,5 @@
 local PLUGIN = PLUGIN
 
-local COLOR_FILL = Color(204, 53, 0)
 local COLOR_GOOD = Color(80, 150, 80)
 local COLOR_BAD = Color(200, 38, 19)
 
@@ -33,7 +32,7 @@ function facilityReadings.boiler(panel, entity)
 		local bGood = temperature >= PLUGIN.boilerGoodMin and temperature <= PLUGIN.boilerGoodMax
 
 		return math.Round(temperature) .. " °C", temperature / PLUGIN.boilerBlow,
-			temperature > PLUGIN.boilerGoodMax and COLOR_BAD or bGood and COLOR_GOOD or COLOR_FILL
+			temperature > PLUGIN.boilerGoodMax and COLOR_BAD or bGood and COLOR_GOOD or nil
 	end, PLUGIN.boilerGoodMin / PLUGIN.boilerBlow, PLUGIN.boilerGoodMax / PLUGIN.boilerBlow)
 
 	facilityReadings.treatment(panel)

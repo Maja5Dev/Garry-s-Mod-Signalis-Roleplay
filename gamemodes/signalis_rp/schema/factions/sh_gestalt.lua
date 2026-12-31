@@ -2,6 +2,7 @@
 FACTION.name = "Gestalt"
 FACTION.description = "A human that is not a replika."
 FACTION.color = Color(52, 146, 235, 255)
+FACTION.uiColor = Color(52, 146, 235) -- menus, has to be readable on black
 FACTION.isDefault = true
 FACTION.availableByDefault = true
 

@@ -28,6 +28,28 @@ ix.class.AddOutfit(CLASS.models, {
 	gender = "female"
 }, {[4] = 1}, 15)
 
+-- they wear their own gear
+local function AddOutfit(model, hairs, canUse)
+	ix.class.AddOutfit(CLASS.models, {
+		mdl = "models/maya/" .. model .. ".mdl",
+		hullMins = Vector(-13, -13, 0),
+		hullMaxs = Vector(13, 13, 92),
+		skin = "0",
+		gender = "female",
+		ownGear = true,
+		canUse = canUse
+	}, {}, hairs)
+end
+
+AddOutfit("stcr_radio", 16) -- radio operator
+
+-- special ones, only for staff
+local function IsStaff(ply) return ply:IsStaff() end
+
+AddOutfit("stcr_171", 1, IsStaff)
+AddOutfit("stcr_614", 1, IsStaff)
+AddOutfit("stcr_corrupted", 1, IsStaff)
+
 CLASS.health = 130 -- they are a bit more robust
 CLASS.physical_damage_taken = 0.87 -- replikas take less physical damage by default
 CLASS.bullet_damage_taken = 0.72 -- replikas take less bullet damage by default
@@ -102,7 +124,7 @@ function CLASS:OnCharacterCreated(client, character)
 		issued = Schema:GetSignalisDate()
 	})
 	inventory:Add("armor_stcr", 1, {
-		equip = true
+		equip = !ix.class.WearsOwnGear(character)
 	})
 	inventory:Add("baton", 1)
 end

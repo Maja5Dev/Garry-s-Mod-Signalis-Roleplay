@@ -12,7 +12,12 @@ ENT.modelConfig = "supplyDropoffModel"
 if (SERVER) then
 	-- Lies flat on the floor, there is nothing to open
 	function ENT:OnInitialized()
-		self:SetMaterial("phoenix_storms/stripes")
+		-- The second skin is the one for Supply. Models without markings of their own get some.
+		if (self:SkinCount() > 1) then
+			self:SetSkin(1)
+		else
+			self:SetMaterial("phoenix_storms/stripes")
+		end
 	end
 
 	function ENT:Use()

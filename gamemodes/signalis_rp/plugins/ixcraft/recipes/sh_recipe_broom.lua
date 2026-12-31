@@ -1,7 +1,7 @@
 
 RECIPE.name = "Broom"
 RECIPE.description = "Craft: Broom."
-RECIPE.model = "models/props_c17/pushbroom.mdl"
+RECIPE.model = "models/signalis_rp/push_broom.mdl"
 RECIPE.category = "Tools"
 RECIPE.station = "workbench"
 RECIPE.requirements = {

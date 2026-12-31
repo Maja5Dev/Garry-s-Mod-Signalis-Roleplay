@@ -13,7 +13,7 @@ PLUGIN.inventoryHeight = 3
 
 -- A plain cube that comes with Garry's Mod. The door and dial are drawn onto it, other models are left as they are.
 PLUGIN.defaultModel = "models/hunter/blocks/cube05x05x05.mdl"
-PLUGIN.defaultMaterial = "phoenix_storms/metalset_1-2"
+PLUGIN.defaultMaterial = "models/signalis_rp/machines/safe"
 
 ix.util.Include("sv_plugin.lua")
 ix.util.Include("cl_plugin.lua")

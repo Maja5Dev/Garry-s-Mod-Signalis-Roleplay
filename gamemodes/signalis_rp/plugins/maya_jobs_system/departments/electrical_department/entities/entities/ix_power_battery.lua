@@ -29,4 +29,20 @@ if (CLIENT) then
 
 		return L(self:GetFlow() > 0 and "powerCharging" or "powerStandby")
 	end
+
+	function ENT:GetLampState()
+		if (self:GetCondition() < ix.plugin.Get("electrical_department").batteryMinCondition) then
+			return "fault"
+		elseif (!self:GetEnabled()) then
+			return
+		end
+
+		return self:GetFlow() < 0 and "warning" or "running"
+	end
+
+	function ENT:Think()
+		if (self:GetLampState() == "fault") then
+			ix.plugin.Get("electrical_department"):EmitEffect(self, "smoke")
+		end
+	end
 end

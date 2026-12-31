@@ -18,7 +18,7 @@ SWEP.HoldType = "shotgun" -- both hands in front
 SWEP.IsAlwaysRaised = true
 
 SWEP.ViewModel = "models/weapons/c_arms.mdl"
-SWEP.WorldModel = "models/props_c17/pushbroom.mdl"
+SWEP.WorldModel = "models/signalis_rp/push_broom.mdl"
 
 SWEP.Primary.ClipSize = -1
 SWEP.Primary.DefaultClip = -1

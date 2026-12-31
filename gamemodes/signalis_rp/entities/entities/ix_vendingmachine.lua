@@ -28,6 +28,7 @@ end
 if (SERVER) then
 	function ENT:Initialize()
 		self:SetModel("models/props_interiors/vendingmachinesoda01a.mdl")
+		self:SetMaterial("models/signalis_rp/machines/vending_water")
 		self:PhysicsInit(SOLID_VPHYSICS)
 		self:SetSolid(SOLID_VPHYSICS)
 		self:SetUseType(SIMPLE_USE)

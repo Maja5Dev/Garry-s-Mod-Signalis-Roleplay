@@ -1139,7 +1139,6 @@ function Schema:LoadFonts(font, genericFont)
 	createMenuFont("ixSignalisTitle", font, 26, 600)
 	createMenuFont("ixSignalisTitleSmall", font, 18, 600)
 	createMenuFont("ixSignalisUnit", font, 62, 700)
-	createMenuFont("ixStats", font, 24)
 
 	return true
 end

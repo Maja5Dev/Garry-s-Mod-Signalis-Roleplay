@@ -75,7 +75,7 @@ if (SERVER) then
 
 			if (client.ixNextGasCough <= CurTime()) then
 				client.ixNextGasCough = CurTime() + math.random(6, 12)
-				client:EmitSound("ambient/voices/cough" .. math.random(1, 4) .. ".wav", 65)
+				client:EmitSound(client:GetCoughSound(), 65)
 			end
 
 			if (client.ixNextGasDamage <= CurTime()) then

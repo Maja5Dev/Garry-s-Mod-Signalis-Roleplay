@@ -17,8 +17,10 @@ if (CLIENT) then
 	local LIGHT_SIZE = 400
 
 	function ENT:Draw()
-		-- The model has a bright bulb painted on, so it's darkened while there's no power
+		-- The model has a bright bulb painted on, so it's darkened while there's no power. The second skin doesn't glow.
 		local bPowered = self:GetNetVar("powered", false)
+
+		self:SetSkin(bPowered and 0 or 1)
 
 		if (!bPowered) then
 			render.SetColorModulation(0.3, 0.3, 0.3)

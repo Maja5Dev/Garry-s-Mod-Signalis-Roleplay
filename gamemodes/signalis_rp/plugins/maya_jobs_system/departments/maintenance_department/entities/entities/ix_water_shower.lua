@@ -117,7 +117,7 @@ else
 
 		self.nextDrops = CurTime() + 0.05
 
-		local position = self:WorldSpaceCenter()
+		local position = ix.plugin.Get("electrical_department"):GetAttachmentPos(self, "water") or self:WorldSpaceCenter()
 		local emitter = ParticleEmitter(position)
 
 		if (!emitter) then return end

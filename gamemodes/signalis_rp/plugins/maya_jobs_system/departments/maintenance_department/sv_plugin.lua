@@ -145,6 +145,47 @@ function PLUGIN:UpdateLevels()
 	self.levels = levels
 end
 
+-- What the status monitors show. Clients don't know about machines that are far away from them, so they get told.
+function PLUGIN:UpdateBoard()
+	local electrical = GetElectrical()
+	local faults, parts = {}, {}
+
+	local function Add(entity, phrase)
+		faults[#faults + 1] = {electrical:GetNodeName(entity), phrase}
+		parts[#parts + 1] = electrical:GetNodeName(entity) .. " " .. phrase
+	end
+
+	for _, entity in ipairs(electrical.nodes) do
+		if (!IsValid(entity)) then continue end
+
+		if (entity.machineKind) then
+			local fault = self:GetFault(entity)
+
+			if (fault) then
+				Add(entity, "maintFault_" .. fault.id)
+			elseif (!electrical:IsPowered(entity)) then
+				Add(entity, "powerOff")
+			elseif (!entity:GetEnabled()) then
+				Add(entity, "powerSwitchedOff")
+			end
+		elseif (entity.powerKind == "junction" and entity:GetFault() != electrical.FAULT_NONE) then
+			Add(entity, "powerFault" .. entity:GetFault())
+		elseif (entity.powerKind == "battery" and entity:GetCondition() < electrical.batteryMinCondition) then
+			Add(entity, "powerFailed")
+		elseif (entity.powerKind == "reactor" and !entity:GetEnabled()) then
+			Add(entity, "powerOffline")
+		end
+	end
+
+	local supply, demand = math.Round(electrical.supply or 0), math.Round(electrical.demand or 0)
+	local text = supply .. " " .. demand .. " " .. table.concat(parts, ",")
+
+	if (self.sentBoard != text) then
+		self.sentBoard = text
+		SetNetVar("facilityBoard", {supply = supply, demand = demand, faults = faults})
+	end
+end
+
 function PLUGIN:UpdateFacility(seconds)
 	local machines = {}
 
@@ -171,6 +212,8 @@ function PLUGIN:UpdateFacility(seconds)
 	if (self.bWorked) then
 		self:UpdateFaults(machines, seconds)
 	end
+
+	self:UpdateBoard()
 end
 
 -- Air and heating are only for people who are indoors

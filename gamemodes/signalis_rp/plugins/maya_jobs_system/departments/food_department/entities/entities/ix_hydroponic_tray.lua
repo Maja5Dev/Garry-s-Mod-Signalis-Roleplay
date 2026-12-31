@@ -35,6 +35,7 @@ else
 	local PLANT_COUNT = 4
 	local PLANT_HEIGHT = 26
 	local PRODUCE_SIZE = 7
+	local PRODUCE_OFFSET = Vector(4, 0, 0)
 	local SOIL_HEIGHT = 0.6 -- where plants stand, as a share of the height of the tray
 	local DRAW_DISTANCE = 2000 * 2000
 
@@ -64,6 +65,43 @@ else
 		end
 
 		return L("foodStatusGrowing", plugin:GetItemName(crop.item), math.floor(self:GetGrowth()))
+	end
+
+	-- Where plants stand: in the holes of the model, or in a row if it doesn't have any
+	function ENT:GetPlantSpots()
+		if (self.plantSpots and self.plantModel == self:GetModel()) then
+			return self.plantSpots
+		end
+
+		local spots = {}
+		local mins, maxs = self:OBBMins(), self:OBBMaxs()
+		local size = maxs - mins
+
+		while (true) do
+			local position = ix.plugin.Get("electrical_department"):GetAttachmentPos(self, "plant" .. #spots + 1)
+
+			if (!position) then break end
+
+			spots[#spots + 1] = self:WorldToLocal(position)
+		end
+
+		if (#spots == 0) then
+			local bAlongX = size.x > size.y
+
+			for i = 1, PLANT_COUNT do
+				local along = (i - 0.5) / PLANT_COUNT * 0.8 + 0.1
+
+				spots[i] = Vector(
+					mins.x + size.x * (bAlongX and along or 0.5),
+					mins.y + size.y * (bAlongX and 0.5 or along),
+					mins.z + size.z * SOIL_HEIGHT)
+			end
+		end
+
+		self.plantSpots = spots
+		self.plantModel = self:GetModel()
+
+		return spots
 	end
 
 	local function CreateModel(model)
@@ -100,9 +138,6 @@ else
 			if (!IsValid(self.plant)) then return end
 		end
 
-		local mins, maxs = self:OBBMins(), self:OBBMaxs()
-		local size = maxs - mins
-		local bAlongX = size.x > size.y
 		local bRipe = self:GetGrowth() >= 100 and self:GetCondition() > 0
 
 		if (bRipe) then
@@ -119,12 +154,7 @@ else
 
 		local health = self:GetCondition() / 100
 
-		for i = 1, PLANT_COUNT do
-			local along = (i - 0.5) / PLANT_COUNT * 0.8 + 0.1
-			local position = Vector(
-				mins.x + size.x * (bAlongX and along or 0.5),
-				mins.y + size.y * (bAlongX and 0.5 or along),
-				mins.z + size.z * SOIL_HEIGHT)
+		for i, position in ipairs(self:GetPlantSpots()) do
 			local angles = Angle(0, i * 100, 0)
 
 			-- Plants that are doing badly turn brown
@@ -133,9 +163,7 @@ else
 			render.SetColorModulation(1, 1, 1)
 
 			if (bRipe and IsValid(self.produce)) then
-				local side = bAlongX and Vector(0, size.y * 0.15, 0) or Vector(size.x * 0.15, 0, 0)
-
-				DrawAt(self.produce, self:LocalToWorld(position + side), angles, PRODUCE_SIZE)
+				DrawAt(self.produce, self:LocalToWorld(position + PRODUCE_OFFSET), angles, PRODUCE_SIZE)
 			end
 		end
 	end

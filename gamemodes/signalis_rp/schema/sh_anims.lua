@@ -211,9 +211,7 @@ for _, name in ipairs({
 	"ir", "sera", "sora", "phobos", "saturn", "star_corrupted", "stcr_corrupted", "nat_commissar", "nat_star",
 	"nat_stcr", "alf_lstr", "alf_klbr", "alf_tunneler", "choir_conductor", "choir_cantor", "choir_thrall_star",
 	"duke_guard_m", "duke_guard_f", "vance_mnhr", "vance_shbr", "vult_crew", "vult_hasr",
-	"orlr", "psou_raider_star", "psou_raider_stcr", "psou_raider_shbr", "psou_spark_lstr", "psou_spark_arar",
-	"psou_spark_klbr", "psou_spark_eulr", "psou_spark_kncr", "psou_spark_mnhr",
-	"psou_operative_lstr", "psou_signal_lstr", "psou_sniper_lstr", "psou_heavy_lstr", "psou_grenadier_lstr",
+	"orlr",
 	"star_commander", "lstr_ranger", "stcr_radio", "eulr_medic", "lstr_infiltrator",
 	"arar_engineer", "klbr_signal", "eulr_guard", "lstr_assault", "adlr_security"
 }) do
@@ -224,7 +222,7 @@ end
 for _, name in ipairs({
 	"alf_fighter_m", "choir_cultist_m", "choir_thrall", "duke_vanekestrel", "empire_soldier", "gestalt_m", "gestalt_civilian_m",
 	"gestalt_officer_m", "gestalt_worker_m", "nat_guard_m", "ocelot", "richter", "soldier", "sorrow",
-	"imp_gestalt_m", "imp_civilian_m", "imp_worker_m", "imp_soldier_m", "imp_officer_m", "psou_raider_m", "psou_heavy_m",
+	"imp_gestalt_m", "imp_civilian_m", "imp_worker_m", "imp_soldier_m", "imp_officer_m",
 	"vance_admiral", "vance_marine_m", "vult_raider_m",
 	"gestalt_casual_m", "gestalt_outdoor_m", "gestalt_doctor_m", "gestalt_veteran_m", "gestalt_soldier_m"
 }) do
@@ -235,7 +233,7 @@ for _, name in ipairs({
 	"gestalt_f", "isa", "ariane", "alina", "gestalt_officer_f", "gestalt_civilian_f", "gestalt_worker_f", "gestalt_mechanic_f", "adele",
 	"facilitator", "ulrike", "ilana", "sandra", "wugr", "artemiy", "dilana", "ersel", "helga", "minami",
 	"mae", "odilia", "augustina", "somin", "wizefa", "matilda", "sarita", "nat_guard_f", "alf_fighter_f",
-	"imp_gestalt_f", "imp_civilian_f", "imp_worker_f", "imp_soldier_f", "imp_officer_f", "psou_raider_f",
+	"imp_gestalt_f", "imp_civilian_f", "imp_worker_f", "imp_soldier_f", "imp_officer_f",
 	"choir_cultist_f", "duke_courtier", "vance_marine_f", "vult_solis", "vult_raider_f",
 	"gestalt_casual_f", "gestalt_outdoor_f", "gestalt_trooper_f"
 }) do

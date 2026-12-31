@@ -1,6 +1,6 @@
 
 ITEM.name = "Plant nutrients"
-ITEM.model = Model("models/signalis_rp/gas_can.mdl")
+ITEM.model = Model("models/signalis_rp/plant_nutrients.mdl")
 ITEM.description = "Concentrated nutrient solution for hydroponic trays. Not for drinking."
 ITEM.skin = 0
 

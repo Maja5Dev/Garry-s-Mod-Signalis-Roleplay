@@ -9,11 +9,21 @@ net.Receive("kahs_heal", function(len)
 	if HealthStatusFrame and IsValid(HealthStatusFrame) then
 		HealthStatusFrame:Remove()
 	end
+
+	if KAHS_IsHealthTabOpen() then
+		ix.gui.menu:Remove()
+	end
 end)
 
 net.Receive("kahs_viewHealthMenu", function(len)
     local htab = net.ReadTable()
     local target = net.ReadEntity()
+
+	-- already looking at it in the tab menu
+	if target == LocalPlayer() and KAHS_IsHealthTabOpen() then
+		KAHS_SetLocalStatuses(htab)
+		return
+	end
 
 	OpenHealthStatusView(htab, target)
 end)

@@ -1,7 +1,7 @@
 
 RECIPE.name = "Fluorescent pen"
 RECIPE.description = "Craft: Fluorescent pen."
-RECIPE.model = "models/mosi/fallout4/props/junk/pen.mdl"
+RECIPE.model = "models/signalis_rp/fluorescent_pen.mdl"
 RECIPE.category = "Stationery"
 RECIPE.station = "chemistry_table"
 RECIPE.requirements = {

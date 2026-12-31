@@ -247,63 +247,32 @@ local function OpenHealthStatusAddMenu(target, mode, healthStatuses)
     menu:Open()
 end
 
-function OpenHealthStatusView(healthStatuses, target, silent)
-    if HealthStatusFrame and IsValid(HealthStatusFrame) then
-        HealthStatusFrame:Remove()
+-- the box around the view, same for the popup and the tab
+local function PaintHealthStatusFrame(w, h, title)
+    DrawHealthStatusBox(0, 0, w, h, bgFrameColor, lineColor)
+
+    surface.SetDrawColor(ix.config.Get("color"))
+    surface.DrawRect(S(6), S(46), S(6), h - S(62))
+    surface.DrawRect(w - S(12), S(46), S(6), h - S(62))
+    surface.DrawRect(S(20), S(17), w - S(40), S(14))
+
+    DrawHealthStatusTag(string.upper(L(title)), w / 2 - S(80), S(14), S(160), whiteColor)
+end
+
+-- scanlines on top of everything
+local function PaintHealthStatusScanlines(w, h)
+    surface.SetDrawColor(0, 0, 0, 45)
+    for y = 0, h, 3 do
+        surface.DrawRect(0, y, w, 1)
     end
+end
 
-    target = IsValid(target) and target or LocalPlayer()
-    healthStatuses = healthStatuses or {}
-
+-- everything inside of the box
+local function BuildHealthStatusView(parent, healthStatuses, target)
     local isSelf = target == LocalPlayer()
 
-    if isSelf then
-        LocalHealthStatuses = healthStatuses
-    end
-
-    HealthStatusFrame = vgui.Create("DFrame")
-    HealthStatusFrame:SetSize(math.min(S(1100), ScrW() - 40), math.min(S(680), ScrH() - 40))
-    HealthStatusFrame:Center()
-    HealthStatusFrame:SetBackgroundBlur(true)
-    HealthStatusFrame:SetDeleteOnClose(true)
-    HealthStatusFrame:SetTitle("")
-    HealthStatusFrame:ShowCloseButton(false)
-    HealthStatusFrame:DockPadding(S(20), S(46), S(20), S(16))
-    HealthStatusFrame.isSelf = isSelf
-
-    HealthStatusFrame.Paint = function(self, w, h)
-        Derma_DrawBackgroundBlur(self, self.startTime)
-        DrawHealthStatusBox(0, 0, w, h, bgFrameColor, lineColor)
-
-        surface.SetDrawColor(ix.config.Get("color"))
-        surface.DrawRect(S(6), S(46), S(6), h - S(62))
-        surface.DrawRect(w - S(12), S(46), S(6), h - S(62))
-        surface.DrawRect(S(20), S(17), w - S(40), S(14))
-
-        DrawHealthStatusTag(string.upper(L(isSelf and "kahsDiagnostics" or "kahsPatient")), w / 2 - S(80), S(14), S(160), whiteColor)
-    end
-
-    -- scanlines on top of everything
-    HealthStatusFrame.PaintOver = function(self, w, h)
-        surface.SetDrawColor(0, 0, 0, 45)
-        for y = 0, h, 3 do
-            surface.DrawRect(0, y, w, 1)
-        end
-    end
-    HealthStatusFrame.startTime = SysTime()
-
-    HealthStatusFrame.close = HealthStatusFrame:Add("DButton")
-    HealthStatusFrame.close:Dock(BOTTOM)
-    HealthStatusFrame.close:DockMargin(0, S(6), 0, 0)
-    HealthStatusFrame.close:SetTall(S(30))
-    HealthStatusFrame.close:SetText(string.upper(L("close")))
-    StyleHealthStatusButton(HealthStatusFrame.close, ix.config.Get("color"), "close")
-    HealthStatusFrame.close.DoClick = function()
-        HealthStatusFrame:Close()
-    end
-
     if isSelf or LocalPlayer():IsStaff() then
-        local bottomButtonsPanel = HealthStatusFrame:Add("DPanel")
+        local bottomButtonsPanel = parent:Add("DPanel")
         bottomButtonsPanel:Dock(BOTTOM)
         bottomButtonsPanel:DockMargin(0, S(8), 0, 0)
         bottomButtonsPanel:SetTall(S(30))
@@ -348,7 +317,7 @@ function OpenHealthStatusView(healthStatuses, target, silent)
         end
     end
 
-    local monitor = HealthStatusFrame:Add("DPanel")
+    local monitor = parent:Add("DPanel")
     monitor:Dock(TOP)
     monitor:DockMargin(0, 0, 0, S(8))
     monitor:SetTall(S(72))
@@ -356,7 +325,7 @@ function OpenHealthStatusView(healthStatuses, target, silent)
         PaintHealthStatusMonitor(w, h, healthStatuses)
     end
 
-    local panel = HealthStatusFrame:Add("DPanel")
+    local panel = parent:Add("DPanel")
     panel:Dock(FILL)
     panel:SetPaintBackground(false)
 
@@ -569,6 +538,53 @@ function OpenHealthStatusView(healthStatuses, target, silent)
             treatButton:SetDisabled(true)
         end
     end
+end
+
+function OpenHealthStatusView(healthStatuses, target, silent)
+    if HealthStatusFrame and IsValid(HealthStatusFrame) then
+        HealthStatusFrame:Remove()
+    end
+
+    target = IsValid(target) and target or LocalPlayer()
+    healthStatuses = healthStatuses or {}
+
+    local isSelf = target == LocalPlayer()
+
+    if isSelf then
+        LocalHealthStatuses = healthStatuses
+    end
+
+    HealthStatusFrame = vgui.Create("DFrame")
+    HealthStatusFrame:SetSize(math.min(S(1100), ScrW() - 40), math.min(S(680), ScrH() - 40))
+    HealthStatusFrame:Center()
+    HealthStatusFrame:SetBackgroundBlur(true)
+    HealthStatusFrame:SetDeleteOnClose(true)
+    HealthStatusFrame:SetTitle("")
+    HealthStatusFrame:ShowCloseButton(false)
+    HealthStatusFrame:DockPadding(S(20), S(46), S(20), S(16))
+    HealthStatusFrame.isSelf = isSelf
+
+    HealthStatusFrame.Paint = function(self, w, h)
+        Derma_DrawBackgroundBlur(self, self.startTime)
+        PaintHealthStatusFrame(w, h, isSelf and "kahsDiagnostics" or "kahsPatient")
+    end
+
+    HealthStatusFrame.PaintOver = function(self, w, h)
+        PaintHealthStatusScanlines(w, h)
+    end
+    HealthStatusFrame.startTime = SysTime()
+
+    HealthStatusFrame.close = HealthStatusFrame:Add("DButton")
+    HealthStatusFrame.close:Dock(BOTTOM)
+    HealthStatusFrame.close:DockMargin(0, S(6), 0, 0)
+    HealthStatusFrame.close:SetTall(S(30))
+    HealthStatusFrame.close:SetText(string.upper(L("close")))
+    StyleHealthStatusButton(HealthStatusFrame.close, ix.config.Get("color"), "close")
+    HealthStatusFrame.close.DoClick = function()
+        HealthStatusFrame:Close()
+    end
+
+    BuildHealthStatusView(HealthStatusFrame, healthStatuses, target)
 
     HealthStatusFrame:MakePopup()
 
@@ -577,8 +593,60 @@ function OpenHealthStatusView(healthStatuses, target, silent)
     end
 end
 
+-- the same view as a tab in the tab menu, always shows our own statuses
+local PANEL = {}
+
+function PANEL:Init()
+    self:Dock(FILL)
+    self:DockPadding(S(20), S(46), S(20), S(16))
+
+    ix.gui.health = self
+end
+
+function PANEL:Rebuild()
+    self:Clear()
+    BuildHealthStatusView(self, LocalHealthStatuses, LocalPlayer())
+end
+
+function PANEL:Paint(w, h)
+    PaintHealthStatusFrame(w, h, "kahsDiagnostics")
+end
+
+function PANEL:PaintOver(w, h)
+    PaintHealthStatusScanlines(w, h)
+end
+
+vgui.Register("ixHealthStatusView", PANEL, "EditablePanel")
+
+hook.Add("CreateMenuButtons", "ixHealthStatusView", function(tabs)
+    if not ix.config.Get("AdvancedHealingSystemEnabled", true) then return end
+
+    tabs["health"] = {
+        Create = function(info, container)
+            container:Add("ixHealthStatusView")
+        end,
+        -- also runs right after Create, medicine could have been picked up or used since the last time
+        OnSelected = function(info, container)
+            if IsValid(ix.gui.health) then
+                ix.gui.health:Rebuild()
+            end
+        end
+    }
+end)
+
+-- if the tab menu is open on the health tab right now
+function KAHS_IsHealthTabOpen()
+    local menu = ix.gui.menu
+
+    return IsValid(menu) and not menu.bClosing and IsValid(ix.gui.health) and menu:GetActiveTab() == "health"
+end
+
 function KAHS_SetLocalStatuses(healthStatuses)
     LocalHealthStatuses = healthStatuses or {}
+
+    if KAHS_IsHealthTabOpen() then
+        ix.gui.health:Rebuild()
+    end
 
     if HealthStatusFrame and IsValid(HealthStatusFrame) and HealthStatusFrame.isSelf then
         OpenHealthStatusView(LocalHealthStatuses, LocalPlayer(), true)

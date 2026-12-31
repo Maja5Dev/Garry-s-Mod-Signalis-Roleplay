@@ -152,10 +152,10 @@ ix.config.Add("electricalWireMaxLength", 60, "The longest a single wire can be, 
 
 -- Models are only used for newly spawned entities.
 for key, info in pairs({
-	electricalReactorModel = {"models/props_wasteland/coolingtank02.mdl", "reactors"},
-	electricalBatteryModel = {"models/props_lab/servers.mdl", "battery arrays"},
-	electricalJunctionModel = {"models/props_lab/powerbox02b.mdl", "junction boxes"},
-	electricalLampModel = {"models/props_c17/light_cagelight02_on.mdl", "wired lamps"},
+	electricalReactorModel = {"models/signalis_rp/reactor.mdl", "reactors"},
+	electricalBatteryModel = {"models/signalis_rp/battery_array.mdl", "battery arrays"},
+	electricalJunctionModel = {"models/signalis_rp/junction_box.mdl", "junction boxes"},
+	electricalLampModel = {"models/signalis_rp/cage_lamp.mdl", "wired lamps"},
 	electricalTerminalModel = {"models/pult/sig_pult.mdl", "communication terminals"}
 }) do
 	ix.config.Add(key, info[1], "The model of newly spawned " .. info[2] .. ".", nil, {
@@ -168,6 +168,7 @@ ix.util.Include("sv_plugin.lua")
 ix.util.Include("sv_wires.lua")
 ix.util.Include("sv_actions.lua")
 ix.util.Include("sv_terminals.lua")
+ix.util.Include("cl_effects.lua")
 ix.util.Include("cl_wires.lua")
 ix.util.Include("cl_panels.lua")
 ix.util.Include("cl_terminals.lua")

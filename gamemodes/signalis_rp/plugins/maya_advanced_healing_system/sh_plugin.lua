@@ -76,6 +76,10 @@ ix.config.Add("AdvancedHealingSystemMaxTreatments", 0, "How many statuses one us
 ix.config.Add("AdvancedHealingSystemDamageStatuses", true, "Whether getting hurt gives health statuses", nil, {
     category = "Advanced Healing System"
 })
+ix.config.Add("AdvancedHealingSystemDamageStatusChance", 1, "Multiplier for how likely getting hurt gives health statuses, weak hits are always less likely to", nil, {
+    data = {min = 0, max = 5, decimals = 2},
+    category = "Advanced Healing System"
+})
 ix.config.Add("AdvancedHealingSystemSideEffects", true, "Whether medicine can give side effects like opiate addiction", nil, {
     category = "Advanced Healing System"
 })

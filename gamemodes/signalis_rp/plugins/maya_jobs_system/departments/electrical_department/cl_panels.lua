@@ -1,7 +1,6 @@
 local PLUGIN = PLUGIN
 
 local COLOR_BACK = Color(20, 20, 22, 220)
-local COLOR_FILL = Color(204, 53, 0)
 local COLOR_GOOD = Color(80, 150, 80)
 local COLOR_GOOD_ZONE = Color(60, 110, 60, 160)
 local COLOR_BAD = Color(200, 38, 19)
@@ -48,7 +47,7 @@ function PANEL:Paint(width, height)
 			surface.DrawRect(width * self.zoneFrom, 0, width * (self.zoneTo - self.zoneFrom), height)
 		end
 
-		surface.SetDrawColor(color or COLOR_FILL)
+		surface.SetDrawColor(color or ix.config.Get("color"))
 		surface.DrawRect(0, height - 5, width * math.Clamp(fraction, 0, 1), 5)
 	end
 
@@ -274,7 +273,7 @@ function PANEL.builders.ix_power_reactor(self, entity)
 		local bGood = temperature >= optimalMin and temperature <= optimalMax
 
 		return math.Round(temperature) .. " °C", temperature / maximum,
-			temperature > optimalMax and COLOR_BAD or bGood and COLOR_GOOD or COLOR_FILL
+			temperature > optimalMax and COLOR_BAD or bGood and COLOR_GOOD or nil
 	end, optimalMin / maximum, optimalMax / maximum)
 
 	self:AddReading("powerUIOutput", function()

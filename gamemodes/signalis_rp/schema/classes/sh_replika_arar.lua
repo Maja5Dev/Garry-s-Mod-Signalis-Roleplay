@@ -19,6 +19,26 @@ ix.class.AddOutfit(CLASS.models, {
 	gender = "female"
 }, {[2] = 1}, 15)
 
+-- they wear their own gear
+local function AddOutfit(model, hairs, canUse)
+	ix.class.AddOutfit(CLASS.models, {
+		mdl = "models/maya/" .. model .. ".mdl",
+		hullMins = Vector(-12, -12, 0),
+		hullMaxs = Vector(12, 12, 75),
+		skin = "0",
+		gender = "female",
+		ownGear = true,
+		canUse = canUse
+	}, {}, hairs)
+end
+
+AddOutfit("arar_engineer", 16) -- engineer
+
+-- special ones, only for staff
+local function IsStaff(ply) return ply:IsStaff() end
+
+AddOutfit("arar_spezial", 1, IsStaff)
+
 CLASS.health = 120
 CLASS.physical_damage_taken = 0.7 -- titanium reinforced shell
 CLASS.bullet_damage_taken = 0.7 -- titanium reinforced shell
@@ -92,6 +112,6 @@ function CLASS:OnCharacterCreated(client, character)
 		issued = Schema:GetSignalisDate()
 	})
 	inventory:Add("helmet_arar", 1, {
-		equip = true
+		equip = !ix.class.WearsOwnGear(character)
 	})
 end

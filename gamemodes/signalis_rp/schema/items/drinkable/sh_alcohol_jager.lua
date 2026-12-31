@@ -1,8 +1,8 @@
 
 ITEM.name = "Jägerehre"
-ITEM.model = Model("models/props_se/junk/bottle_4.mdl")
+ITEM.model = Model("models/signalis_rp/liquor_bottle.mdl")
 ITEM.description = "A bottle of Jägerehre. 60 percent alcohol by volume.\nRestricted for celebratory usage due to alcohol content."
-ITEM.skin = 1
+ITEM.skin = 0
 ITEM.width = 1
 ITEM.height = 2
 

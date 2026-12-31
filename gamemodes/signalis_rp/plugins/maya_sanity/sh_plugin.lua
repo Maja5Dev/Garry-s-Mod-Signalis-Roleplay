@@ -46,6 +46,10 @@ ix.config.Add("sanityChangeMultiplier", 1, "Multiplier of all sanity changes", n
 ix.config.Add("sanityDamage", true, "Whether getting hurt and hurting people lowers sanity", nil, {
 	category = "Sanity"
 })
+ix.config.Add("sanityDamageLoss", 0.1, "Sanity lost for each point of damage taken, hurting people costs three quarters of it", nil, {
+	data = {min = 0, max = 1, decimals = 2},
+	category = "Sanity"
+})
 ix.config.Add("sanityFists", true, "Whether low sanity makes fists stronger, and punching people costs sanity but gives some health back", nil, {
 	category = "Sanity"
 })

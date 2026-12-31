@@ -1,7 +1,7 @@
 
 RECIPE.name = "Water filter"
 RECIPE.description = "Craft: Water filter. Makes 2."
-RECIPE.model = "models/eternalis/items/technical/canister.mdl"
+RECIPE.model = "models/signalis_rp/water_filter.mdl"
 RECIPE.category = "Technical"
 RECIPE.station = "workbench"
 RECIPE.requirements = {

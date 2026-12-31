@@ -8,6 +8,7 @@ ENT.Category = "Signalis Electrical"
 ENT.Spawnable = false
 ENT.AdminOnly = true
 ENT.DisableDuplicator = true
+ENT.RenderGroup = RENDERGROUP_BOTH -- the machine is opaque, its lamp isn't
 ENT.bElectricalSaved = true
 ENT.bNoPersist = true -- the electrical department plugin saves these itself
 
@@ -100,6 +101,23 @@ else
 	-- A short line about how it's doing, shown when looking at it
 	function ENT:GetStatus()
 		return L(self:GetNetVar("powered", false) and "powerOn" or "powerOff")
+	end
+
+	-- What the lamp shows: "running", "warning" or "fault", or nothing while it's off
+	function ENT:GetLampState()
+		local plugin = ix.plugin.Get("electrical_department")
+
+		return self:GetNetVar("powered", plugin:WorksUnwired(self)) and "running" or nil
+	end
+
+	-- All of the model at once, so see-through parts don't wait for DrawTranslucent
+	function ENT:Draw()
+		self:DrawModel()
+	end
+
+	-- The default one would draw the whole machine a second time
+	function ENT:DrawTranslucent()
+		ix.plugin.Get("electrical_department"):DrawLamp(self, self:GetLampState())
 	end
 
 	function ENT:OnPopulateEntityInfo(tooltip)

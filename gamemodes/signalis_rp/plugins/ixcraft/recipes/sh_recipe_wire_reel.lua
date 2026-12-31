@@ -1,7 +1,7 @@
 
 RECIPE.name = "Wire Reel"
 RECIPE.description = "Craft: Wire Reel."
-RECIPE.model = "models/wire reel/wire reel.mdl"
+RECIPE.model = "models/signalis_rp/wire_reel.mdl"
 RECIPE.category = "Technical"
 RECIPE.station = "workbench"
 RECIPE.requirements = {

@@ -18,7 +18,7 @@ PLUGIN.inkTools = {"fluorescent_pen"}
 -- Sent in the same message as the text when a document is examined, so both have to fit in 64KB together.
 PLUGIN.maxInkSize = 12000
 
-PLUGIN.examinerModel = "models/props_lab/desklamp01.mdl"
+PLUGIN.examinerModel = "models/signalis_rp/fluorescence_examiner.mdl"
 PLUGIN.examinerRange = 96
 
 -- How close you have to be to a dropped document to write on it.

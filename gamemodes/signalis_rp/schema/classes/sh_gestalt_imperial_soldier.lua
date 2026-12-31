@@ -26,6 +26,8 @@ AddOutfit("female", "imp_soldier_f", {[2] = 2, [4] = 1}, 65) -- uniform and a be
 AddOutfit("male", "imp_soldier_m", {}, 65) -- helmet and armor
 AddOutfit("male", "imp_soldier_m", {[2] = 3, [3] = 1}, 65) -- assault helmet and a gasmask
 AddOutfit("male", "imp_soldier_m", {[2] = 1, [4] = 1}, 65) -- uniform
+AddOutfit("male", "empire_soldier", {}, 1) -- dress uniform
+AddOutfit("male", "empire_soldier", {[2] = 1, [4] = 1, [5] = 1}, 1) -- hat, armor and gear
 
 CLASS.health = 100
 CLASS.physical_damage_taken = 0.9

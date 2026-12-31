@@ -75,6 +75,10 @@ function GetAllSignals()
         end
     end
 
+    -- anything else that broadcasts: {frequency, snd, length, strength, pos, posMaxDistance, transcription}
+    -- the same table has to be added every time, it keeps track of its own sound
+    hook.Run("GetRadioSignals", list)
+
     return list
 end
 
@@ -586,6 +590,78 @@ end
 
 local frequencyTextEntry = nil
 
+local function SetRunning(bEnabled)
+	enabled = bEnabled
+	surface.PlaySound(sound_switch)
+
+	if !enabled then
+		KillAllSounds()
+		hook.Remove("Tick", "SignalisRadioTick")
+		hook.Remove("HUDPaint", "SignalisRadioDrawOutside")
+	else
+		hook.Add("Tick", "SignalisRadioTick", WhileRadioRunning)
+		hook.Add("HUDPaint", "SignalisRadioDrawOutside", DrawOutsideRadio)
+	end
+
+	if IsValid(frequencyTextEntry) then
+		frequencyTextEntry:SetDisabled(!enabled)
+
+		if enabled then
+			frequencyTextEntry:SetValue(tostring(frequency))
+		else
+			frequencyTextEntry:SetText("")
+		end
+	end
+end
+
+-- The equipped module, for tuning it without the panel
+ix.radioModule = ix.radioModule or {}
+
+local function GetEquippedModule()
+	local character = LocalPlayer():GetCharacter()
+	local inventory = character and character:GetInventory()
+
+	if !inventory then return end
+
+	for _, v in pairs(inventory:GetItemsByUniqueID("module_radio", true)) do
+		if v:GetData("equip") then
+			return v
+		end
+	end
+end
+
+-- Returns if there is one, if it's on, and its frequency
+function ix.radioModule.GetState()
+	return GetEquippedModule() != nil, enabled, frequency
+end
+
+-- Turns it on if it's off
+function ix.radioModule.Tune(newFrequency)
+	local item = GetEquippedModule()
+
+	if !item then return end
+
+	frequency = math.Clamp(math.Round(newFrequency), 50000, 250000)
+
+	if !enabled then
+		SetRunning(true)
+
+		net.Start("ixRadioEnabled")
+			net.WriteUInt(item.invID, 18)
+			net.WriteUInt(frequency, 18)
+			net.WriteBool(true)
+		net.SendToServer()
+
+		return
+	end
+
+	if IsValid(frequencyTextEntry) then
+		frequencyTextEntry:SetValue(tostring(frequency))
+	end
+
+	sendFrequency(item.invID, frequency)
+end
+
 function PANEL:Init()
 	self:SetSize(146 * size, 255 * size + bH)
 	self:SetPos(4, 4)
@@ -660,24 +736,10 @@ function PANEL:Init()
 	btn:Dock(FILL)
 	btn.DoClick = function()
 		if nextToggle < CurTime() then
-			enabled = !enabled
-			surface.PlaySound(sound_switch)
+			SetRunning(!enabled)
 			nextToggle = CurTime() + 0.2
 
 			setEnabledAndFrequency(self, enabled, frequency)
-
-			if !enabled then
-				KillAllSounds()
-				hook.Remove("Tick", "SignalisRadioTick")
-				hook.Remove("HUDPaint", "SignalisRadioDrawOutside")
-				frequencyTextEntry:SetText("")
-				frequencyTextEntry:SetDisabled(true)
-			else
-				hook.Add("Tick", "SignalisRadioTick", WhileRadioRunning)
-				hook.Add("HUDPaint", "SignalisRadioDrawOutside", DrawOutsideRadio)
-				frequencyTextEntry:SetDisabled(false)
-				frequencyTextEntry:SetValue(tostring(frequency))
-			end
 		end
 	end
 	btn.Paint = function(this, w, h)
@@ -1059,6 +1121,9 @@ function PANEL:Init()
 
 				frequency = tonumber(value)
 			end
+
+			-- typed ones have to reach the server too
+			frequencyChanged(self, frequency)
 		end
 	end
 	frequencyTextEntry:SetFont("SignalisRadioFrequency")

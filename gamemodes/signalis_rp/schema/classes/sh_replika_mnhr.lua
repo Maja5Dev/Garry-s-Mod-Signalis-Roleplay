@@ -18,6 +18,21 @@ ix.class.AddOutfit(CLASS.models, {
 	gender = "female"
 }, {}, 1)
 
+-- they wear their own gear
+local function AddOutfit(model, hairs, canUse)
+	ix.class.AddOutfit(CLASS.models, {
+		mdl = "models/maya/" .. model .. ".mdl",
+		hullMins = Vector(-20, -20, 0),
+		hullMaxs = Vector(20, 20, 90),
+		skin = "0",
+		gender = "female",
+		ownGear = true,
+		canUse = canUse
+	}, {}, hairs)
+end
+
+AddOutfit("mnhr_bare", 2) -- without the armor
+
 CLASS.health = 200
 CLASS.physical_damage_taken = 0.9
 CLASS.bullet_damage_taken = 0.75

@@ -1,6 +1,6 @@
 
 ITEM.name = "Kräuterlikör"
-ITEM.model = Model("models/props_se/junk/bottle_4.mdl")
+ITEM.model = Model("models/signalis_rp/liquor_bottle.mdl")
 ITEM.description = "A bottle of Kräuterlikör. 27 percent alcohol by volume."
 ITEM.skin = 1
 ITEM.width = 1

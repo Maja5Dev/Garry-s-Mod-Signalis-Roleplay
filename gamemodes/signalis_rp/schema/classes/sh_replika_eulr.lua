@@ -17,6 +17,22 @@ ix.class.AddOutfit(CLASS.models, {
 	gender = "female"
 }, {[2] = 1}, 15)
 
+-- they wear their own gear
+local function AddOutfit(model, hairs, canUse)
+	ix.class.AddOutfit(CLASS.models, {
+		mdl = "models/maya/" .. model .. ".mdl",
+		hullMins = Vector(-10, -10, 0),
+		hullMaxs = Vector(10, 10, 70),
+		skin = "0",
+		gender = "female",
+		ownGear = true,
+		canUse = canUse
+	}, {}, hairs)
+end
+
+AddOutfit("eulr_medic", 16) -- medic
+AddOutfit("eulr_guard", 16) -- guard
+
 CLASS.health = 100
 CLASS.physical_damage_taken = 0.9
 CLASS.bullet_damage_taken = 0.75
@@ -90,6 +106,6 @@ function CLASS:OnCharacterCreated(client, character)
 		issued = Schema:GetSignalisDate()
 	})
 	inventory:Add("pilotka", 1, {
-		equip = true
+		equip = !ix.class.WearsOwnGear(character)
 	})
 end

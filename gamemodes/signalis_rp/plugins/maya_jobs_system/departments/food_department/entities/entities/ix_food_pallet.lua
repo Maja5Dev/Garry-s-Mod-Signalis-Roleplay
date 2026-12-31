@@ -54,12 +54,13 @@ if (SERVER) then
 		self:SetCrates(crates)
 	end
 else
-	local BOX_MODEL = "models/props_junk/cardboard_box003a.mdl"
-	local BOX_SIZE = 22
+	local BOX_MODEL = "models/signalis_rp/food_crate.mdl"
+	local BOX_GAP = 0.2
+	local MAX_HEIGHT = 66
 	local DRAW_DISTANCE = 2500 * 2500
 
 	function ENT:Initialize()
-		self:SetRenderBounds(self:OBBMins(), self:OBBMaxs() + Vector(0, 0, BOX_SIZE * 3))
+		self:SetRenderBounds(self:OBBMins(), self:OBBMaxs() + Vector(0, 0, MAX_HEIGHT))
 	end
 
 	function ENT:GetStatus()
@@ -80,21 +81,19 @@ else
 			self.box:SetNoDraw(true)
 
 			local mins, maxs = self.box:GetModelBounds()
-			local scale = BOX_SIZE / math.max(maxs.x - mins.x, maxs.y - mins.y, maxs.z - mins.z)
 
-			self.box:SetModelScale(scale)
-			self.boxCenter = (mins + maxs) * 0.5 * scale
-			self.boxBottom = mins.z * scale
-			self.boxHeight = (maxs.z - mins.z) * scale
+			self.boxCenter = (mins + maxs) * 0.5
+			self.boxBottom = mins.z
+			self.boxSize = maxs - mins
 		end
 
 		local center, top = self:OBBCenter(), self:OBBMaxs().z
 
 		for i = 0, #self:GetNetVar("crates", {}) - 1 do
 			local position = Vector(
-				center.x + (i % 2 - 0.5) * (BOX_SIZE + 2) - self.boxCenter.x,
-				center.y + (math.floor(i / 2) % 2 - 0.5) * (BOX_SIZE + 2) - self.boxCenter.y,
-				top + math.floor(i / 4) * self.boxHeight - self.boxBottom)
+				center.x + (i % 2 - 0.5) * (self.boxSize.x + BOX_GAP) - self.boxCenter.x,
+				center.y + (math.floor(i / 2) % 2 - 0.5) * (self.boxSize.y + BOX_GAP) - self.boxCenter.y,
+				top + math.floor(i / 4) * self.boxSize.z - self.boxBottom)
 
 			self.box:SetPos(self:LocalToWorld(position))
 			self.box:SetAngles(self:GetAngles())

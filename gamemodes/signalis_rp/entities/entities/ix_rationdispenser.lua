@@ -58,7 +58,7 @@ if (SERVER) then
 		self:SetEnabled(true)
 
 		self.dispenser = ents.Create("prop_dynamic")
-		self.dispenser:SetModel("models/props_combine/combine_dispenser.mdl")
+		self.dispenser:SetModel("models/signalis_rp/ration_dispenser.mdl")
 		self.dispenser:SetPos(self:GetPos())
 		self.dispenser:SetAngles(self:GetAngles())
 		self.dispenser:SetParent(self)
@@ -68,7 +68,8 @@ if (SERVER) then
 
 		self.dummy = ents.Create("prop_physics")
 		self.dummy:SetModel("models/weapons/w_package.mdl")
-		self.dummy:SetPos(self:GetPos())
+		-- the closed drawer, which takes the ration out with it
+		self.dummy:SetPos(self:LocalToWorld(Vector(6, 0, -18.5)))
 		self.dummy:SetAngles(self:GetAngles())
 		self.dummy:SetMoveType(MOVETYPE_NONE)
 		self.dummy:SetNotSolid(true)
@@ -153,6 +154,8 @@ if (SERVER) then
 		local itemTable = ix.item.Get(uniqueID)
 
 		self.dummy:SetModel(itemTable:GetModel())
+		-- the origins of the rations are at different heights, this stands all of them on the drawer
+		self.dummy:SetLocalPos(Vector(0, 0, -self.dummy:OBBMins().z))
 		self.dummy:SetNoDraw(false)
 
 		if (callback) then
@@ -308,7 +311,7 @@ else
 		angles:RotateAroundAxis(angles:Forward(), 90)
 		angles:RotateAroundAxis(angles:Right(), 270)
 
-		cam.Start3D2D(position + self:GetForward() * 7.6 + self:GetRight()*  8.5 + self:GetUp() * 3, angles, 0.1)
+		cam.Start3D2D(position + self:GetForward() * 13.1 + self:GetRight() * 8.5 + self:GetUp() * 12, angles, 0.1)
 			render.PushFilterMin(TEXFILTER.NONE)
 			render.PushFilterMag(TEXFILTER.NONE)
 

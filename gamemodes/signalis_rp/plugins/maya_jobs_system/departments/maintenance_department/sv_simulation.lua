@@ -80,12 +80,3 @@ function PLUGIN:StepFacility(state, machines, seconds, driftSeconds, outside)
 	state.water = 100 * Share("treatment")
 	state.waterTemperature = counts.boiler and boilerTemperature / counts.boiler or self.waterWarm
 end
-
--- 0 is fine, 2 is the worst
-function PLUGIN:GetAirLevel(air)
-	return air < self.airLow and 2 or air < self.airStale and 1 or 0
-end
-
-function PLUGIN:GetColdLevel(temperature)
-	return temperature < self.temperatureFreezing and 2 or temperature < self.temperatureCold and 1 or 0
-end

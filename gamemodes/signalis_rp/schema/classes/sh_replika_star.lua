@@ -18,6 +18,26 @@ ix.class.AddOutfit(CLASS.models, {
 	gender = "female"
 }, {[4] = 1}, 15)
 
+-- they wear their own gear
+local function AddOutfit(model, hairs, canUse)
+	ix.class.AddOutfit(CLASS.models, {
+		mdl = "models/maya/" .. model .. ".mdl",
+		hullMins = Vector(-12, -12, 0),
+		hullMaxs = Vector(12, 12, 86),
+		skin = "0",
+		gender = "female",
+		ownGear = true,
+		canUse = canUse
+	}, {}, hairs)
+end
+
+AddOutfit("star_commander", 16) -- beret and glasses
+
+-- special ones, only for staff
+local function IsStaff(ply) return ply:IsStaff() end
+
+AddOutfit("star_corrupted", 1, IsStaff)
+
 CLASS.health = 120 -- they are a bit more robust
 CLASS.physical_damage_taken = 0.9
 CLASS.bullet_damage_taken = 0.75
@@ -92,7 +112,7 @@ function CLASS:OnCharacterCreated(client, character)
 		issued = Schema:GetSignalisDate()
 	})
 	inventory:Add("armor_star", 1, {
-		equip = true
+		equip = !ix.class.WearsOwnGear(character)
 	})
 	inventory:Add("baton", 1)
 	inventory:Add("cigarette", 1)

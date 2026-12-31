@@ -20,8 +20,6 @@ ENT.Variables = {
 }
 
 if (CLIENT) then
-	local SPARK_DELAY = 4
-
 	function ENT:GetStatus()
 		if (self:GetFault() != 0) then
 			return L("powerFault" .. self:GetFault())
@@ -32,17 +30,18 @@ if (CLIENT) then
 		return L(self:GetNetVar("powered", false) and "powerOn" or "powerOff")
 	end
 
+	function ENT:GetLampState()
+		if (self:GetFault() != 0) then
+			return "fault"
+		end
+
+		return self:GetNetVar("powered", false) and "running" or nil
+	end
+
 	-- Broken boxes spark now and then, so they can be found
 	function ENT:Think()
-		if (self:GetFault() == 0 or (self.nextSpark or 0) > CurTime()) then return end
-
-		self.nextSpark = CurTime() + math.Rand(SPARK_DELAY * 0.5, SPARK_DELAY * 1.5)
-
-		local effect = EffectData()
-		effect:SetOrigin(self:WorldSpaceCenter())
-		effect:SetMagnitude(1)
-		effect:SetScale(1)
-		effect:SetRadius(2)
-		util.Effect("Sparks", effect)
+		if (self:GetFault() != 0) then
+			ix.plugin.Get("electrical_department"):EmitEffect(self, "sparks")
+		end
 	end
 end

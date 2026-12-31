@@ -112,11 +112,39 @@ else
         "eternalis/player/damage/hurt_2.wav"
     }
 
+    -- no "male" in the file names, Helix replaces that with "female" for female characters
+    local maleHurtSounds = {
+        "eternalis/player/damage/hurt_gestalt_m_1.wav",
+        "eternalis/player/damage/hurt_gestalt_m_2.wav",
+        "eternalis/player/damage/hurt_gestalt_m_3.wav",
+        "eternalis/player/damage/hurt_gestalt_m_4.wav",
+        "eternalis/player/damage/hurt_gestalt_m_5.wav",
+        "eternalis/player/damage/hurt_gestalt_m_6.wav",
+        "eternalis/player/damage/hurt_gestalt_m_7.wav",
+        "eternalis/player/damage/hurt_gestalt_m_8.wav"
+    }
+
+    local femaleHurtSounds = {
+        "eternalis/player/damage/hurt_gestalt_f_1.wav",
+        "eternalis/player/damage/hurt_gestalt_f_2.wav",
+        "eternalis/player/damage/hurt_gestalt_f_3.wav",
+        "eternalis/player/damage/hurt_gestalt_f_4.wav",
+        "eternalis/player/damage/hurt_gestalt_f_5.wav",
+        "eternalis/player/damage/hurt_gestalt_f_6.wav",
+        "eternalis/player/damage/hurt_gestalt_f_7.wav",
+        "eternalis/player/damage/hurt_gestalt_f_8.wav"
+    }
+
     hook.Add("GetPlayerPainSound", "Signalis_GetPlayerPainSound", function(client)
         if client:IsReplika() then
             local snd = table.Random(replikaHurtSounds)
             client:SendPlaySound(snd)
             return snd
+        end
+
+        -- Helix has the drowning sounds
+        if client:WaterLevel() < 3 then
+            return table.Random(client:IsFemale() and femaleHurtSounds or maleHurtSounds)
         end
     end)
 end

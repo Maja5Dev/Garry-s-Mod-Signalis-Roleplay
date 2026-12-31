@@ -66,4 +66,29 @@ else
 
 		return self:GetEnabled() and L("powerRunning", math.Round(self:GetOutput())) or L("powerOffline")
 	end
+
+	function ENT:IsOverheated()
+		return self:GetTemperature() > ix.plugin.Get("electrical_department").alarmTemperature
+	end
+
+	function ENT:GetLampState()
+		if (self:IsOverheated() or self:GetCondition() <= 0) then
+			return "fault"
+		elseif (!self:GetEnabled()) then
+			return
+		end
+
+		return self:GetOvervoltage() and "warning" or "running"
+	end
+
+	function ENT:Think()
+		-- The window glows for as long as the core is hot, even after it was shut down
+		self:SetSkin(self:GetTemperature() > ix.plugin.Get("electrical_department").serviceTemperature and 1 or 0)
+
+		if (self:IsOverheated()) then
+			ix.plugin.Get("electrical_department"):EmitEffect(self, "steam")
+		elseif (self:GetCondition() <= 0) then
+			ix.plugin.Get("electrical_department"):EmitEffect(self, "smoke")
+		end
+	end
 end

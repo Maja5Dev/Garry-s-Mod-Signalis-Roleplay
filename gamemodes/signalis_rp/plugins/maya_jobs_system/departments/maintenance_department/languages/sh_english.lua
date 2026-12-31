@@ -16,6 +16,9 @@ LANGUAGE = {
 	maintShower = "Shower",
 	maintShowerDesc = "Use it to turn the water on or off.",
 
+	maintMonitor = "Status Monitor",
+	maintMonitorDesc = "Shows how the facility is doing and what needs to be repaired.",
+
 	maintRunning = "Running",
 	maintWorn = "Running badly, it needs a service",
 	maintClogged = "Running badly, the filter is clogged",
@@ -91,6 +94,15 @@ LANGUAGE = {
 	maintUIClean = "Clean the Filter (up to %s%%)",
 	maintUIReplace = "Replace the Filter",
 	maintUISwitchOffHint = "Switch it off before working on it.",
+
+	maintBoardTitle = "FACILITY STATUS",
+	maintBoardAir = "AIR",
+	maintBoardTemperature = "TEMPERATURE",
+	maintBoardWater = "WATER",
+	maintBoardPower = "POWER",
+	maintBoardFine = "ALL SYSTEMS NOMINAL",
+	maintBoardFaults = "FAULTS: %s",
+	maintBoardMore = "+ %s more",
 
 	maintNotMechanic = "Only mechanics know how to work with this.",
 	maintSwitchOff = "Switch it off first.",

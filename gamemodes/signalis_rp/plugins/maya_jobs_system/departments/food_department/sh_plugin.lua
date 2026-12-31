@@ -194,16 +194,16 @@ end
 -- Models are only used for newly spawned entities.
 for key, info in pairs({
 	foodTerminalModel = {"models/pult/sig_pult.mdl", "order terminals"},
-	foodDropoffModel = {"models/hunter/plates/plate2x2.mdl", "delivery points"},
-	foodPalletModel = {"models/props_junk/wood_pallet001a.mdl", "pallets"},
-	foodCrateModel = {"models/props_junk/cardboard_box003a.mdl", "food crates"},
-	foodShelfModel = {"models/props_wasteland/controlroom_storagecloset001a.mdl", "pantry shelves"},
-	foodFridgeModel = {"models/props_c17/furniturefridge001a.mdl", "refrigerators"},
-	foodFreezerModel = {"models/props_wasteland/kitchen_fridge001a.mdl", "freezers"},
-	foodKitchenModel = {"models/props_wasteland/kitchen_counter001b.mdl", "kitchen counters"},
-	foodTrayModel = {"models/props_interiors/bathtub01a.mdl", "hydroponic trays"},
-	foodPackerModel = {"models/props_wasteland/kitchen_stove002a.mdl", "ration packers"},
-	foodCounterModel = {"models/props_c17/cashregister01a.mdl", "ration counters"}
+	foodDropoffModel = {"models/signalis_rp/delivery_point.mdl", "delivery points"},
+	foodPalletModel = {"models/signalis_rp/pallet.mdl", "pallets"},
+	foodCrateModel = {"models/signalis_rp/food_crate.mdl", "food crates"},
+	foodShelfModel = {"models/signalis_rp/sig_office_rack.mdl", "pantry shelves"},
+	foodFridgeModel = {"models/signalis_rp/sig_fridgerb.mdl", "refrigerators"},
+	foodFreezerModel = {"models/signalis_rp/freezer.mdl", "freezers"},
+	foodKitchenModel = {"models/signalis_rp/kitchen_counter.mdl", "kitchen counters"},
+	foodTrayModel = {"models/signalis_rp/hydroponic_tray.mdl", "hydroponic trays"},
+	foodPackerModel = {"models/signalis_rp/ration_packer.mdl", "ration packers"},
+	foodCounterModel = {"models/signalis_rp/ration_counter.mdl", "ration counters"}
 }) do
 	ix.config.Add(key, info[1], "The model of newly spawned " .. info[2] .. ".", nil, {
 		category = CATEGORY

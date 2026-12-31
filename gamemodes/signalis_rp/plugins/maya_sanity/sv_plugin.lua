@@ -318,15 +318,15 @@ function PLUGIN:PostEntityTakeDamage(victim, dmginfo, took)
 
 	-- health statuses tick all the time, only what caused them counts
 	if ix.config.Get("sanityDamage", true) and !victim.kahsStatusDamage then
-		local damage = math.Clamp(dmginfo:GetDamage(), 1, 90)
+		local loss = math.Clamp(dmginfo:GetDamage(), 0, 90) * ix.config.Get("sanityDamageLoss", 0.1)
 
 		-- dying already resets it
 		if victim:Alive() then
-			victim:AddSanity(-damage * 0.4)
+			victim:AddSanity(-loss)
 		end
 
 		if attacked then
-			attacker:AddSanity(-damage * 0.3)
+			attacker:AddSanity(-loss * 0.75)
 		end
 	end
 

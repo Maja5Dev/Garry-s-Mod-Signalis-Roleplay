@@ -1,6 +1,6 @@
 
 ITEM.name = "Lemon"
-ITEM.model = Model("models/foodnhouseholditems/orange.mdl")
+ITEM.model = Model("models/signalis_rp/orange.mdl")
 ITEM.description = "A lemon. Very sour."
 
 ITEM.addHunger = -5

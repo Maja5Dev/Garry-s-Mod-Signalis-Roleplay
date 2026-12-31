@@ -1,3 +1,17 @@
+-- Whether the model of a character already wears its own gear (ownGear in CLASS.models). They start with the usual hat or armor in
+-- the inventory instead of wearing it, both at once would clip
+function ix.class.WearsOwnGear(character)
+	local class = ix.class.GetClass(character.vars.class)
+
+	for _, v in ipairs(class and class.models or {}) do
+		if (v.mdl == character:GetModel()) then
+			return v.ownGear == true
+		end
+	end
+
+	return false
+end
+
 -- Fills CLASS.models with every hair of an outfit, so they don't have to be written out one by one.
 -- Models with the same outfit are shown as one in the character creation, with the hairs to choose from above.
 

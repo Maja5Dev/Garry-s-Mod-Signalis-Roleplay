@@ -48,6 +48,11 @@ if (SERVER) then
 		normal:RotateAroundAxis(normal:Forward(), 90)
 		normal:RotateAroundAxis(normal:Right(), 90)
 
+		-- on a floor or table its panel can be read by whoever placed it
+		if (trace.HitNormal.z > 0.7) then
+			normal = Angle(0, client:EyeAngles().y - 90, 0)
+		end
+
 		local entity = ents.Create("ix_radiorepeater")
 		entity:SetPos(trace.HitPos)
 		entity:SetAngles(normal)
@@ -60,7 +65,7 @@ if (SERVER) then
 	end
 
 	function ENT:Initialize()
-		self:SetModel("models/props_c17/consolebox01a.mdl")
+		self:SetModel("models/signalis_rp/radio_repeater.mdl")
 		self:SetSolid(SOLID_VPHYSICS)
 		self:SetMoveType(MOVETYPE_VPHYSICS)
 		self:PhysicsInit(SOLID_VPHYSICS)
@@ -204,6 +209,15 @@ else
 	local color_green = Color(0, 255, 0, 255)
 	local color_blue = Color(0, 100, 255, 255)
 	local color_red = Color(255, 50, 50, 255)
+	local color_display = Color(225, 70, 45)
+	local DRAW_DISTANCE = 512 * 512
+	local SCALE = 0.06
+
+	surface.CreateFont("ixRadioRepeater", {
+		font = "Consolas",
+		size = 44,
+		weight = 800
+	})
 
 	function ENT:Draw()
 		self:DrawModel()
@@ -217,11 +231,19 @@ else
 			-- color = color_blue
 		-- end
 
-		local position = self:GetPos() + self:GetUp() * 8.2 + self:GetForward() * 17 + self:GetRight() * -12
+		local position = self:GetPos() + self:GetUp() * 10.6 + self:GetForward() * 13 + self:GetRight() * -3.7
 
 		render.SetMaterial(glowMaterial)
-		render.DrawSprite(position, 10, 10, color)
+		render.DrawSprite(position, 8, 8, color)
 	
+		if (self:GetEnabled() and EyePos():DistToSqr(position) < DRAW_DISTANCE) then
+			-- the two windows on the panel, there is only room for six characters in each
+			cam.Start3D2D(self:LocalToWorld(Vector(-15.5, 14.5, 9.9)), self:GetAngles(), SCALE)
+				draw.SimpleText(string.sub(self:GetInputFreq(), 1, 6), "ixRadioRepeater", 40, 137, color_display, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+				draw.SimpleText(string.sub(self:GetOutputFreq(), 1, 6), "ixRadioRepeater", 278, 137, color_display, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+			cam.End3D2D()
+		end
+
 		local position, angles = self:GetPos(), self:GetAngles()
 		--local display = self:GetEnabled() and self.Displays[self:GetDisplay()] or self.Displays[6]
 		--local display = {"FREQ: "..self:GetRepFreq(), color_white, 255}

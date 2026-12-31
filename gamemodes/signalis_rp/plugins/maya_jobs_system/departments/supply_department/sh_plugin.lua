@@ -123,8 +123,8 @@ ix.config.Add("supplyDeliveryTime", 10, "How many minutes a supply crate takes t
 for key, info in pairs({
 	supplyTerminalModel = {"models/pult/sig_bigpult.mdl", "supply terminals"},
 	supplyRequestModel = {"models/pult/sig_pult.mdl", "request terminals"},
-	supplyDropoffModel = {"models/hunter/plates/plate2x2.mdl", "supply delivery points"},
-	supplyCrateModel = {"models/props_junk/wood_crate001a.mdl", "supply crates"}
+	supplyDropoffModel = {"models/signalis_rp/delivery_point.mdl", "supply delivery points"},
+	supplyCrateModel = {"models/signalis_rp/supply_crate.mdl", "supply crates"}
 }) do
 	ix.config.Add(key, info[1], "The model of newly spawned " .. info[2] .. ".", nil, {
 		category = CATEGORY

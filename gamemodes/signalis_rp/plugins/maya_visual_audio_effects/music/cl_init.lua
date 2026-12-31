@@ -101,10 +101,26 @@ local function PickTenseSong(client)
     return songs[math.random(#songs)]
 end
 
+-- Something else is playing its own music, for example the theme of a boss: fade ours out, and go on a while after it
+local function WaitForOtherMusic()
+    musicSystem.nextMusicPlay = CurTime() + 10
+
+    if musicSystem.lastMusic then
+        musicSystem.lastMusic:FadeOut(3)
+        musicSystem.registeredMusic[musicSystem.lastMusicName] = nil
+        musicSystem.lastMusic = nil
+    end
+end
+
 -- Main music handling function
 local function HandleMusic()
     -- Ensure the music system and options are enabled
     if not ix.config.Get("musicSystemEnabled", true) or not ix.option.Get("musicSystemEnabled", true) then return end
+
+    if hook.Run("ShouldMuteMusic") then
+        WaitForOtherMusic()
+        return
+    end
 
     local client = LocalPlayer()
 

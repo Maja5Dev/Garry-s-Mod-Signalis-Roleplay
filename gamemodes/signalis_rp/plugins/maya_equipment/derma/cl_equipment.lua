@@ -10,7 +10,7 @@ local MOVE_SOUND = "eternalis/items/interact/item_put.wav"
 
 -- in pixels of the drawing
 local ART_W, ART_H = 300, 466
--- the orange part of a box with its name
+-- the colored part of a box with its name
 local BOX_HEADER = 9
 -- where the character model goes: x, y, width, height
 local MODEL_AREA = {66, 18, 168, 288}
@@ -31,6 +31,17 @@ local DAMAGE_STAGES = {0.8, 0.6, 0.4, 0.2}
 local EYES_X, EYES_Y = 150, 68
 -- how much of the glow changes in a second
 local EYES_SPEED = 0.15
+
+-- the drawings with parts in the color of the UI
+local ACCENTED = {button_image = true, button_model = true, locked = true, menu_model = true}
+
+for _, name in ipairs({"menu_gestalt", "menu_replika"}) do
+	ACCENTED[name] = true
+
+	for stage = 1, #DAMAGE_STAGES do
+		ACCENTED[name .. "_" .. stage] = true
+	end
+end
 
 local materials = {}
 
@@ -57,13 +68,36 @@ function ix.equipment.GetArtSize(w, h)
 	return math.floor(ART_W * scale), math.floor(ART_H * scale)
 end
 
-local function DrawArt(name, x, y, scale, alpha)
-	local material = GetMaterial(name, scale)
+-- Paint draws a rectangle with the material that is set. The colored parts of some drawings are black in _plain.png and white
+-- in _accent.png, which is added on top of it in the color of the UI
+local function PaintArt(name, scale, alpha, Paint)
+	local bAccent = ACCENTED[name]
+	local material = GetMaterial(bAccent and name .. "_plain" or name, scale)
 	if (material:IsError()) then return end
 
 	surface.SetMaterial(material)
-	surface.SetDrawColor(255, 255, 255, alpha or 255)
-	surface.DrawTexturedRect(math.floor(x), math.floor(y), math.floor(material:Width() * scale), math.floor(material:Height() * scale))
+	surface.SetDrawColor(255, 255, 255, alpha)
+	Paint(material)
+
+	if (!bAccent) then return end
+
+	local accent = GetMaterial(name .. "_accent", scale)
+	if (accent:IsError()) then return end
+
+	local color = ix.config.Get("color")
+
+	surface.SetMaterial(accent)
+	surface.SetDrawColor(color.r, color.g, color.b, alpha)
+
+	render.OverrideBlend(true, BLEND_SRC_ALPHA, BLEND_ONE, BLENDFUNC_ADD, BLEND_ZERO, BLEND_ONE, BLENDFUNC_ADD)
+		Paint(accent)
+	render.OverrideBlend(false)
+end
+
+local function DrawArt(name, x, y, scale, alpha)
+	PaintArt(name, scale, alpha or 255, function(material)
+		surface.DrawTexturedRect(math.floor(x), math.floor(y), math.floor(material:Width() * scale), math.floor(material:Height() * scale))
+	end)
 end
 
 -- the same, but x and y are the middle
@@ -591,7 +625,7 @@ function PANEL:Paint(w, h)
 	if (count > AMMO_ROWS and !self:GetParent().bAmmoBelow) then
 		local height = AMMO_ROWS * AMMO_ROW_HEIGHT * scale
 
-		surface.SetDrawColor(COLOR_EMPTY)
+		surface.SetDrawColor(ix.config.Get("color"))
 		surface.DrawRect(w - 2, (BOX_HEADER + 1) * scale + height * offset / count, 2, height * AMMO_ROWS / count)
 	end
 end
@@ -771,9 +805,6 @@ function PANEL:DrawTears(name, damage)
 
 	if (!self.tears or time > self.tearEnd) then return end
 
-	local material = GetMaterial(name, self.scale)
-	if (material:IsError()) then return end
-
 	local width = math.floor(ART_W * self.scale)
 
 	for _, tear in ipairs(self.tears) do
@@ -787,10 +818,10 @@ function PANEL:DrawTears(name, damage)
 		surface.SetDrawColor(18, 18, 18)
 		surface.DrawRect(self.artX, self.artY + top, width, tall)
 
-		surface.SetMaterial(material)
-		surface.SetDrawColor(255, 255, 255)
-		surface.DrawTexturedRectUV(self.artX + math.max(offset, 0), self.artY + top, width - math.abs(offset), tall,
-			u1, y / ART_H, u2, (y + height) / ART_H)
+		PaintArt(name, self.scale, 255, function()
+			surface.DrawTexturedRectUV(self.artX + math.max(offset, 0), self.artY + top, width - math.abs(offset), tall,
+				u1, y / ART_H, u2, (y + height) / ART_H)
+		end)
 	end
 end
 

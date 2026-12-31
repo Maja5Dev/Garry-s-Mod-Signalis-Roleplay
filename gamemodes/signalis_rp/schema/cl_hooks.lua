@@ -20,6 +20,21 @@ function Schema:PopulateCharacterInfo(client, character, tooltip)
 	end
 end
 
+-- The menus use the color of your faction. Without a character, or if the faction has no uiColor, it's the color config.
+function Schema:Think()
+	local client = LocalPlayer()
+	if (!IsValid(client)) then return end
+
+	local character = client:GetCharacter()
+	local faction = character and ix.faction.indices[character:GetFaction()]
+	local color = faction and faction.uiColor or nil
+
+	if (color != ix.config.overrides.color) then
+		ix.config.SetOverride("color", color)
+		hook.Run("ColorSchemeChanged", ix.config.Get("color"))
+	end
+end
+
 function Schema:FinishChat()
 	--netstream.Start("PlayerFinishChat")
 end

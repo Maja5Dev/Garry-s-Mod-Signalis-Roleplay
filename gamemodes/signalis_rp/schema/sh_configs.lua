@@ -102,6 +102,27 @@ SIGNALIS_FEMALE_DEATH_SOUNDS = {
     }
 }
 
+SIGNALIS_MALE_COUGH_SOUNDS = {
+    "eternalis/player/cough/cough_m_1.wav",
+    "eternalis/player/cough/cough_m_2.wav",
+    "eternalis/player/cough/cough_m_3.wav",
+    "eternalis/player/cough/cough_m_4.wav"
+}
+
+SIGNALIS_FEMALE_COUGH_SOUNDS = {
+    "eternalis/player/breathing/breathing_female.wav" -- sounds more like a light cough
+}
+
+-- when they're bleeding or close to dying
+SIGNALIS_FEMALE_BAD_COUGH_SOUNDS = {
+    "eternalis/player/cough/cough_f_1.wav",
+    "eternalis/player/cough/cough_f_2.wav",
+    "eternalis/player/cough/cough_f_3.wav",
+    "eternalis/player/cough/cough_f_4.wav",
+    "eternalis/player/cough/cough_f_5.wav",
+    "eternalis/player/cough/cough_f_6.wav"
+}
+
 SIGNALIS_FEMALE_BREATHING_SOUNDS = {
     snd = "eternalis/player/breathing/breathing_female.wav",
     volume = 1,
