@@ -1,52 +1,30 @@
 local PLUGIN = PLUGIN
 
-local orangeColor = Color(237, 50, 28)
 local whiteColor = Color(225, 228, 220)
 local greyColor = Color(105, 98, 98)
-local backColor = Color(14, 11, 12, 250)
-local rowColor = Color(30, 22, 22)
 
 -- the inspector's window and the Replika's, someone can have both
 local frame, questionFrame
-
-local function drawBox(w, h, color, outline)
-	surface.SetDrawColor(color)
-	surface.DrawRect(0, 0, w, h)
-	surface.SetDrawColor(outline)
-	surface.DrawOutlinedRect(0, 0, w, h, 2)
-end
 
 local function createFrame(w, h, title)
 	local panel = vgui.Create("DFrame")
 	panel:SetSize(math.min(w, ScrW() - 40), math.min(h, ScrH() - 40))
 	panel:Center()
-	panel:SetTitle("")
+	panel:SetTitle(title)
 	panel:ShowCloseButton(false)
-	panel:DockPadding(16, 46, 16, 16)
+	panel:DockPadding(16, 40, 16, 16)
 	panel:MakePopup()
-	panel.Paint = function(_, width, height)
-		drawBox(width, height, backColor, greyColor)
-		surface.SetDrawColor(orangeColor)
-		surface.DrawRect(16, 14, width - 32, 20)
-		draw.SimpleText(title, "HealthStatusView3", width / 2, 24, backColor, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
-	end
 
 	return panel
 end
 
-local function createButton(parent, text, color)
+local function createButton(parent, text)
 	local button = parent:Add("DButton")
 	button:Dock(TOP)
 	button:DockMargin(0, 0, 0, 6)
 	button:SetTall(34)
 	button:SetFont("HealthStatusView3")
 	button:SetText(text)
-	button.Paint = function(this, w, h)
-		local bActive = this:IsEnabled() and this:IsHovered()
-
-		drawBox(w, h, bActive and color or rowColor, this:IsEnabled() and color or greyColor)
-		this:SetTextColor(bActive and backColor or this:IsEnabled() and whiteColor or greyColor)
-	end
 
 	return button
 end
@@ -92,7 +70,7 @@ net.Receive("ixInspectionOpen", function()
 	frame = createFrame(760, 680, L("inspectionTitle", IsValid(target) and target:Name() or "?"))
 	frame.buttons = {}
 
-	local close = createButton(frame, L("inspectionCancel"), greyColor)
+	local close = createButton(frame, L("inspectionCancel"))
 	close:Dock(BOTTOM)
 	close:DockMargin(0, 6, 0, 0)
 	close.DoClick = function()
@@ -114,7 +92,7 @@ net.Receive("ixInspectionOpen", function()
 	frame.verdicts = {}
 
 	for i in ipairs(PLUGIN.verdicts) do
-		local button = createButton(verdicts, L("personaVerdict" .. i), orangeColor)
+		local button = createButton(verdicts, L("personaVerdict" .. i))
 		button:Dock(LEFT)
 		button:DockMargin(0, 0, 6, 0)
 		button:SetEnabled(false) -- until something was answered
@@ -142,7 +120,7 @@ net.Receive("ixInspectionOpen", function()
 	createLabel(scroll, L("inspectionHelp"), greyColor)
 
 	for _, id in ipairs(questions) do
-		local button = createButton(scroll, PLUGIN.questions[id][1], orangeColor)
+		local button = createButton(scroll, PLUGIN.questions[id][1])
 		button.answer = createLabel(scroll, "", whiteColor)
 		button.answer:SetVisible(false)
 
@@ -204,12 +182,12 @@ net.Receive("ixInspectionQuestion", function()
 	end
 
 	for i, text in ipairs(options) do
-		createButton(questionFrame, text, orangeColor).DoClick = function()
+		createButton(questionFrame, text).DoClick = function()
 			answer(i)
 		end
 	end
 
-	createButton(questionFrame, L("inspectionRefuse"), greyColor).DoClick = function()
+	createButton(questionFrame, L("inspectionRefuse")).DoClick = function()
 		answer(0)
 	end
 
@@ -217,7 +195,7 @@ net.Receive("ixInspectionQuestion", function()
 	bar:Dock(BOTTOM)
 	bar:SetTall(8)
 	bar.Paint = function(_, w, h)
-		surface.SetDrawColor(orangeColor)
+		surface.SetDrawColor(ix.config.Get("color"))
 		surface.DrawRect(0, 0, w * math.Clamp((finish - CurTime()) / PLUGIN.inspectionTime, 0, 1), h)
 	end
 

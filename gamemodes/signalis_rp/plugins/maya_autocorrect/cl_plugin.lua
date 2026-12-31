@@ -385,8 +385,7 @@ local function DrawBarText(text, x, y, color)
 end
 
 function PANEL:Paint(width, height)
-	surface.SetDrawColor(0, 0, 0, 200)
-	surface.DrawRect(0, 0, width, height)
+	Schema.ui.DrawBox(0, 0, width, height, Schema.ui.black, Schema.ui.line, 0, 0.85)
 
 	surface.SetFont("ixChatFont")
 

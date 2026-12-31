@@ -37,6 +37,7 @@ function PLUGIN:FinishCalibration(operator, patient)
 
 	self:AddPersonaDegradation(patient, -ix.config.Get("calibrationAmount", 30), true)
 	patient:AddSanity(20)
+	hook.Run("ReplikaCalibrated", operator, patient)
 
 	patient:NotifyLocalized("calibrationDonePatient")
 	operator:NotifyLocalized("calibrationDone")

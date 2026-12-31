@@ -54,12 +54,11 @@ local function MakeColorButton(parent, default)
 	btn.Color = default or table.Copy(DEFAULT_ROW_COLOR)
 
 	btn.Paint = function(self, w, h)
-		surface.SetDrawColor(40, 40, 40, 255)
-		surface.DrawRect(0, 0, w, h)
+		local ui = Schema.ui
+
+		ui.DrawBox(0, 0, w, h, ui.black, self:IsHovered() and ui.white or ui.line, 0)
 		surface.SetDrawColor(self.Color)
 		surface.DrawRect(2, 2, w - 4, h - 4)
-		surface.SetDrawColor(0, 0, 0, 180)
-		surface.DrawOutlinedRect(0, 0, w, h)
 	end
 
 	btn.DoClick = function(self)

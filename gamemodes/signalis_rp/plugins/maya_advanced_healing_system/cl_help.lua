@@ -92,11 +92,7 @@ function PLUGIN:AddHealthHelpRow(container, hStatus)
     row:DockPadding(60, 6, 8, 6)
 
     row.Paint = function(panel, width, height)
-        surface.SetDrawColor(0, 0, 0, 66)
-        surface.DrawRect(0, 0, width, height)
-
-        surface.SetDrawColor(color)
-        surface.DrawRect(0, 0, 3, height)
+        Schema.ui.DrawRow(width, height, color)
 
         KAHS_DrawHealthStatusIcon(icon, 12, 8, 36, color)
     end
@@ -200,8 +196,7 @@ function PLUGIN:BuildHealthHelp(container)
     info:SetTall(info:GetTall() + 16)
 
     info.Paint = function(_, width, height)
-        surface.SetDrawColor(ColorAlpha(derma.GetColor("Info", info), 160))
-        surface.DrawRect(0, 0, width, height)
+        derma.SkinFunc("PaintNoticeBackground", info, width, height, derma.GetColor("Info", info))
     end
 
     -- what you have right now

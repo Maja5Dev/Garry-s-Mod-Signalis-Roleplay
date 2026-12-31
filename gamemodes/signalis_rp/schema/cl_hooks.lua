@@ -104,8 +104,7 @@ function Schema:PopulateHelpMenu(tabs)
 			info:SetTall(info:GetTall() + 16)
 
 			info.Paint = function(_, width, height)
-				surface.SetDrawColor(ColorAlpha(derma.GetColor("Error", info), 160))
-				surface.DrawRect(0, 0, width, height)
+				derma.SkinFunc("PaintNoticeBackground", info, width, height, derma.GetColor("Error", info))
 			end
 
 			return
@@ -121,8 +120,7 @@ function Schema:PopulateHelpMenu(tabs)
 			category:DockMargin(0, 0, 0, 8)
 			category:DockPadding(8, 8, 8, 8)
 			category.Paint = function(_, width, height)
-				surface.SetDrawColor(Color(0, 0, 0, 66))
-				surface.DrawRect(0, 0, width, height)
+				Schema.ui.DrawRow(width, height)
 			end
 
 			local categoryLabel = category:Add("DLabel")

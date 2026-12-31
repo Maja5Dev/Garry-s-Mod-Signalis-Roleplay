@@ -1642,6 +1642,28 @@ SH_KAHS_HEALTH_STATUSES = {
         serious = KAHS_SEMI_SERIOUS
     },
 
+    -- the corruption plugin moves its level
+    corruption = {
+        name = "Corruption",
+        category = "kahsCategoryMind",
+        description = "Something else is writing itself into the neural pattern, and the body follows. Below 50% it fades once the source is gone, from there on it only gets worse. Neural dampeners hold it back, a calibration pod can turn it around.",
+        symptom = "Rhythm in the Head",
+        symptom_description = "A steady beat behind your thoughts, and an itch under the shell.",
+        symptom_icon = "mood",
+        diagnose_level = 3,
+        icon = "eye",
+        progressive = true,
+        replika_only = true,
+        needs_config = "corruptionEnabled",
+        health_drop_by = false,
+        can_get_infected = false,
+        bleeds = false,
+        can_kill = false,
+        aim_sway = 1,
+        effects = {vignette = 0.4, sway = 1, warp = 0.35, tint = Color(160, 10, 20), tint_amount = 0.2, specks = Color(120, 10, 15), specks_amount = 0.5},
+        serious = KAHS_SEMI_SERIOUS
+    },
+
     -- raised and lowered by the panic plugin
     panic = {
         name = "Panic",

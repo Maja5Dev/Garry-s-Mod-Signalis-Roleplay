@@ -14,6 +14,7 @@ PLUGIN.categories = {
 		{id = "strong_medicine", name = "Painkillers and Stimulants", cost = 160, bRestricted = true, items = {{"morphine", 4}, {"methadone", 2}, {"adrenaline", 2}, {"autoinjector", 2}}},
 		{id = "medical_tools", name = "Medical Equipment", cost = 90, items = {{"syringe", 10}, {"diagnostic_kit", 1}, {"reagent_test_kit", 2}}},
 		{id = "stims", name = "Stims", cost = 170, bRestricted = true, items = {{"stim_replika", 3}, {"stim_gestalt", 3}}},
+		{id = "neural_dampeners", name = "Neural Dampeners", cost = 180, bRestricted = true, items = {{"neural_dampener", 2}}},
 		{id = "glassware", name = "Laboratory Glassware", cost = 50, items = {{"beaker", 4}, {"flask", 4}}},
 		{id = "medical_storage", name = "Medical Containers", cost = 70, items = {{"specimen_container", 1}, {"ampoule_box", 2}, {"sterile_tray", 2}}},
 		{id = "trauma", name = "Bleeding and Burn Care", cost = 130, items = {{"tourniquet", 4}, {"hemostatic", 3}, {"burn_ointment", 3}}},

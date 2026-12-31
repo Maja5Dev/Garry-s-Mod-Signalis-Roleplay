@@ -118,11 +118,9 @@ local function PlayHealthStatusSound(name)
     surface.PlaySound("kahs/" .. name .. ".wav")
 end
 
+-- the same boxes as in the other menus, see schema/cl_skin.lua
 local function DrawHealthStatusBox(x, y, w, h, color, outline)
-    surface.SetDrawColor(color)
-    surface.DrawRect(x, y, w, h)
-    surface.SetDrawColor(outline)
-    surface.DrawOutlinedRect(x, y, w, h, 2)
+    Schema.ui.DrawBox(x, y, w, h, color, outline, 6)
 end
 
 -- white title tag like the in-game menus
@@ -162,7 +160,7 @@ local function StyleHealthStatusScroller(scroller)
         surface.DrawRect(2, 0, w - 2, h)
     end
     bar.btnGrip.Paint = function(self, w, h)
-        surface.SetDrawColor(orangeColor)
+        surface.SetDrawColor(self.Hovered and ix.config.Get("color") or lineColor)
         surface.DrawRect(2, 0, w - 2, h)
     end
 end
@@ -219,7 +217,7 @@ local function OpenHealthStatusAddMenu(target, mode, healthStatuses)
 
     local menu = DermaMenu()
     menu.Paint = function(self, w, h)
-        DrawHealthStatusBox(0, 0, w, h, bgFrameColor, orangeColor)
+        DrawHealthStatusBox(0, 0, w, h, bgFrameColor, lineColor)
     end
 
     local statusList = roleplayStatuses
@@ -238,7 +236,7 @@ local function OpenHealthStatusAddMenu(target, mode, healthStatuses)
                     net.WriteEntity(target)
                 net.SendToServer()
             end)
-            StyleHealthStatusButton(option, orangeColor)
+            StyleHealthStatusButton(option, ix.config.Get("color"))
         end
     end
 
@@ -277,7 +275,7 @@ function OpenHealthStatusView(healthStatuses, target, silent)
         Derma_DrawBackgroundBlur(self, self.startTime)
         DrawHealthStatusBox(0, 0, w, h, bgFrameColor, lineColor)
 
-        surface.SetDrawColor(orangeColor)
+        surface.SetDrawColor(ix.config.Get("color"))
         surface.DrawRect(S(6), S(46), S(6), h - S(62))
         surface.DrawRect(w - S(12), S(46), S(6), h - S(62))
         surface.DrawRect(S(20), S(17), w - S(40), S(14))
@@ -299,7 +297,7 @@ function OpenHealthStatusView(healthStatuses, target, silent)
     HealthStatusFrame.close:DockMargin(0, S(6), 0, 0)
     HealthStatusFrame.close:SetTall(S(30))
     HealthStatusFrame.close:SetText(string.upper(L("close")))
-    StyleHealthStatusButton(HealthStatusFrame.close, orangeColor, "close")
+    StyleHealthStatusButton(HealthStatusFrame.close, ix.config.Get("color"), "close")
     HealthStatusFrame.close.DoClick = function()
         HealthStatusFrame:Close()
     end
@@ -543,7 +541,7 @@ function OpenHealthStatusView(healthStatuses, target, silent)
         local optionText = string.upper(v.name) .. (v.count > 1 and " x" .. v.count or "")
 
         treatmentOption.Paint = function(self, w, h)
-            DrawHealthStatusBox(0, 0, w, h, bgRowColor, orangeColor)
+            DrawHealthStatusBox(0, 0, w, h, bgRowColor, lineColor)
 
             draw.Text({
                 text = optionText,
@@ -560,7 +558,7 @@ function OpenHealthStatusView(healthStatuses, target, silent)
         treatButton:DockMargin(0, S(8), S(8), S(8))
         treatButton:SetWide(S(70))
         treatButton:SetText(string.upper(L("kahsUse")))
-        StyleHealthStatusButton(treatButton, orangeColor, "use")
+        StyleHealthStatusButton(treatButton, ix.config.Get("color"), "use")
         treatButton.DoClick = function(self)
             net.Start("kahs_heal")
                 net.WriteUInt(v.id, 32)

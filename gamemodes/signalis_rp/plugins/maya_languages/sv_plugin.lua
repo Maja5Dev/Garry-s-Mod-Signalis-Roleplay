@@ -202,8 +202,8 @@ function PLUGIN:SendLanguageMessage(speaker, mode, language, text, bAnonymous)
 	end
 
 	-- Run once with the plain chat type like Helix would, so things like the schema's voice lines still play and
-	-- replace the text. The language chat types sent below don't match those hooks.
-	text = hook.Run("PlayerMessageSend", speaker, mode, text, bAnonymous, receivers, rawText) or text
+	-- replace the text. The language chat types sent below don't match those hooks. The language is only passed here.
+	text = hook.Run("PlayerMessageSend", speaker, mode, text, bAnonymous, receivers, rawText, language) or text
 
 	local speakerFluency = speaker:GetCharacter():GetLanguageFluency(language.uniqueID) or 0
 

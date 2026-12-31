@@ -24,6 +24,13 @@ if CLIENT then
 		-- the console and events don't have a head
 		if !IsValid(client) then return end
 
+		-- The order of these hooks isn't fixed, without this the text above the head could still be the clear one.
+		local corruption = ix.plugin.Get("maya_corruption")
+
+		if corruption then
+			corruption:BreakUpSpeech(client, info)
+		end
+
 		-- Language lines are drawn like the plain chat type they were spoken as, so they get its color and range.
 		local languages = ix.plugin.Get("maya_languages")
 		local languageMode = languages and languages.chatModes[info.chatType]

@@ -235,6 +235,10 @@ function SKIN:PaintButton(panel, w, h)
 		setColor(WHITE)
 		surface.DrawRect(0, 0, w, h)
 
+		if !panel:GetTextColor() then
+			panel:SetTextColor(BLACK)
+		end
+
 		return
 	end
 
@@ -324,6 +328,17 @@ function SKIN:PaintMenuOption(panel, w, h)
 		setColor(ix.config.Get("color"))
 		surface.DrawRect(1, 0, w - 2, h)
 	end
+
+	-- on the right, Helix doesn't leave any space in front of the text
+	if panel:GetChecked() then
+		setColor(WHITE)
+		surface.DrawRect(w - 14, floor(h * 0.5) - 3, 6, 6)
+	end
+end
+
+function SKIN:PaintMenuSpacer(panel, w, h)
+	setColor(LINE)
+	surface.DrawRect(0, 0, w, h)
 end
 
 function SKIN:PaintPlaceholderPanel(panel, w, h, barWidth)
@@ -340,6 +355,314 @@ function SKIN:PaintPlaceholderPanel(panel, w, h, barWidth)
 	end
 end
 
+-- the standard controls of the game, their own textures are light grey and don't fit in any of these windows
+
+local HOVER = Color(160, 152, 152)
+
+-- arrows are made of lines, so they are as blocky as the cut corners
+local function drawArrow(x, y, size, direction, color)
+	setColor(color)
+
+	for i = 0, size - 1 do
+		local length = (size - i) * 2 - 1
+
+		if direction == "down" or direction == "up" then
+			drawRect(x - size + i + 1, y + (direction == "down" and i or -i), length, 1)
+		else
+			drawRect(x + (direction == "right" and i or -i), y - size + i + 1, 1, length)
+		end
+	end
+end
+
+-- the same box for everything you can type in, tick or open
+local function drawInput(x, y, w, h, bEnabled, bActive, bHovered)
+	ui.DrawBox(x, y, w, h, BLACK, bEnabled and (bActive and ix.config.Get("color") or bHovered and WHITE) or LINE, 0, bEnabled and 1 or 0.4)
+end
+
+SKIN.Colours.Button.Disabled = LINE
+
+-- "dark" labels are meant for light backgrounds, there are none left
+SKIN.Colours.Label.Dark = WHITE
+SKIN.Colours.Label.Bright = color_white
+SKIN.Colours.Label.Highlight = SKIN.Colours.Warning
+SKIN.Colours.TooltipText = WHITE
+
+SKIN.Colours.Tab.Active.Normal = BLACK
+SKIN.Colours.Tab.Active.Hover = BLACK
+SKIN.Colours.Tab.Active.Down = BLACK
+SKIN.Colours.Tab.Active.Disabled = BLACK
+SKIN.Colours.Tab.Inactive.Normal = HOVER
+SKIN.Colours.Tab.Inactive.Hover = WHITE
+SKIN.Colours.Tab.Inactive.Down = WHITE
+SKIN.Colours.Tab.Inactive.Disabled = LINE
+
+SKIN.Colours.Tree.Lines = LINE
+SKIN.Colours.Tree.Normal = WHITE
+SKIN.Colours.Tree.Hover = SKIN.Colours.Warning
+SKIN.Colours.Tree.Selected = color_white
+
+SKIN.Colours.Category.Header = BLACK
+SKIN.Colours.Category.Header_Closed = WHITE
+
+for _, key in ipairs({"Line", "LineAlt"}) do
+	local colors = SKIN.Colours.Category[key]
+
+	colors.Text = WHITE
+	colors.Text_Hover = color_white
+	colors.Text_Selected = color_white
+	colors.Text_Disabled = LINE
+end
+
+function SKIN:PaintTextEntry(panel, w, h)
+	local bBackground = panel.m_bBackground
+
+	if bBackground then
+		drawInput(0, 0, w, h, panel:IsEnabled(), panel:HasFocus(), panel.Hovered)
+	end
+
+	-- without a background it's drawn on something else, like the white rows of the property editor
+	local color = panel.m_colText or bBackground and WHITE or panel:GetTextColor()
+	local highlight = panel.m_colHighlight or ix.config.Get("color")
+	local cursor = panel.m_colCursor or color
+	local placeholder = panel:GetPlaceholderText()
+
+	if placeholder and placeholder:Trim() != "" and panel:GetText() == "" then
+		if placeholder:StartsWith("#") then
+			placeholder = placeholder:sub(2)
+		end
+
+		-- the only way to draw it where the real text would be, Garry's Mod does the same
+		panel:SetText(language.GetPhrase(placeholder))
+		panel:DrawTextEntryText(panel:GetPlaceholderColor(), highlight, cursor)
+		panel:SetText("")
+
+		return
+	end
+
+	panel:DrawTextEntryText(color, highlight, cursor)
+end
+
+function SKIN:PaintCheckBox(panel, w, h)
+	local bEnabled = panel:IsEnabled()
+
+	drawInput(0, 0, w, h, bEnabled, false, panel.Hovered)
+
+	if panel:GetChecked() then
+		setColor(bEnabled and ix.config.Get("color") or LINE)
+		drawRect(3, 3, w - 6, h - 6)
+	end
+end
+
+SKIN.PaintRadioButton = SKIN.PaintCheckBox
+
+function SKIN:PaintComboBox(panel, w, h)
+	local parent = panel:GetParent()
+
+	-- the rows of the settings already are boxes
+	if IsValid(parent) and parent.GetShowReset then return end
+
+	drawInput(0, 0, w, h, panel:IsEnabled(), panel:IsMenuOpen(), panel.Hovered)
+end
+
+function SKIN:PaintNumberUp(panel, w, h)
+	drawArrow(floor(w * 0.5), floor(h * 0.5) + 1, 3, "up", panel.Hovered and WHITE or LINE)
+end
+
+function SKIN:PaintNumberDown(panel, w, h)
+	drawArrow(floor(w * 0.5), floor(h * 0.5) - 1, 3, "down", panel.Hovered and WHITE or LINE)
+end
+
+function SKIN:PaintNumSlider(panel, w, h)
+	local y = floor(h * 0.5) - 1
+	local notches = panel:GetNotches()
+
+	setColor(LINE)
+	drawRect(8, y, w - 16, 2)
+
+	if notches and notches > 0 then
+		local space = math.max((w - 16) / notches, 4)
+
+		for x = 8, w - 8, space do
+			drawRect(x, y + 5, 1, 4)
+		end
+	end
+
+	setColor(panel:IsEnabled() and ix.config.Get("color") or LINE)
+	drawRect(8, y, (w - 16) * math.Clamp(panel:GetSlideX() or 0, 0, 1), 2)
+end
+
+function SKIN:PaintSliderKnob(panel, w, h)
+	local x = floor(w * 0.5) - 3
+
+	if !panel:IsEnabled() then
+		ui.DrawBox(x, 0, 7, h, BLACK, LINE, 0)
+	else
+		ui.DrawBox(x, 0, 7, h, (panel.Depressed or panel.Hovered) and ix.config.Get("color") or BLACK, WHITE, 0)
+	end
+end
+
+function SKIN:PaintProgress(panel, w, h)
+	ui.DrawBox(0, 0, w, h, BLACK, LINE, 0)
+
+	setColor(ix.config.Get("color"))
+	drawRect(2, 2, (w - 4) * math.Clamp(panel:GetFraction() or 0, 0, 1), h - 4)
+end
+
+function SKIN:PaintButtonLeft(panel, w, h)
+	if !panel.m_bBackground then return end
+
+	drawInput(0, 0, w, h, panel:IsEnabled(), panel.Depressed, panel.Hovered)
+	drawArrow(floor(w * 0.5) + 1, floor(h * 0.5), 4, "left", WHITE)
+end
+
+function SKIN:PaintButtonRight(panel, w, h)
+	if !panel.m_bBackground then return end
+
+	drawInput(0, 0, w, h, panel:IsEnabled(), panel.Depressed, panel.Hovered)
+	drawArrow(floor(w * 0.5) - 1, floor(h * 0.5), 4, "right", WHITE)
+end
+
+function SKIN:PaintListView(panel, w, h)
+	if !panel.m_bBackground then return end
+
+	ui.DrawBox(0, 0, w, h, BLACK, LINE, 0, 0.9)
+end
+
+function SKIN:PaintListBox(panel, w, h)
+	ui.DrawBox(0, 0, w, h, BLACK, LINE, 0, 0.9)
+end
+
+function SKIN:PaintListViewLine(panel, w, h)
+	if panel:IsSelected() or panel:IsLineSelected() then
+		setColor(ix.config.Get("color"), 0.7)
+	elseif panel.Hovered then
+		setColor(ix.config.Get("color"), 0.25)
+	elseif panel.m_bAlt then
+		setColor(BOX)
+	else
+		return
+	end
+
+	drawRect(1, 0, w - 2, h)
+end
+
+function SKIN:PaintSelection(panel, w, h)
+	setColor(ix.config.Get("color"), 0.7)
+	drawRect(0, 0, w, h)
+end
+
+function SKIN:PaintPropertySheet(panel, w, h)
+	local tab = panel:GetActiveTab()
+	-- the active tab reaches 8 pixels into the page
+	local offset = IsValid(tab) and tab:GetTall() - 8 or 0
+
+	ui.DrawBox(0, offset, w, h - offset, BLACK, LINE, 8, 0.9)
+end
+
+function SKIN:PaintTab(panel, w, h)
+	if panel:IsActive() then
+		return self:PaintActiveTab(panel, w, h)
+	end
+
+	ui.DrawBox(0, 0, w - 2, h, BLACK, panel.Hovered and WHITE or LINE, 0)
+end
+
+function SKIN:PaintActiveTab(panel, w, h)
+	setColor(ix.config.Get("color"))
+	drawRect(0, 0, w - 2, h - 8)
+end
+
+function SKIN:PaintTree(panel, w, h)
+	if !panel.m_bBackground then return end
+
+	ui.DrawBox(0, 0, w, h, BLACK, LINE, 0, 0.9)
+end
+
+function SKIN:PaintTreeNodeButton(panel, w, h)
+	if !panel.m_bSelected then return end
+
+	setColor(ix.config.Get("color"), 0.7)
+	drawRect(38, 0, panel:GetTextSize() + 6, h)
+end
+
+function SKIN:PaintExpandButton(panel, w, h)
+	ui.DrawBox(0, 0, w, h, BLACK, panel.Hovered and WHITE or LINE, 0)
+
+	local x, y = floor(w * 0.5), floor(h * 0.5)
+
+	setColor(WHITE)
+	drawRect(x - 2, y, 5, 1)
+
+	if !panel:GetExpanded() then
+		drawRect(x, y - 2, 1, 5)
+	end
+end
+
+function SKIN:PaintCategoryList(panel, w, h)
+	ui.DrawBox(0, 0, w, h, BLACK, LINE, 0, 0.9)
+end
+
+function SKIN:PaintCollapsibleCategory(panel, w, h)
+	local header = panel:GetHeaderHeight()
+
+	if h <= header then
+		ui.DrawBox(0, 0, w, h, BLACK, LINE, 0)
+
+		-- says that there's something in it
+		if !panel:GetExpanded() then
+			drawArrow(w - 12, floor(h * 0.5) - 1, 4, "down", WHITE)
+		end
+
+		return
+	end
+
+	ui.DrawBox(0, 0, w, h, BOX, LINE, 0, 0.9)
+	setColor(ix.config.Get("color"))
+	drawRect(0, 0, w, header)
+end
+
+function SKIN:PaintCategoryButton(panel, w, h)
+	if panel.Depressed or panel.m_bSelected then
+		setColor(ix.config.Get("color"), 0.7)
+	elseif panel.Hovered and panel:IsEnabled() then
+		setColor(ix.config.Get("color"), 0.25)
+	elseif panel.AltLine then
+		setColor(BLACK)
+	else
+		return
+	end
+
+	drawRect(0, 0, w, h)
+end
+
+-- a short text above a list, the colour says what kind of message it is
+function SKIN:PaintNoticeBackground(panel, w, h, color)
+	ui.DrawBox(0, 0, w, h, BLACK, LINE, 8, 0.85)
+	setColor(color or self.Colours.Info)
+	drawRect(0, 0, 3, h)
+end
+
+-- one entry of a list, the bar on the left is optional
+function ui.DrawRow(w, h, color, bHovered)
+	ui.DrawBox(0, 0, w, h, BLACK, bHovered and WHITE or LINE, 8, bHovered and 0.95 or 0.7)
+
+	if color then
+		setColor(color)
+		drawRect(0, 0, 3, h)
+	end
+end
+
+-- the titles of windows, their header always has the same height so the font doesn't scale
+local FRAME = vgui.GetControlTable("DFrame")
+
+FRAME.ixFrameInit = FRAME.ixFrameInit or FRAME.Init
+
+function FRAME:Init()
+	FRAME.ixFrameInit(self)
+
+	self.lblTitle:SetFont("ixSignalisFrame")
+end
+
 -- tooltips
 
 function SKIN:PaintTooltipBackground(panel, w, h)
@@ -347,6 +670,7 @@ function SKIN:PaintTooltipBackground(panel, w, h)
 end
 
 SKIN.PaintEntityInfoBackground = SKIN.PaintTooltipBackground
+SKIN.PaintTooltip = SKIN.PaintTooltipBackground
 
 function SKIN:PaintTooltipMinimalBackground(panel, w, h)
 	ui.DrawFill(0, 0, w, h, BLACK, 6, 0.75 * panel.fraction)
@@ -808,6 +1132,9 @@ function Schema:LoadFonts(font, genericFont)
 	createMenuFont("ixMenuButtonFontThick", getFace("uiFontMenuButtonThick"), 30, 700)
 	createMenuFont("ixMenuButtonLabelFont", getFace("uiFontMenuButtonLabel"), 28)
 	createMenuFont("ixMenuButtonHugeFont", getFace("uiFontMenuButtonHuge"), 72)
+
+	-- not scaled, the headers of normal windows are always 24 pixels high
+	surface.CreateFont("ixSignalisFrame", {font = font, size = 18, extended = true, weight = 600})
 
 	createMenuFont("ixSignalisTitle", font, 26, 600)
 	createMenuFont("ixSignalisTitleSmall", font, 18, 600)
