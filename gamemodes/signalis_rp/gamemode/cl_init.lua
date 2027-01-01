@@ -20,25 +20,22 @@ fontSettings.size = math.max(ScreenScaleH(18), 18)
 surface.CreateFont("SignalisDocumentsFontBig", fontSettings)
 
 -- Radio fonts
-fontSettings.size = 32
-surface.CreateFont("SignalisRadioFontToggle", fontSettings)
-
 fontSettings.size = 22
-surface.CreateFont("SignalisRadioReceiver", fontSettings)
+surface.CreateFont("SignalisRadioText", fontSettings)
+
+fontSettings.size = 32
+surface.CreateFont("SignalisRadioBig", fontSettings)
 
 fontSettings.size = 46
 surface.CreateFont("SignalisRadioFrequency", fontSettings)
 
-fontSettings.size = 54
-surface.CreateFont("SignalisRadioButtons", fontSettings)
-
-fontSettings.size = 28
-surface.CreateFont("SignalisRadioButtonsFast", fontSettings)
-
--- signapoke.ttf, the font files are found by the name inside of them
-fontSettings.font = "Pokémon DP Pro"
+-- pokemon-dp-pro-gmod.ttf, the font files are found by the name inside of them and the game can't load the one with an é
+fontSettings.font = "Pokemon DP Pro"
 fontSettings.size = 36
 surface.CreateFont("SignalisRadioTranscription", fontSettings)
 
 fontSettings.size = 28
 surface.CreateFont("SignalisRadioTranscriptionEmpty", fontSettings)
+
+-- The numbers above the frequency scale
+surface.CreateFont("SignalisRadioScale", {font = "Arial", size = 13, extended = true})

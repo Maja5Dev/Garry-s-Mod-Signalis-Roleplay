@@ -102,7 +102,8 @@ local function GetMouthInfo(client)
 		local group = client:FindBodygroupByName("Mouth")
 		local info = false
 
-		if (group > -1 and client:GetBodygroupCount(group) >= MOUTH_COUNT) then
+		-- faceless models have the bodygroup too, but their mouths are empty
+		if (!model:find("/noface/", 1, true) and group > -1 and client:GetBodygroupCount(group) >= MOUTH_COUNT) then
 			info = {group = group, mouths = MOUTHS_FEMALE}
 
 			for _, material in ipairs(client:GetMaterials()) do

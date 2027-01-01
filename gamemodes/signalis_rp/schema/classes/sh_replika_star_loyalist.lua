@@ -83,4 +83,5 @@ function CLASS:OnCharacterCreated(client, character)
 
 	inventory:Add("ration_k4", 1)
 	inventory:Add("baton", 1)
+	ix.class.GiveArmor(character, "armor_star")
 end

@@ -131,7 +131,7 @@ end
 -- Always uses the current character and level, nothing has to be sent to the client
 
 local ARC9_KNOCKBACK_WEAPONS = {
-	["arc9_uplp_signalis_nitrorifle"] = true
+	["arc9_sig_bw5"] = true
 }
 
 -- how long these take depends on other stats, slowing down only the animation would look wrong

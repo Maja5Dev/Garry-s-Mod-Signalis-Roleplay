@@ -1,7 +1,7 @@
 local PLUGIN = PLUGIN
 
 -- What a diskette without a program of its own opens: a file that anyone who has the diskette can read and rewrite.
-local PROGRAM = {name = "terminalProgramData"}
+local PROGRAM = {name = "terminalProgramData", icon = "data"}
 
 local MAX_TITLE = 40
 local MAX_TEXT = 2000

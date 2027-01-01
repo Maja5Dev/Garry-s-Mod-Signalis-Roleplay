@@ -10,7 +10,8 @@ ENT.machineKind = "boiler"
 ENT.powerDemand = 25
 ENT.phrase = "maintBoiler"
 ENT.modelConfig = "maintenanceBoilerModel"
-ENT.loopSound = "ambient/gas/steam_loop1.wav"
+ENT.loopSound = "eternalis/environment/ambience/loops/steam_pipes.wav"
+ENT.loopSoundVolume = 0.35
 
 ENT.Variables = {
 	{"Bool", "Enabled", true},

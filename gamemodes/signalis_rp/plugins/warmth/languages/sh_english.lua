@@ -6,5 +6,7 @@ LANGUAGE = {
 	warmthWarm = "Warm",
 	warmthChilly = "Chilly",
 	warmthCold = "Cold",
-	warmthFreezing = "Freezing"
+	warmthFreezing = "Freezing",
+	warmthTemperature = "%d °C",
+	warmthReason = "Your clothes are too thin for this cold"
 }

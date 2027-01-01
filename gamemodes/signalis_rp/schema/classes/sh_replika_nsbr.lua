@@ -119,4 +119,9 @@ function CLASS:OnCharacterCreated(client, character)
 		charId = character:GetID(),
 		issued = Schema:GetSignalisDate()
 	})
+
+	-- only the STAR frame has armor
+	if (character:GetModel() == "models/maya/star.mdl") then
+		ix.class.GiveArmor(character, "armor_star")
+	end
 end

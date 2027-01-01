@@ -82,4 +82,5 @@ function CLASS:OnCharacterCreated(client, character)
 	local inventory = character:GetInventory()
 
 	inventory:Add("ration_k4", 1)
+	ix.class.GiveArmor(character, "armor_lstr")
 end

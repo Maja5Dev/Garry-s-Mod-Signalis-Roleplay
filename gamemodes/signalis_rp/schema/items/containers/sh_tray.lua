@@ -25,7 +25,7 @@ function ITEM:OnEntityCreated(entity)
 	local food = {}
 
 	for _, item in pairs(inventory:GetItems()) do
-		food[#food + 1] = {item.uniqueID, item.gridX, item.gridY}
+		food[#food + 1] = {item.uniqueID, item.gridX, item.gridY, item:IsRotated()}
 	end
 
 	if (#food > 0) then
@@ -178,12 +178,13 @@ if (CLIENT) then
 
 			if (model) then
 				local x, y = info[2], info[3]
+				local slotsX, slotsY = foodItem:GetSize(info[4] == true)
 				local mins, maxs = model:GetModelBounds()
 				local size = maxs - mins
 				local sizeX, sizeY = math.max(size.x, 0.1), math.max(size.y, 0.1)
 
-				local spaceX = foodItem.width * surface.slotLength
-				local spaceY = foodItem.height * surface.slotWidth
+				local spaceX = slotsX * surface.slotLength
+				local spaceY = slotsY * surface.slotWidth
 
 				if (!surface.bAlongX) then
 					spaceX, spaceY = spaceY, spaceX
@@ -199,8 +200,8 @@ if (CLIENT) then
 				offset.z = mins.z * scale
 				offset:Rotate(angles)
 
-				local localX, localY = surface:ToLocal(x - 1 + foodItem.width * 0.5, y - 1 + foodItem.height * 0.5)
-				local height = surface:GetHeight(x, y, foodItem.width, foodItem.height)
+				local localX, localY = surface:ToLocal(x - 1 + slotsX * 0.5, y - 1 + slotsY * 0.5)
+				local height = surface:GetHeight(x, y, slotsX, slotsY)
 
 				layout[#layout + 1] = {
 					item = foodItem,

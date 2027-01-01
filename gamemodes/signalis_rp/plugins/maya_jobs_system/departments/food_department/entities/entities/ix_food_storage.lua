@@ -58,16 +58,16 @@ if (SERVER) then
 		self:SyncStock()
 	end
 
-	-- baseclass.Get instead of self.BaseClass, which would call itself forever from entities based on this one
+	-- self.BaseClass would call itself forever from entities based on this one, and baseclass.Get can be empty
 	function ENT:GetSavedValues()
-		local values = baseclass.Get("ix_power_base").GetSavedValues(self)
+		local values = scripted_ents.GetStored("ix_power_base").t.GetSavedValues(self)
 		values.stock = self.stock
 
 		return values
 	end
 
 	function ENT:LoadSavedValues(values)
-		baseclass.Get("ix_power_base").LoadSavedValues(self, values)
+		scripted_ents.GetStored("ix_power_base").t.LoadSavedValues(self, values)
 
 		-- Items may have been removed from the schema since
 		for uniqueID, info in pairs(values.stock or {}) do

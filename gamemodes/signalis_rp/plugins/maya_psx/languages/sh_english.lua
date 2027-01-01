@@ -1,0 +1,20 @@
+LANGUAGE = {
+	optPsxEnabled = "Enable PS1 rendering",
+	optdPsxEnabled = "Turns all of the PS1 effects below on or off. Replaces the normal pixelation while it's on.",
+	optPsxResolution = "PS1 resolution",
+	optdPsxResolution = "The height of the picture in pixels, the width follows your screen. The PS1 had 240.",
+	optPsxColors = "PS1 15-bit colors",
+	optdPsxColors = "Limits the amount of colors.",
+	optPsxDither = "PS1 dithering",
+	optdPsxDither = "Hides the steps between the colors with a pattern of pixels.",
+	optPsxAnimations = "PS1 choppy animations",
+	optdPsxAnimations = "Characters and objects move at 24 frames per second, your own FPS stays the same.",
+	optPsxBoneSnapping = "PS1 wobbly models",
+	optdPsxBoneSnapping = "Models snap to the pixels of a PS1 screen when they or you move.",
+	optPsxLowModels = "PS1 low detail models",
+	optdPsxLowModels = "Always uses the low detail version of models that have one.",
+	optPsxFilterTextures = "PS1 smooth textures",
+	optdPsxFilterTextures = "Textures have hard pixels when this is off. Also changes the images in menus.",
+	optPsxFilterLightmaps = "PS1 smooth lighting",
+	optdPsxFilterLightmaps = "Light and shadows of the map have hard pixels when this is off."
+}

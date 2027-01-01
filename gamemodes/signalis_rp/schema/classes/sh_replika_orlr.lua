@@ -93,4 +93,5 @@ function CLASS:OnCharacterCreated(client, character)
 		charId = character:GetID(),
 		issued = Schema:GetSignalisDate()
 	})
+	ix.class.GiveArmor(character, "armor_replika")
 end

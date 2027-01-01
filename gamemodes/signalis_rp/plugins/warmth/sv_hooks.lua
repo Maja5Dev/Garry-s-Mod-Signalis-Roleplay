@@ -1,4 +1,10 @@
 
+local PLUGIN = PLUGIN
+
+local CHILLED_WARMTH = 50 -- below this they shiver
+local FREEZING_WARMTH = 25 -- below this they slowly lose health, both are statuses of the advanced healing system
+local FULL_LOSS_DEGREES = 40 -- how much too cold it has to be to lose warmth at the speed of warmthLossTime
+
 function PLUGIN:SetupTimer(client, character)
 	local steamID = client:SteamID64()
 
@@ -49,26 +55,51 @@ function PLUGIN:PlayerDeath(client)
 	end
 end
 
-function PLUGIN:WarmthTick(client, character, delta)
-	if (!client:Alive() or
-		client:GetMoveType() == MOVETYPE_NOCLIP or
-		hook.Run("ShouldTickWarmth", client) == false or
-		self:GetTemperature() > ix.config.Get("warmthMinTemp", 5)) then
+-- How fast they get colder, negative when they warm up
+function PLUGIN:GetLossScale(client)
+	if (self:PlayerIsInside(client)) then
+		-- the heating of the facility is broken, see the maintenance department
+		return client.ixFacilityCold and 0 or -ix.config.Get("warmthRecoverScale", 2)
+	end
+
+	local tooCold = ix.config.Get("warmthMinTemp", 10) - self:GetInsulation(client) - self:GetTemperature()
+
+	if (tooCold <= 0) then
+		return -ix.config.Get("warmthRecoverScale", 2)
+	end
+
+	return math.min(tooCold / FULL_LOSS_DEGREES, 2)
+end
+
+-- Does nothing while the healing system is turned off
+function PLUGIN:GiveColdStatus(client, warmth, bLosing, delta)
+	if (warmth >= CHILLED_WARMTH or !client.GiveHealthStatus or !ix.config.Get("AdvancedHealingSystemEnabled", true)) then
 		return
 	end
 
-	local scale = 1
+	-- freezing takes health, so it stops as soon as they're somewhere warm
+	local status = bLosing and warmth < FREEZING_WARMTH and "freezing" or "chilled"
 
-	if (self:PlayerIsInside(client)) then
-		scale = -ix.config.Get("warmthRecoverScale", 0.5)
+	-- a bit longer than a tick, so it doesn't go away in between
+	client:GiveHealthStatus(status, delta + 3, nil, nil, {"warmthReason"})
+end
+
+function PLUGIN:WarmthTick(client, character, delta)
+	-- sitting in a vehicle counts as noclip too
+	if (!client:Alive() or
+		(client:GetMoveType() == MOVETYPE_NOCLIP and !client:InVehicle()) or
+		hook.Run("ShouldTickWarmth", client) == false) then
+		return
 	end
+
+	local scale = self:GetLossScale(client)
 
 	-- check to see if the player is near any warmth-generating entities
 	local entities = ents.FindInSphere(client:GetPos(), self.warmthEntityDistance)
 
 	for _, v in ipairs(entities) do
 		if (self.warmthEntities[v:GetClass()]) then
-			scale = -ix.config.Get("warmthFireScale", 2)
+			scale = -ix.config.Get("warmthFireScale", 4)
 			break
 		end
 	end
@@ -77,18 +108,25 @@ function PLUGIN:WarmthTick(client, character, delta)
 	local health = client:Health()
 	local warmth = character:GetWarmth()
 	-- the config is in minutes, delta in seconds
-	local loss = 100 * delta / (ix.config.Get("warmthLossTime", 5) * 60)
+	local loss = 100 * delta / (ix.config.Get("warmthLossTime", 10) * 60)
 	local newWarmth = math.Clamp(warmth - scale * loss, 0, 100)
 
-	character:SetWarmth(newWarmth)
+	if (newWarmth != warmth) then
+		character:SetWarmth(newWarmth)
+	end
 
-	if (newWarmth == 0) then
-		local damage = ix.config.Get("warmthDamage", 2)
+	self:GiveColdStatus(client, newWarmth, scale > 0, delta)
+
+	-- staff made them immune with /CharHealthImmunity
+	if (client.KAHS_IsImmune and client:KAHS_IsImmune()) then return end
+
+	if (newWarmth == 0 and scale > 0) then
+		local damage = ix.config.Get("warmthDamage", 1)
 
 		if (damage > 0 and health > 5) then
 			-- damage the player if we've ran out of warmth
 			client:SetHealth(math.max(5, client:Health() - damage))
-		elseif (newWarmth == 0 and ix.config.Get("warmthKill", false)) then
+		elseif (ix.config.Get("warmthKill", false)) then
 			-- the healing system can down them instead
 			if (client.KAHS_DownInsteadOfKill and client:KAHS_DownInsteadOfKill()) then
 				return

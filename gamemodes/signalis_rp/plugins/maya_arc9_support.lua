@@ -2,13 +2,13 @@ local PLUGIN = PLUGIN
 
 PLUGIN.name = "ARC9 Support"
 PLUGIN.author = "Maya"
-PLUGIN.description = "Hides crosshairs, and puts the settings of ARC9 weapons into the config and options menus."
+PLUGIN.description = "Hides crosshairs except for a dot in third person, and puts the settings of ARC9 weapons into the config and options menus."
 
 local CATEGORY = "ARC9 Weapons"
 
 ix.lang.AddTable("english", {
 	optCrosshair = "Show crosshairs",
-	optdCrosshair = "Shows a crosshair for weapons and hands.",
+	optdCrosshair = "Shows a dot where ARC9 weapons aim in third person, and the crosshairs of other weapons and hands if the server allows them.",
 	optArc9AimBlur = "Blur while aiming",
 	optdArc9AimBlur = "Blurs the weapon while you aim down its sights.",
 	optArc9ScopeBlur = "Blur around scopes",
@@ -35,16 +35,13 @@ ix.lang.AddTable("english", {
 	optdArc9Hands = "Moves the hands of other players to where they hold their weapon. Turn it off for more FPS."
 })
 
--- not only for ARC9, Helix draws all crosshairs
-ix.config.Add("crosshairs", false, "Whether players can see crosshairs. Without them there are none for any weapon, and no dot for the hands.", nil, {
+-- for everything else that Helix draws crosshairs for, ARC9 weapons only have their dot in third person
+ix.config.Add("crosshairs", false, "Whether players can see crosshairs for the hands and weapons that aren't from ARC9. ARC9 weapons always have a dot, but only in third person.", nil, {
 	category = CATEGORY
 })
 
 ix.option.Add("crosshair", ix.type.bool, true, {
-	category = CATEGORY,
-	hidden = function()
-		return !ix.config.Get("crosshairs", false)
-	end
+	category = CATEGORY
 })
 
 -- convar: the ARC9 setting without arc9_
@@ -231,13 +228,51 @@ function PLUGIN:InitPostEntity()
 	end)
 end
 
-function PLUGIN:ShouldDrawCrosshair()
+function PLUGIN:ShouldDrawCrosshair(client, weapon)
 	-- the area editor needs it
 	if (ix.area and ix.area.bEditing) then return end
+
+	-- they get the dot below instead
+	if (IsValid(weapon) and weapon.ARC9) then
+		return false
+	end
 
 	if (!ix.config.Get("crosshairs", false) or !ix.option.Get("crosshair", true)) then
 		return false
 	end
+end
+
+local DOT_SIZE = 4
+
+function PLUGIN:HUDPaint()
+	if (!ix.option.Get("crosshair", true)) then return end
+
+	local client = LocalPlayer()
+	local weapon = client:GetActiveWeapon()
+
+	if (!IsValid(weapon) or !weapon.ARC9 or weapon:GetCustomize()) then return end
+	-- only in third person, and a lowered weapon doesn't point to where the camera looks
+	if (!client:CanOverrideView() or client:GetViewEntity() != client or !client:IsWepRaised()) then return end
+
+	-- where the bullet goes, which isn't always the middle of the screen
+	local position, angles = weapon:GetShootPos()
+	local screen = util.TraceLine({
+		start = position,
+		endpos = position + angles:Forward() * 9000,
+		mask = MASK_SHOT,
+		filter = client
+	}).HitPos:ToScreen()
+
+	if (!screen.visible) then return end
+
+	local x = math.Round(screen.x - DOT_SIZE / 2)
+	local y = math.Round(screen.y - DOT_SIZE / 2)
+
+	surface.SetDrawColor(0, 0, 0, 120)
+	surface.DrawRect(x - 1, y - 1, DOT_SIZE + 2, DOT_SIZE + 2)
+
+	surface.SetDrawColor(255, 255, 255, 200)
+	surface.DrawRect(x, y, DOT_SIZE, DOT_SIZE)
 end
 
 -- ARC9 has its own ammo counter

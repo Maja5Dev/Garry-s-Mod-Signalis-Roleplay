@@ -22,7 +22,6 @@ if (SERVER) then
 	local REFRESHED_TIME = 900
 	local COLD_DELAY = 20
 	local SWITCH_SOUND = "buttons/lever1.wav"
-	local WATER_SOUND = "ambient/water/leak_1.wav"
 
 	function ENT:Use(activator)
 		if (!activator:IsPlayer() or (self.nextUse or 0) > CurTime()) then return end
@@ -40,6 +39,8 @@ if (SERVER) then
 	end
 
 	function ENT:Wash(client, plugin)
+		hook.Run("PlayerShowered", client)
+
 		if (plugin:IsWaterCold()) then
 			if ((client.ixNextColdShower or 0) < CurTime()) then
 				client.ixNextColdShower = CurTime() + COLD_DELAY
@@ -74,16 +75,6 @@ if (SERVER) then
 			self:SetRunning(false)
 		end
 
-		if (self:GetRunning() != (self.loop != nil)) then
-			if (self.loop) then
-				self.loop:Stop()
-				self.loop = nil
-			else
-				self.loop = CreateSound(self, WATER_SOUND)
-				self.loop:Play()
-			end
-		end
-
 		if (self:GetRunning()) then
 			local position = self:WorldSpaceCenter()
 
@@ -101,17 +92,14 @@ if (SERVER) then
 
 		return true
 	end
-
-	function ENT:OnRemove()
-		if (self.loop) then
-			self.loop:Stop()
-		end
-	end
 else
+	local WATER_SOUND = "ambient/water/leak_1.wav"
 	local DROPS = 6
 	local DRAW_DISTANCE = 1200 * 1200
 
 	function ENT:Think()
+		self:UpdateLoop(self:GetRunning() and WATER_SOUND or nil, 75)
+
 		if (!self:GetRunning() or (self.nextDrops or 0) > CurTime()
 		or EyePos():DistToSqr(self:GetPos()) > DRAW_DISTANCE) then return end
 

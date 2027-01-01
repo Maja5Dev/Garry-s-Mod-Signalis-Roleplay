@@ -36,12 +36,68 @@ PLUGIN.batteryDischarge = 150
 PLUGIN.batteryCharge = 50
 PLUGIN.batteryMinCondition = 20 -- a battery array in a worse state than this doesn't work
 
+-- The next one starts when the last one ends, so the length has to fit the file
+PLUGIN.alarmSounds = {
+	{path = "eternalis/environment/alarms/alarm_klaxon.wav", length = 4},
+	{path = "eternalis/environment/alarms/alarm_siren.wav", length = 5},
+	{path = "eternalis/environment/alarms/alarm_pulse.wav", length = 2.4}
+}
+
+PLUGIN.reactorAlarm = {path = "eternalis/environment/alarms/reactor_alarm.wav", length = 5.5} -- the rest is only echo
+
+PLUGIN.gasInlets = 4 -- how many tanks a gas reactor can be fed by
+PLUGIN.hoseLength = 200
+PLUGIN.gasAlarmBuildup = 60 -- percent of unburnt gas in the gas reactor
+
+PLUGIN.storageModel = "models/signalis_rp/gas_storage.mdl"
+
+-- Props with these models turn into working gas tanks when staff spawn them
+PLUGIN.gasModels = {
+	["models/signalis_rp/gas_tank.mdl"] = true,
+	["models/signalis_rp/gas_can.mdl"] = true,
+	["models/signalis_rp/gasmix.mdl"] = true,
+	[PLUGIN.storageModel] = true,
+	["models/props_c17/canister01a.mdl"] = true,
+	["models/props_c17/canister02a.mdl"] = true,
+	["models/props_c17/canister_propane01a.mdl"] = true,
+	["models/props_junk/propane_tank001a.mdl"] = true
+}
+
 PLUGIN.useDistance = 128
 PLUGIN.maxWirePoints = 24
 PLUGIN.maxMessageLength = 300
 
 function PLUGIN:UnitsToMetres(units)
 	return units * 0.01905
+end
+
+-- How much of the possible heat and power the reactor makes, from 0 to 1. Used up rods react less, so the control rods
+-- have to be moved out as the fuel gets old.
+function PLUGIN:GetReactivity(reactor)
+	if (!reactor.enabled) then
+		return 0
+	end
+
+	local fuel = 0
+
+	for i = 1, self.rodSlots do
+		if (reactor.fuel[i] > 0) then
+			fuel = fuel + 0.6 + 0.4 * reactor.fuel[i] / 100
+		end
+	end
+
+	return fuel / self.rodSlots * (1 - reactor.controlRods / 100)
+end
+
+-- The same for the gas reactor. It burns best when both valves are opened equally far.
+function PLUGIN:GetGasReaction(gas, air)
+	return gas / 100 * math.Clamp(1 - math.abs(gas - air) / 60, 0, 1)
+end
+
+function PLUGIN:CanPlayerHoldObject(client, entity)
+	if (entity.bGasTank and entity.bMovable) then
+		return true
+	end
 end
 
 -- Machines can use this to find out if they have electricity: ix.plugin.Get("electrical_department"):IsPowered(entity)
@@ -105,13 +161,43 @@ ix.config.Add("electricalRequireJob", true, "Whether only the electrical departm
 	category = "Electrical Department"
 })
 
-ix.config.Add("electricalMinWorkers", 1, "Nothing breaks and no fuel is used while fewer electrical workers than this are online.", nil, {
+ix.config.Add("electricalMinWorkers", 1, "Nothing breaks while fewer electrical workers than this are online. No fuel is used either, but staff count as workers for that.", nil, {
 	data = {min = 0, max = 20},
 	category = "Electrical Department"
 })
 
 ix.config.Add("electricalReactorOutput", 500, "The highest output of a reactor in kilowatts.", nil, {
 	data = {min = 50, max = 5000},
+	category = "Electrical Department"
+})
+
+ix.config.Add("electricalMeltdownTime", 20, "A reactor that overheats again within this many minutes explodes. 0 turns it off.", nil, {
+	data = {min = 0, max = 240},
+	category = "Electrical Department"
+})
+
+ix.config.Add("electricalReactorHealth", 2000, "How much damage from weapons a reactor takes before it explodes. 0 makes it indestructible.", nil, {
+	data = {min = 0, max = 20000},
+	category = "Electrical Department"
+})
+
+ix.config.Add("electricalGasReactorOutput", 300, "The highest output of a gas reactor in kilowatts.", nil, {
+	data = {min = 50, max = 5000},
+	category = "Electrical Department"
+})
+
+ix.config.Add("electricalGasBottleTime", 45, "How many minutes a gas bottle lasts with the gas valve fully open. Storage tanks hold ten bottles.", nil, {
+	data = {min = 1, max = 1440},
+	category = "Electrical Department"
+})
+
+ix.config.Add("electricalGasTankHealth", 80, "How much damage from weapons and fire a gas bottle takes before it explodes, storage tanks take five times as much. 0 makes them indestructible.", nil, {
+	data = {min = 0, max = 5000},
+	category = "Electrical Department"
+})
+
+ix.config.Add("electricalGasExplosion", 100, "How strong the explosions of gas tanks are, in percent.", nil, {
+	data = {min = 10, max = 300},
 	category = "Electrical Department"
 })
 
@@ -153,9 +239,13 @@ ix.config.Add("electricalWireMaxLength", 60, "The longest a single wire can be, 
 -- Models are only used for newly spawned entities.
 for key, info in pairs({
 	electricalReactorModel = {"models/signalis_rp/reactor.mdl", "reactors"},
+	electricalGasReactorModel = {"models/signalis_rp/gas_reactor.mdl", "gas reactors"},
+	electricalGasTankModel = {"models/signalis_rp/gas_tank.mdl", "gas bottles"},
+	electricalGasStorageModel = {PLUGIN.storageModel, "gas storage tanks"},
 	electricalBatteryModel = {"models/signalis_rp/battery_array.mdl", "battery arrays"},
 	electricalJunctionModel = {"models/signalis_rp/junction_box.mdl", "junction boxes"},
 	electricalLampModel = {"models/signalis_rp/cage_lamp.mdl", "wired lamps"},
+	electricalAlarmModel = {"models/signalis_rp/alarm.mdl", "alarms"},
 	electricalTerminalModel = {"models/pult/sig_pult.mdl", "communication terminals"}
 }) do
 	ix.config.Add(key, info[1], "The model of newly spawned " .. info[2] .. ".", nil, {
@@ -167,8 +257,10 @@ ix.util.Include("sv_simulation.lua")
 ix.util.Include("sv_plugin.lua")
 ix.util.Include("sv_wires.lua")
 ix.util.Include("sv_actions.lua")
+ix.util.Include("sv_gas.lua")
 ix.util.Include("sv_terminals.lua")
 ix.util.Include("cl_effects.lua")
 ix.util.Include("cl_wires.lua")
 ix.util.Include("cl_panels.lua")
+ix.util.Include("cl_gas.lua")
 ix.util.Include("cl_terminals.lua")

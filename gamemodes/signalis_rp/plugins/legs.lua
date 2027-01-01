@@ -193,6 +193,7 @@ if (CLIENT) then
 
 			self.RenderColor = LocalPlayer():GetColor()
 
+			local hygiene = ix.plugin.Get("maya_hygiene")
 			local bEnabled = render.EnableClipping(true)
 				render.PushCustomClipPlane(self.ClipVector, self.ClipVector:Dot(EyePos()))
 					render.SetColorModulation(self.RenderColor.r / 255, self.RenderColor.g / 255, self.RenderColor.b / 255)
@@ -200,7 +201,9 @@ if (CLIENT) then
 								self.LegEnt:SetRenderOrigin(self.RenderPos)
 								self.LegEnt:SetRenderAngles(self.RenderAngle)
 								self.LegEnt:SetupBones()
+								hygiene:StartDirt(LocalPlayer(), self.LegEnt)
 								self.LegEnt:DrawModel()
+								hygiene:EndDirt()
 								self.LegEnt:SetRenderOrigin()
 								self.LegEnt:SetRenderAngles()
 						render.SetBlend(1)

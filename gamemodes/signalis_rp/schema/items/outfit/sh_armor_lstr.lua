@@ -5,21 +5,22 @@ ITEM.category = "Clothing"
 ITEM.model = "models/eternalis/items/equipment/lstr_armor.mdl"
 ITEM.outfitCategory = "body"
 
-ITEM.bodyGroups = {
-	["armor"] = 1
-}
-ITEM.bodyGroupsUnequipped = {
-	["armor"] = 0
-}
+ITEM.bodyGroups = ix.class.GetArmorEquipped
+ITEM.bodyGroupsUnequipped = ix.class.GetArmorUnequipped
 
 ITEM.weight = 4
 
 ITEM.width = 2
 ITEM.height = 2
 
+local CLASSES = {
+	replika_lstr = true,
+	replika_lstr_alf = true
+}
+
 function ITEM:CanEquipOutfit(client)
     local character = client:GetCharacter()
-    if character and character.vars.class == "replika_lstr" then
+    if character and CLASSES[character.vars.class] then
         return true
     end
 

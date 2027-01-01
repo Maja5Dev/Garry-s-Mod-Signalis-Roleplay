@@ -12,8 +12,9 @@ ENT.modelConfig = "maintenanceSinkModel"
 if (SERVER) then
 	local DRINK_TIME = 3
 	local THIRST = -30 -- the same as a bottle of water
-	local TAP_SOUND = "ambient/water/drip2.wav"
-	local DRINK_SOUND = "npc/barnacle/barnacle_gulp2.wav"
+	local TAP_SOUND = "ambient/water/water_run1.wav"
+	-- four gulps, as long as it takes to drink. barnacle_gulp2.wav is replaced with a can being opened
+	local DRINK_SOUND = "foodsounds/drinking2.wav"
 
 	local function CanDrink(client)
 		if (!ix.plugin.Get("maintenance_department"):HasWater()) then
@@ -31,16 +32,23 @@ if (SERVER) then
 	end
 
 	function ENT:Use(activator)
-		if (!activator:IsPlayer() or !activator:GetCharacter()) then return end
+		if (!activator:IsPlayer() or !activator:GetCharacter() or (self.nextUse or 0) > CurTime()) then return end
+		if (!CanDrink(activator)) then return end
 
+		self.nextUse = CurTime() + DRINK_TIME
 		self:EmitSound(TAP_SOUND, 60)
+		activator:EmitSound(DRINK_SOUND, 60)
+
+		timer.Simple(DRINK_TIME, function()
+			if (IsValid(self)) then
+				self:StopSound(TAP_SOUND)
+			end
+		end)
 
 		ix.plugin.Get("electrical_department").DoTimed(activator, self, "maintActionDrink", DRINK_TIME, function()
 			return CanDrink(activator)
 		end, function()
 			local plugin = ix.plugin.Get("maintenance_department")
-
-			activator:EmitSound(DRINK_SOUND, 60)
 
 			if (ix.config.Get("hungerThirstSystemEnabled", true)) then
 				activator:AddThirst(THIRST)
@@ -50,6 +58,10 @@ if (SERVER) then
 				plugin:ChillWithWater(activator)
 			end
 		end, true)
+	end
+
+	function ENT:OnRemove()
+		self:StopSound(TAP_SOUND)
 	end
 else
 	function ENT:GetStatus()

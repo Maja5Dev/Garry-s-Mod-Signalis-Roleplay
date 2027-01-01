@@ -104,15 +104,19 @@ function PANEL:AddLine(elements, bShouldScroll)
 		buffer[#buffer + 1] = ">"
 	end
 	
-	local phrases = elements[#elements]
-	local phraseTable = phrases:split(': "')
-	
-	phraseTable[1] = phraseTable[1] .. ": "
-	phraseTable[2] = '"' .. phraseTable[2]
-	--PrintTable(phraseTable)
-	elements[#elements] = phraseTable[1]
-	elements[#elements + 1] = elements[#elements - 1]
-	elements[#elements + 1] = phraseTable[2]
+	-- what is said is its own element, so yelling and whispering only change the size of that part
+	-- not every kind of radio has a colon before the quote
+	local phrase = elements[#elements]
+	local _, quote = phrase:find(': "', 1, true)
+	quote = quote or phrase:find('"', 1, true)
+
+	if (quote) then
+		local color = elements[#elements - 1]
+
+		elements[#elements] = phrase:sub(1, quote - 1)
+		elements[#elements + 1] = color
+		elements[#elements + 1] = phrase:sub(quote)
+	end
 
 	--local ct = 0
 	for _, v in ipairs(elements) do

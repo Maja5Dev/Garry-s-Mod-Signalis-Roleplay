@@ -165,8 +165,18 @@ hook.Add("HUDDrawTargetID", "AdvancedHealingSystem_HUDDrawTargetID", function()
     end
 end)
 
--- whether they accept being downed, only sent if the server lets them choose
-net.Receive("kahs_downed_choice", function(len)
+-- someone could get them up or finish them off before they answer
+local function downedQuery(text, ...)
+    local query = Derma_Query(text, L("kahsDownedChoiceTitle"), ...)
+
+    query.Think = function(self)
+        if !LocalPlayer():Alive() or !LocalPlayer():GetNetVar("kahsDowned") then
+            self:Remove()
+        end
+    end
+end
+
+local function openDownedChoice()
     local function answer(choice)
         return function()
             net.Start("kahs_downed_choice")
@@ -187,15 +197,22 @@ net.Receive("kahs_downed_choice", function(len)
         table.insert(options, answer(KAHS_DOWNED_IGNORE))
     end
 
-    local query = Derma_Query(L("kahsDownedChoice"), L("kahsDownedChoiceTitle"), unpack(options))
-
-    -- someone could get them up or finish them off before they answer
-    query.Think = function(self)
-        if !LocalPlayer():Alive() or !LocalPlayer():GetNetVar("kahsDowned") then
-            self:Remove()
-        end
+    -- there's no way back from this one, so ask again
+    if ix.config.Get("AdvancedHealingSystemDownedPK", true) then
+        table.insert(options, L("kahsDownedPK"))
+        table.insert(options, function()
+            downedQuery(L("kahsDownedPKConfirm"),
+                L("kahsDownedPKYes"), answer(KAHS_DOWNED_PK),
+                L("kahsDownedPKNo"), openDownedChoice
+            )
+        end)
     end
-end)
+
+    downedQuery(L("kahsDownedChoice"), unpack(options))
+end
+
+-- whether they accept being downed, only sent if the server lets them choose
+net.Receive("kahs_downed_choice", openDownedChoice)
 
 -- tells you why you can't move and how long it lasts
 hook.Add("HUDPaint", "KAHS_DownedHUD", function()

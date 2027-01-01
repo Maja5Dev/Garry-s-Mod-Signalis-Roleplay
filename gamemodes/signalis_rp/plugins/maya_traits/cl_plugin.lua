@@ -82,13 +82,16 @@ function PANEL:AddColumn(title, color)
 end
 
 -- picks go straight into payload.traits, which is sent when the character gets created
-function PANEL:Setup(class, payload)
+-- bEditor shows every trait, points don't matter there
+function PANEL:Setup(class, payload, bEditor)
 	self.payload = payload
+	self.hint = bEditor and "traitsEditHint" or "traitsHint"
+	self.points:SetVisible(!bEditor)
 
 	local traits = {}
 
 	for traitID in pairs(SH_TRAITS) do
-		if PLUGIN:CanTakeTrait(traitID, class) then
+		if bEditor or PLUGIN:CanTakeTrait(traitID, class) then
 			traits[#traits + 1] = traitID
 		end
 	end
@@ -146,7 +149,7 @@ function PANEL:AddTrait(traitID)
 	end
 
 	button.OnCursorExited = function()
-		self.info:SetText(L("traitsHint"))
+		self.info:SetText(L(self.hint))
 	end
 end
 
@@ -188,10 +191,44 @@ function PANEL:Refresh()
 	self.points:SetTextColor(points < 0 and COLOR_NEGATIVE or color_white)
 	self.points:SizeToContents()
 
-	self.info:SetText(L("traitsHint"))
+	self.info:SetText(L(self.hint))
 end
 
 vgui.Register("ixTraitPicker", PANEL, "EditablePanel")
+
+net.Receive("ixTraitEditor", function()
+	local name, traits = net.ReadString(), net.ReadTable(true)
+
+	if IsValid(PLUGIN.editor) then
+		PLUGIN.editor:Remove()
+	end
+
+	local frame = vgui.Create("DFrame")
+	frame:SetTitle(L("traitsEditTitle", name))
+	frame:SetSize(math.min(ScrW() * 0.8, 900), math.min(ScrH() * 0.8, 700))
+	frame:Center()
+	frame:MakePopup()
+	PLUGIN.editor = frame
+
+	local payload = {traits = traits}
+
+	local save = frame:Add("DButton")
+	save:Dock(BOTTOM)
+	save:SetTall(32)
+	save:SetText("Save")
+	save.DoClick = function()
+		net.Start("ixTraitEditor")
+			net.WriteTable(payload.traits, true)
+		net.SendToServer()
+
+		frame:Remove()
+	end
+
+	local picker = frame:Add("ixTraitPicker")
+	picker:Dock(FILL)
+	picker:DockMargin(0, 0, 0, 8)
+	picker:Setup(nil, payload, true)
+end)
 
 -- your own traits in the "you" tab
 function PLUGIN:CreateCharacterInfoCategory(panel)

@@ -63,7 +63,7 @@ for _, name in ipairs(KAHS_ICONS) do
 end
 
 -- mind related icons get the calmer colour
-local mindIcons = {mood = true, eye = true}
+local mindIcons = {mood = true, eye = true, rhythm = true}
 
 local roleplayStatuses = {"depression", "sadness"}
 
@@ -254,9 +254,8 @@ local function PaintHealthStatusFrame(w, h, title)
     surface.SetDrawColor(ix.config.Get("color"))
     surface.DrawRect(S(6), S(46), S(6), h - S(62))
     surface.DrawRect(w - S(12), S(46), S(6), h - S(62))
-    surface.DrawRect(S(20), S(17), w - S(40), S(14))
 
-    DrawHealthStatusTag(string.upper(L(title)), w / 2 - S(80), S(14), S(160), whiteColor)
+    Schema.ui.DrawHeader(w, S(36), L(title), ix.config.Get("color"))
 end
 
 -- scanlines on top of everything

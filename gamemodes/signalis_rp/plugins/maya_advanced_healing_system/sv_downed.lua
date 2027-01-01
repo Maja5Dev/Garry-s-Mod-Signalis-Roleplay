@@ -115,11 +115,22 @@ net.Receive("kahs_downed_choice", function(len, ply)
     local choice = net.ReadUInt(2)
 
     if !ply.kahsDownedChoice or !ply.kahsDowned or !ply:Alive() then return end
+    if choice == KAHS_DOWNED_PK and !ix.config.Get("AdvancedHealingSystemDownedPK", true) then return end
     ply.kahsDownedChoice = nil
 
     if choice == KAHS_DOWNED_DIE then
         ix.log.Add(ply, "kahs", ply:Nick() .. " chose to die instead of staying downed")
         ply:Kill()
+    elseif choice == KAHS_DOWNED_PK then
+        local character = ply:GetCharacter()
+
+        ix.log.Add(ply, "kahs", ply:Nick() .. " chose to die permanently, their character is locked")
+
+        -- same as /CharBan, so /CharUnban unlocks it
+        character:SetData("banned", true)
+        ply:Kill()
+        -- saved right away, it's not their character anymore after the respawn so leaving wouldn't save it
+        character:Save()
     elseif choice == KAHS_DOWNED_IGNORE then
         local time = ix.config.Get("AdvancedHealingSystemDownedIgnoreTime", 180)
         if time <= 0 then return end
@@ -228,7 +239,16 @@ timer.Create("KAHS_DownedThink", 0.5, 0, function()
 end)
 
 hook.Add("PlayerDeath", "KAHS_DownedDeath", clearDowned)
-hook.Add("PlayerSpawn", "KAHS_DownedSpawn", clearDowned)
+hook.Add("PlayerSpawn", "KAHS_DownedSpawn", function(ply)
+    clearDowned(ply)
+
+    -- died permanently, back to the character menu instead of respawning
+    local character = ply:GetCharacter()
+
+    if character and character:GetData("banned") == true then
+        character:Kick()
+    end
+end)
 
 -- no switching characters or reconnecting to get out of it
 hook.Add("CanPlayerUseCharacter", "KAHS_DownedUseCharacter", function(ply)

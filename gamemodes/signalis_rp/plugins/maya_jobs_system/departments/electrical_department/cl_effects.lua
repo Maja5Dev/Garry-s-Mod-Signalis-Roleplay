@@ -86,6 +86,40 @@ function effects.smoke(emitter, entity, position)
 	puff:SetColor(45, 45, 45)
 end
 
+-- out of a chimney
+function effects.exhaust(emitter, entity, position)
+	local puff = emitter:Add(SMOKE_MATERIAL, position)
+
+	if (!puff) then return end
+
+	puff:SetVelocity(Vector(math.Rand(-5, 5), math.Rand(-5, 5), math.Rand(45, 65)))
+	puff:SetAirResistance(30)
+	puff:SetDieTime(math.Rand(1.2, 2))
+	puff:SetStartAlpha(60)
+	puff:SetEndAlpha(0)
+	puff:SetStartSize(4)
+	puff:SetEndSize(math.Rand(16, 26))
+	puff:SetRoll(math.Rand(0, 360))
+	puff:SetColor(90, 90, 92)
+end
+
+function effects.gas(emitter, entity, position)
+	local puff = emitter:Add(SMOKE_MATERIAL, position)
+
+	if (!puff) then return end
+
+	puff:SetVelocity(entity:GetForward() * math.Rand(40, 70) + VectorRand() * 15)
+	puff:SetGravity(Vector(0, 0, -15)) -- it's heavier than air
+	puff:SetAirResistance(80)
+	puff:SetDieTime(math.Rand(1, 1.8))
+	puff:SetStartAlpha(45)
+	puff:SetEndAlpha(0)
+	puff:SetStartSize(1.5)
+	puff:SetEndSize(math.Rand(18, 28))
+	puff:SetRoll(math.Rand(0, 360))
+	puff:SetColor(200, 205, 170)
+end
+
 function effects.water(emitter, entity, position)
 	for _ = 1, 2 do
 		local drop = emitter:Add(WATER_MATERIAL, position)
@@ -109,17 +143,19 @@ end
 local delays = {
 	steam = 0.06,
 	smoke = 0.15,
+	exhaust = 0.15,
+	gas = 0.06,
 	water = 0.05,
 	sparks = 2.5
 }
 
--- Entities call this from Think for as long as the effect should last
-function PLUGIN:EmitEffect(entity, name)
+-- Entities call this from Think for as long as the effect should last. It comes out of "leak" unless they say otherwise
+function PLUGIN:EmitEffect(entity, name, attachment)
 	if ((entity.nextEffect or 0) > CurTime() or EyePos():DistToSqr(entity:GetPos()) > EFFECT_DISTANCE) then return end
 
 	entity.nextEffect = CurTime() + delays[name] * math.Rand(0.7, 1.3)
 
-	local position = self:GetAttachmentPos(entity, "leak") or entity:WorldSpaceCenter()
+	local position = self:GetAttachmentPos(entity, attachment or "leak") or entity:WorldSpaceCenter()
 
 	if (name == "sparks") then
 		local effect = EffectData()
@@ -140,3 +176,10 @@ function PLUGIN:EmitEffect(entity, name)
 	effects[name](emitter, entity, position)
 	emitter:Finish()
 end
+
+-- Entities that are too far away to be networked don't think, so they couldn't stop their loops themselves
+hook.Add("NotifyShouldTransmit", "ixElectricalLoops", function(entity, bTransmit)
+	if (!bTransmit and entity.UpdateLoop) then
+		entity:StopLoop()
+	end
+end)

@@ -98,6 +98,37 @@ if (SERVER) then
 else
 	ENT.PopulateEntityInfo = true
 
+	-- Call this from Think with the loop that should be heard now, or nothing for silence. Loops are played here and not
+	-- on the server, because a sound that's stopped there while the entity gets deleted can keep playing for the players.
+	function ENT:UpdateLoop(sound, level, volume)
+		if (self.loopSoundPlaying == sound and self.loopVolume == volume) then return end
+
+		self:StopLoop()
+
+		if (sound) then
+			self.loop = CreateSound(self, sound)
+			self.loop:SetSoundLevel(level or 65)
+			self.loop:PlayEx(volume or 1, 100)
+		end
+
+		self.loopSoundPlaying = sound
+		self.loopVolume = volume
+	end
+
+	function ENT:StopLoop()
+		if (self.loop) then
+			self.loop:Stop()
+			self.loop = nil
+		end
+
+		self.loopSoundPlaying = nil
+		self.loopVolume = nil
+	end
+
+	function ENT:OnRemove()
+		self:StopLoop()
+	end
+
 	-- A short line about how it's doing, shown when looking at it
 	function ENT:GetStatus()
 		return L(self:GetNetVar("powered", false) and "powerOn" or "powerOff")

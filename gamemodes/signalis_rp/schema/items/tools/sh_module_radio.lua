@@ -222,8 +222,8 @@ function CreateRadioPanel(index)
 	end
 end
 
+-- Not an option in the item menu, the inventory calls it to open the panel of an equipped module
 ITEM.functions.View = {
-	icon = "icon16/briefcase.png",
 	OnClick = function(item)
 		if item:GetData("equip") then
 			CreateRadioPanel(item.invID)
@@ -232,6 +232,6 @@ ITEM.functions.View = {
 		return false
 	end,
 	OnCanRun = function(item)
-		return !IsValid(item.entity) and item:GetData("id") and !IsValid(ix.gui["inv" .. item:GetData("id", "")])
+		return false
 	end
 }

@@ -88,6 +88,61 @@ function ui.DrawScanlines(x, y, w, h, alpha)
 	end
 end
 
+-- A filled header with a notch in it, what's behind it can be seen through the notch.
+-- right is where the buttons in the header begin, if there are any. The font is chosen by the size if there is none
+function ui.DrawHeader(w, h, title, color, right, font)
+	right = right or w
+
+	local step = math.max(math.Round(h / 18), 1)
+	local band = floor(h / 3)
+	local depth = h - band
+	local margin = floor(h * 0.39)
+	local gap = floor(h * 0.4)
+	local notchWidth = depth * 2 + h
+
+	local text = title:utf8upper()
+
+	surface.SetFont(font or "ixSignalisTitle")
+	local textWidth = surface.GetTextSize(text)
+
+	-- small windows and bags don't have the space for the big one
+	if !font and (h < 30 or textWidth > right - margin - 4) then
+		font = "ixSignalisFrame"
+		surface.SetFont(font)
+		textWidth = surface.GetTextSize(text)
+	end
+
+	local notchLeft = floor(math.max(margin + textWidth + gap, w * 0.44))
+	local notchRight = floor(min(math.max(w * 0.79, notchLeft + notchWidth), right - gap))
+
+	setColor(color)
+
+	if notchRight - notchLeft >= notchWidth then
+		drawRect(0, 0, w, band)
+
+		for y = band, h - 1, step do
+			local height = min(step, h - y)
+			local slope = h - y - height
+
+			drawRect(0, y, notchLeft + slope, height)
+			drawRect(notchRight - slope, y, w - notchRight + slope, height)
+		end
+
+		-- the small stripes above it
+		setColor(BLACK)
+
+		for i = 0, 4 do
+			for row = 0, 3 do
+				drawRect(notchLeft + depth + (i * 5 + row) * step, (4 - row) * step, step, step)
+			end
+		end
+	else
+		drawRect(0, 0, w, h)
+	end
+
+	draw.SimpleText(text, font or "ixSignalisTitle", margin, h * 0.5, BLACK, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+end
+
 -- Every blur pass copies the whole screen, and Helix does seven of them. What's behind these panels barely shines through,
 -- so three are enough. A negative number of passes skips the first, weakest ones.
 local function drawBlur(panel, amount, alpha)
@@ -171,15 +226,15 @@ function SKIN:PaintFrame(panel, w, h)
 	ui.DrawFill(0, 0, w, h, BLACK, 10, 0.93)
 
 	if panel:GetTitle() != "" or panel.btnClose:IsVisible() then
-		local header = panel.headerHeight or HEADER
-
-		setColor(ix.config.Get("color"))
-		surface.DrawRect(0, 0, w, header)
+		local color = ix.config.Get("color")
 
 		if panel.bHighlighted then
-			surface.SetDrawColor(255, 255, 255, 30)
-			surface.DrawRect(0, 0, w, header)
+			color = Color(Lerp(0.12, color.r, 255), Lerp(0.12, color.g, 255), Lerp(0.12, color.b, 255))
 		end
+
+		-- the label of the title isn't drawn anymore, see FRAME:Init
+		panel.bHeaderTitle = true
+		ui.DrawHeader(w, panel.headerHeight or HEADER, panel:GetTitle(), color, panel.btnClose:IsVisible() and panel.btnClose:GetX())
 	end
 
 	ui.DrawOutline(0, 0, w, h, ix.config.Get("color"), 10)
@@ -652,7 +707,7 @@ function ui.DrawRow(w, h, color, bHovered)
 	end
 end
 
--- the titles of windows, their header always has the same height so the font doesn't scale
+-- PaintFrame draws the title itself, the label is only needed by windows that are painted in another way
 local FRAME = vgui.GetControlTable("DFrame")
 
 FRAME.ixFrameInit = FRAME.ixFrameInit or FRAME.Init
@@ -661,6 +716,9 @@ function FRAME:Init()
 	FRAME.ixFrameInit(self)
 
 	self.lblTitle:SetFont("ixSignalisFrame")
+	self.lblTitle.Paint = function()
+		return self.bHeaderTitle
+	end
 end
 
 -- tooltips
@@ -757,7 +815,7 @@ function SKIN:PaintInventorySlot(panel, w, h)
 	if bBottom then surface.DrawRect(x, bottom - 1, right - x, 1) end
 end
 
--- the windows of inventories have a taller header, with the name in the middle
+-- the windows of inventories have a taller header
 local INVENTORY = vgui.GetControlTable("ixInventory")
 
 INVENTORY.ixBaseInit = INVENTORY.ixBaseInit or INVENTORY.Init
@@ -779,19 +837,7 @@ end
 function INVENTORY:PerformLayout(w, h)
 	self:ixBasePerformLayout(w, h)
 
-	local header = self.headerHeight
-	local bClose = self.btnClose:IsVisible()
-	local space = w - 16 - (bClose and 31 or 0)
-
-	-- small bags don't have the space for a long name
-	surface.SetFont("ixSignalisTitle")
-	local bFits = surface.GetTextSize(self:GetTitle()) <= space
-
-	self.lblTitle:SetFont(bFits and "ixSignalisTitle" or "ixSignalisTitleSmall")
-	self.lblTitle:SetContentAlignment(bClose and 4 or 5)
-	self.lblTitle:SetPos(8, 0)
-	self.lblTitle:SetSize(space, header)
-	self.btnClose:SetTall(header)
+	self.btnClose:SetTall(self.headerHeight)
 end
 
 -- the bars in the corner
@@ -1137,7 +1183,6 @@ function Schema:LoadFonts(font, genericFont)
 	surface.CreateFont("ixSignalisFrame", {font = font, size = 18, extended = true, weight = 600})
 
 	createMenuFont("ixSignalisTitle", font, 26, 600)
-	createMenuFont("ixSignalisTitleSmall", font, 18, 600)
 	createMenuFont("ixSignalisUnit", font, 62, 700)
 
 	return true

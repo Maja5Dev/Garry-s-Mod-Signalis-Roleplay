@@ -22,7 +22,9 @@ ENT.Variables = {
 	{"Float", "Fuel1", -1}, -- percent left, or -1 when there is no rod in the slot
 	{"Float", "Fuel2", -1},
 	{"Float", "Fuel3", -1},
-	{"Float", "Fuel4", -1}
+	{"Float", "Fuel4", -1},
+	{"Bool", "FuelPaused", false}, -- nobody who can run it is online, so no fuel is used
+	{"Float", "UnstableTime", 0} -- seconds left in which overheating again makes it explode
 }
 
 function ENT:GetFuel(slot)
@@ -34,31 +36,29 @@ function ENT:SetFuel(slot, fuel)
 end
 
 if (SERVER) then
-	local HUM_SOUND = "ambient/machines/transformer_loop.wav"
+	local WEAPON_DAMAGE = bit.bor(DMG_BULLET, DMG_BUCKSHOT, DMG_SNIPER, DMG_AIRBOAT, DMG_BLAST)
+	local EMERGENCY_TIME = 30
 
-	function ENT:Think()
-		if (self:GetEnabled() != (self.hum != nil)) then
-			if (self.hum) then
-				self.hum:Stop()
-				self.hum = nil
-			else
-				self.hum = CreateSound(self, HUM_SOUND)
-				self.hum:SetSoundLevel(75)
-				self.hum:Play()
-			end
-		end
+	-- Shooting it wears it down until it explodes
+	function ENT:OnTakeDamage(damageInfo)
+		local health = ix.config.Get("electricalReactorHealth")
+		local condition = self:GetCondition()
 
-		self:NextThink(CurTime() + 0.5)
+		if (health <= 0 or condition <= 0 or !damageInfo:IsDamageType(WEAPON_DAMAGE)) then return end
 
-		return true
-	end
+		condition = math.max(0, condition - damageInfo:GetDamage() / health * 100)
+		self:SetCondition(condition)
 
-	function ENT:OnRemove()
-		if (self.hum) then
-			self.hum:Stop()
+		if (condition <= 0) then
+			ix.plugin.Get("electrical_department"):ExplodeReactor(self, damageInfo:GetAttacker())
+		elseif (condition < 30) then
+			self.emergencyUntil = CurTime() + EMERGENCY_TIME
+			ix.plugin.Get("electrical_department"):SoundReactorAlarm(self)
 		end
 	end
 else
+	local HUM_SOUND = "ambient/machines/transformer_loop.wav"
+
 	function ENT:GetStatus()
 		if (self:GetOvervoltage()) then
 			return L("powerOvervoltage")
@@ -82,6 +82,8 @@ else
 	end
 
 	function ENT:Think()
+		self:UpdateLoop(self:GetEnabled() and HUM_SOUND or nil, 75)
+
 		-- The window glows for as long as the core is hot, even after it was shut down
 		self:SetSkin(self:GetTemperature() > ix.plugin.Get("electrical_department").serviceTemperature and 1 or 0)
 

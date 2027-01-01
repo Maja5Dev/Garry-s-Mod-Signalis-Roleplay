@@ -18,7 +18,7 @@ ENT.Variables = {
 function ENT:CanOperate(client, action)
 	local supply = ix.plugin.Get("supply_department")
 
-	return baseclass.Get("ix_food_base").CanOperate(self, client, action) or supply != nil and supply:IsWorker(client)
+	return scripted_ents.GetStored("ix_food_base").t.CanOperate(self, client, action) or supply != nil and supply:IsWorker(client)
 end
 
 if (SERVER) then
@@ -34,14 +34,14 @@ if (SERVER) then
 	end
 
 	function ENT:GetSavedValues()
-		local values = baseclass.Get("ix_power_base").GetSavedValues(self)
+		local values = scripted_ents.GetStored("ix_power_base").t.GetSavedValues(self)
 		values.crates = self.crates
 
 		return values
 	end
 
 	function ENT:LoadSavedValues(values)
-		baseclass.Get("ix_power_base").LoadSavedValues(self, values)
+		scripted_ents.GetStored("ix_power_base").t.LoadSavedValues(self, values)
 
 		local crates = {}
 

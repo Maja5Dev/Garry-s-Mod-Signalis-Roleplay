@@ -29,6 +29,11 @@ local function getSurroundings()
 		if isAround(client) then
 			table.insert(around.people, client)
 		end
+
+		-- a music player they carry
+		if client:GetNetVar("musicPlayerPlaying") then
+			table.insert(around.music, client)
+		end
 	end
 
 	for _, entity in ipairs(ents.FindByClass("ix_item")) do
@@ -66,7 +71,7 @@ end
 -- each returns whether the client is doing it right now, the names are the phrases personaHabit_<key>
 PLUGIN.habits = {
 	music = function(client, around)
-		return anyNear(client, around.music, NEAR)
+		return client:GetNetVar("musicPlayerPlaying") != nil or anyNear(client, around.music, NEAR)
 	end,
 	plants = function(client, around)
 		return anyNear(client, around.plants, 200)

@@ -12,6 +12,8 @@ local plymeta = FindMetaTable("Player")
 local KAHS_REACH = 100 * 100
 -- how far you can move before a treatment gets interrupted
 local KAHS_TREAT_MOVE = 32 * 32
+-- how close someone has to be to count as company
+local KAHS_COMPANY_RANGE = 250 * 250
 
 ix.log.AddType("kahs", function(client, logText)
     return logText
@@ -48,6 +50,25 @@ end
 local function isSleeping(ply)
     -- being downed isn't restful
     return ply.IsSleeping and ply:IsSleeping() and !ply.kahsDowned
+end
+
+-- someone awake nearby, checked once a second
+local function hasCompany(ply)
+    if (ply.kahsNextCompanyCheck or 0) > CurTime() then return ply.kahsHasCompany end
+
+    ply.kahsNextCompanyCheck = CurTime() + 1
+    ply.kahsHasCompany = false
+
+    for _, other in ipairs(player.GetAll()) do
+        -- hidden ones are staff in observer or ragdolled
+        if other != ply and other:Alive() and other:GetCharacter() and !other:GetNoDraw() and !IsValid(other.ixRagdoll)
+        and other:GetPos():DistToSqr(ply:GetPos()) < KAHS_COMPANY_RANGE then
+            ply.kahsHasCompany = true
+            break
+        end
+    end
+
+    return ply.kahsHasCompany
 end
 
 -- whether viewer can tell what this status on target really is
@@ -313,7 +334,7 @@ local function giveCheck(ply, gives)
 
             if hStatus then
                 hStatus.dormant = true
-                hStatus.wakesAt = CurTime() + onset * math.Rand(0.8, 1.2)
+                hStatus.wakesAt = CurTime() + onset * ix.config.Get("AdvancedHealingSystemOnsetTime", 1) * math.Rand(0.8, 1.2)
             end
         elseif !existing.dormant then
             -- another dose undoes the treatment, one that hasn't kicked in yet stays hidden
@@ -407,6 +428,11 @@ function plymeta:KAHS_UseHealingItem(activator, item_name, medication_parentclas
 
     if #treated > 0 then
         activator:NotifyLocalized("kahsTreated", table.concat(treated, ", "))
+    end
+
+    -- it can take a while until anything shows, so whoever gave it knows that it worked
+    if #treatable == 0 and !revives then
+        activator:NotifyLocalized("kahsGiven")
     end
 
     if medicament.gives then
@@ -1120,12 +1146,15 @@ hook.Add("Tick", "KAHS_Tick", function()
     local damageSpeed = ix.config.Get("AdvancedHealingSystemDamageSpeed", 0.3)
     -- extra seconds taken off each check while sleeping
     local sleepBonus = 0.1 * (ix.config.Get("AdvancedHealingSystemSleepHealRate", 4) - 1)
+    -- the same for being around people
+    local companyBonus = 0.1 * (ix.config.Get("AdvancedHealingSystemCompanyHealRate", 3) - 1)
 
     for _, v in ipairs(player.GetAll()) do
         if !v:Alive() then continue end
 
         local statuses = v:GetHealthStatus()
         local sleeping = isSleeping(v)
+        local comforted = false
 
         -- backwards so removing doesn't skip anything
         for i = #statuses, 1, -1 do
@@ -1138,6 +1167,11 @@ hook.Add("Tick", "KAHS_Tick", function()
                 else
                     hStatus.stopsIn = CurTime() + KAHS_HealTime(stat, v)
                 end
+            end
+
+            if hStatus.stopsIn and stat.reduced_by and table.HasValue(stat.reduced_by, "company") and hasCompany(v) then
+                hStatus.stopsIn = hStatus.stopsIn - companyBonus
+                comforted = true
             end
 
             -- also clears statuses that got turned off in the config while someone had them
@@ -1229,8 +1263,8 @@ hook.Add("Tick", "KAHS_Tick", function()
             end
         end
 
-        -- the timers move faster while sleeping, keep the client's countdown in step
-        if sleeping and (v.kahsNextSleepSync or 0) < CurTime() then
+        -- the timers move faster while sleeping or around people, keep the client's countdown in step
+        if (sleeping or comforted) and (v.kahsNextSleepSync or 0) < CurTime() then
             v.kahsNextSleepSync = CurTime() + 2
             v:KAHS_QueueUpdate()
         end

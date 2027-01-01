@@ -53,6 +53,7 @@ PLUGIN.categories = {
 
 	{id = "technical", name = "Technical", entries = {
 		{id = "fuel_rods", name = "Fuel Rods", cost = 250, items = {{"fuel_rod", 2}}},
+		{id = "gas_tanks", name = "Gas Bottles", cost = 120, items = {{"gas_tank", 2}}},
 		{id = "electrical", name = "Electrical Parts", cost = 80, items = {{"fuse", 10}, {"cable_reel", 2}}},
 		{id = "filters", name = "Machine Filters", cost = 90, items = {{"air_filter", 4}, {"water_filter", 4}}},
 		{id = "tools", name = "Tools", cost = 80, items = {{"wrench_socket", 3}, {"tape", 4}, {"zip_tie", 5}, {"tool_box", 1}}},
@@ -89,6 +90,7 @@ PLUGIN.categories = {
 		{id = "storage", name = "Boxes", cost = 50, items = {{"cardboard_box", 3}, {"storage_box", 2}, {"storage_box_medical", 1}}},
 		{id = "light", name = "Emergency Lights", cost = 50, items = {{"glowstick", 8}, {"flare", 4}}},
 		{id = "protection", name = "Protective Gear", cost = 120, items = {{"gasmask", 3}, {"helmet_tier1", 3}}},
+		{id = "winter_clothes", name = "Winter Clothing", cost = 60, items = {{"thermal_underwear", 4}}},
 		{id = "leisure", name = "Leisure Goods", cost = 60, items = {{"cigarettes", 5}, {"tobacco", 3}, {"krauterlikor", 2}, {"magazine", 3}, {"book", 2}, {"music_player", 1}}},
 		{id = "hygiene", name = "Hygiene Supplies", cost = 30, items = {{"toilet_paper", 8}, {"paper_towels", 4}}},
 		{id = "trunks", name = "Trunks and Baskets", cost = 70, items = {{"storage_trunk", 1}, {"plastic_basket", 3}}},

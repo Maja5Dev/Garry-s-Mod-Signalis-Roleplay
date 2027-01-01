@@ -17,7 +17,7 @@ ix.class.AddOutfit(CLASS.models, {
 	hullMins = Vector(-12, -12, 0),
 	hullMaxs = Vector(12, 12, 75),
 	gender = "female"
-}, {[2] = 1}, 15)
+}, {[2] = 1, [4] = 1}, 15)
 
 -- they wear their own gear
 local function AddOutfit(model, hairs, canUse)
@@ -114,4 +114,5 @@ function CLASS:OnCharacterCreated(client, character)
 	inventory:Add("helmet_arar", 1, {
 		equip = !ix.class.WearsOwnGear(character)
 	})
+	ix.class.GiveArmor(character, "armor_arar")
 end

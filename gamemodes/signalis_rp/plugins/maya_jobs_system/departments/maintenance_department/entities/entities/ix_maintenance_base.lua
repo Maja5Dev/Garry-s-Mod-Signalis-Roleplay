@@ -13,18 +13,18 @@ ENT.powerKind = "machine"
 ENT.refusePhrase = "maintNotMechanic"
 
 -- Machines set these: machineKind (see PLUGIN.faults), powerDemand, phrase, modelConfig, Variables, and optionally
--- filterItem and loopSound.
+-- filterItem, loopSound and loopSoundVolume.
 
 function ENT:CanOperate(client)
 	return ix.plugin.Get("maintenance_department"):CanMaintain(client)
 end
 
 if (SERVER) then
-	local STEAM_SOUND = "ambient/gas/steam_loop1.wav"
-
 	function ENT:OnInitialized()
 		ix.plugin.Get("maintenance_department"):AddMachine(self)
 	end
+else
+	local STEAM_SOUND = "eternalis/environment/ambience/loops/steam_pipes.wav"
 
 	function ENT:IsRunning()
 		return self:GetEnabled() and self:GetFault() == 0 and self:GetNetVar("powered", true)
@@ -33,43 +33,16 @@ if (SERVER) then
 	-- Escaping gas can be heard until someone seals it
 	function ENT:GetLoopSound()
 		if (self:IsRunning()) then
-			return self.loopSound
+			return self.loopSound, 65, self.loopSoundVolume
 		end
 
 		local fault = ix.plugin.Get("maintenance_department"):GetFault(self)
 
-		return fault and fault.effect == "steam" and STEAM_SOUND or nil
-	end
-
-	function ENT:Think()
-		local sound = self:GetLoopSound()
-
-		if (self.loopPlaying != sound) then
-			if (self.loop) then
-				self.loop:Stop()
-				self.loop = nil
-			end
-
-			if (sound) then
-				self.loop = CreateSound(self, sound)
-				self.loop:SetSoundLevel(65)
-				self.loop:Play()
-			end
-
-			self.loopPlaying = sound
-		end
-
-		self:NextThink(CurTime() + 0.5)
-
-		return true
-	end
-
-	function ENT:OnRemove()
-		if (self.loop) then
-			self.loop:Stop()
+		if (fault and fault.effect == "steam") then
+			return STEAM_SOUND, 65, 0.7
 		end
 	end
-else
+
 	function ENT:GetStatus()
 		local plugin = ix.plugin.Get("maintenance_department")
 		local fault = plugin:GetFault(self)
@@ -104,6 +77,8 @@ else
 
 	-- Smoke, steam and leaks show what's wrong from across the room
 	function ENT:Think()
+		self:UpdateLoop(self:GetLoopSound())
+
 		local fault = ix.plugin.Get("maintenance_department"):GetFault(self)
 
 		if (fault) then

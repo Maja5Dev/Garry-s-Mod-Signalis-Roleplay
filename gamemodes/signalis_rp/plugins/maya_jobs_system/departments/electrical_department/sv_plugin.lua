@@ -5,9 +5,13 @@ util.AddNetworkString("ixElectricalAction")
 
 local TICK = 1
 local OVERVOLTAGE_WEAR = 3
-local ALARM_SOUND = "ambient/alarms/klaxon1.wav"
-local ALARM_DELAY = 5
+local REACTOR_ALARM_LEVEL = 100
 local SPARK_SOUND = "ambient/energy/spark%d.wav"
+local EXPLOSION_SOUND = "ambient/explosions/explode_1.wav"
+local EXPLOSION_RADIUS, EXPLOSION_DAMAGE = 500, 250
+local RADIATION_RADIUS, RADIATION_DAMAGE = 900, 30
+local FIRES, FIRE_TIME = 6, 45
+local EXPLOSION_ALARM_TIME = 120
 
 local LIGHT_INPUTS = {
 	light = {"TurnOn", "TurnOff"},
@@ -24,6 +28,10 @@ PLUGIN.nodes = PLUGIN.nodes or {}
 ix.log.AddType("electricalAction", function(client, action, name)
 	return string.format("%s used \"%s\" on %s.", client:Name(), action, name)
 end)
+
+ix.log.AddType("electricalExplosion", function(client, name)
+	return string.format("%s blew up %s.", client:Name(), name)
+end, FLAG_DANGER)
 
 function PLUGIN:AddNode(entity)
 	self.nodes[#self.nodes + 1] = entity
@@ -77,6 +85,101 @@ function PLUGIN:Spark(position)
 	sound.Play(string.format(SPARK_SOUND, math.random(1, 6)), position, 70)
 end
 
+-- Whether alarms should go off: a reactor is too hot, was shot until it nearly broke, or just exploded
+function PLUGIN:IsReactorEmergency()
+	for _, entity in ipairs(self.nodes) do
+		if (IsValid(entity) and entity.powerKind == "reactor" and
+			(entity:GetTemperature() > self.alarmTemperature or (entity.emergencyUntil or 0) > CurTime())) then
+			return true
+		end
+	end
+
+	return false
+end
+
+function PLUGIN:SoundReactorAlarm(entity)
+	if ((entity.nextAlarm or 0) > CurTime()) then return end
+
+	entity.nextAlarm = CurTime() + self.reactorAlarm.length
+	entity:EmitSound(self.reactorAlarm.path, REACTOR_ALARM_LEVEL)
+end
+
+-- A blast with fires around it. The attacker and the inflictor can be gone already.
+function PLUGIN:CreateExplosion(position, inflictor, attacker, radius, damage, fires)
+	inflictor = IsValid(inflictor) and inflictor or game.GetWorld()
+	attacker = IsValid(attacker) and attacker or inflictor
+
+	local effect = EffectData()
+	effect:SetOrigin(position)
+	util.Effect("Explosion", effect)
+
+	sound.Play(EXPLOSION_SOUND, position, 140)
+	util.ScreenShake(position, 20, 5, 3, radius * 6)
+	util.BlastDamage(inflictor, attacker, position, radius, damage)
+
+	-- around it, they fall to the ground by themselves
+	for i = 1, fires do
+		local direction = Angle(0, 360 / fires * i, 0):Forward()
+		local trace = util.TraceLine({
+			start = position,
+			endpos = position + direction * math.random(80, 160),
+			filter = inflictor
+		})
+
+		local fire = ents.Create("env_fire")
+		fire:SetPos(trace.HitPos - direction * 8)
+		fire:SetKeyValue("health", FIRE_TIME)
+		fire:SetKeyValue("firesize", math.random(60, 110))
+		fire:SetKeyValue("damagescale", 2)
+		fire:SetKeyValue("spawnflags", 4 + 128) -- starts burning, deleted when it's out
+		fire:Spawn()
+		fire:Activate()
+
+		SafeRemoveEntityDelayed(fire, FIRE_TIME)
+	end
+end
+
+-- Shot until there was nothing left of it, or overheated too often. The fuel is gone, and with any in it everyone
+-- around gets irradiated.
+function PLUGIN:ExplodeReactor(entity, attacker)
+	local position = entity:WorldSpaceCenter()
+	local bFuel = false
+
+	for i = 1, self.rodSlots do
+		bFuel = bFuel or entity:GetFuel(i) > 0
+		entity:SetFuel(i, -1)
+	end
+
+	entity:SetEnabled(false)
+	entity:SetOutput(0)
+	entity:SetCondition(0)
+	entity:SetUnstableTime(0)
+	entity.emergencyUntil = CurTime() + EXPLOSION_ALARM_TIME
+
+	if (!IsValid(attacker)) then
+		attacker = entity
+	elseif (attacker:IsPlayer()) then
+		ix.log.Add(attacker, "electricalExplosion", self:GetNodeName(entity))
+	end
+
+	self:CreateExplosion(position, entity, attacker, EXPLOSION_RADIUS, EXPLOSION_DAMAGE, FIRES)
+
+	if (bFuel) then
+		for _, client in ipairs(player.GetAll()) do
+			if (client:Alive() and client:GetPos():DistToSqr(position) <= RADIATION_RADIUS * RADIATION_RADIUS) then
+				local radiation = DamageInfo()
+				radiation:SetDamage(RADIATION_DAMAGE)
+				radiation:SetDamageType(DMG_RADIATION)
+				radiation:SetAttacker(attacker)
+				radiation:SetInflictor(entity)
+				client:TakeDamageInfo(radiation)
+			end
+		end
+	end
+
+	self:Alert("powerAlertExplosion", self:GetNodeName(entity))
+end
+
 function PLUGIN:SetMapLights(junction, bOn)
 	local radius = junction:GetLightRadius()
 
@@ -118,7 +221,35 @@ function PLUGIN:GetWorkerCount()
 	return count
 end
 
-function PLUGIN:UpdateReactor(entity, seconds, bWorked)
+-- Anyone who can run the reactor is enough for it to use fuel, also staff without the job
+function PLUGIN:IsFuelUsed()
+	local count = 0
+
+	for _, client in ipairs(player.GetAll()) do
+		if (self:IsElectrician(client)) then
+			count = count + 1
+		end
+	end
+
+	return count >= ix.config.Get("electricalMinWorkers")
+end
+
+-- The first time only damages it. If it happens again before it has settled down, the core doesn't hold.
+function PLUGIN:OverheatReactor(entity)
+	if (entity:GetUnstableTime() > 0) then
+		self:ExplodeReactor(entity)
+		return
+	end
+
+	local minutes = ix.config.Get("electricalMeltdownTime")
+
+	entity:SetUnstableTime(minutes * 60)
+	self:Spark(entity:WorldSpaceCenter())
+	self:Alert(minutes > 0 and "powerAlertUnstable" or "powerAlertScram", self:GetNodeName(entity), minutes)
+end
+
+function PLUGIN:UpdateReactor(entity, seconds)
+	local bFuelUsed = self:IsFuelUsed()
 	local reactor = {
 		enabled = entity:GetEnabled(),
 		controlRods = entity:GetControlRods(),
@@ -133,12 +264,14 @@ function PLUGIN:UpdateReactor(entity, seconds, bWorked)
 	end
 
 	local result = self:StepReactor(reactor, seconds, ix.config.Get("electricalReactorOutput"),
-		bWorked and ix.config.Get("electricalFuelTime") * 60 or 0)
+		bFuelUsed and ix.config.Get("electricalFuelTime") * 60 or 0)
 
 	entity:SetEnabled(reactor.enabled)
 	entity:SetTemperature(reactor.temperature)
 	entity:SetCondition(reactor.condition)
 	entity:SetOutput(reactor.output)
+	entity:SetFuelPaused(!bFuelUsed)
+	entity:SetUnstableTime(math.max(0, entity:GetUnstableTime() - seconds))
 
 	for i = 1, self.rodSlots do
 		if (entity:GetFuel(i) >= 0) then
@@ -147,15 +280,13 @@ function PLUGIN:UpdateReactor(entity, seconds, bWorked)
 	end
 
 	if (result == "scram") then
-		self:Spark(entity:WorldSpaceCenter())
-		self:Alert("powerAlertScram", self:GetNodeName(entity))
+		self:OverheatReactor(entity)
 	elseif (result == "fuel") then
 		self:Alert("powerAlertNoFuel", self:GetNodeName(entity))
 	end
 
-	if (reactor.enabled and reactor.temperature > self.alarmTemperature and (entity.nextAlarm or 0) < CurTime()) then
-		entity.nextAlarm = CurTime() + ALARM_DELAY
-		entity:EmitSound(ALARM_SOUND, 85)
+	if (reactor.enabled and reactor.temperature > self.alarmTemperature) then
+		self:SoundReactorAlarm(entity)
 	end
 
 	return reactor.output
@@ -190,7 +321,9 @@ function PLUGIN:BuildGrid(seconds, bWorked)
 		if (!IsValid(entity)) then continue end
 
 		if (entity.powerKind == "reactor") then
-			Add(entity, {kind = "reactor", conducts = true, output = self:UpdateReactor(entity, seconds, bWorked)})
+			local Update = entity.bGasReactor and self.UpdateGasReactor or self.UpdateReactor
+
+			Add(entity, {kind = "reactor", conducts = true, output = Update(self, entity, seconds)})
 		elseif (entity.powerKind == "battery") then
 			self:UpdateBattery(entity, seconds, bWorked)
 
@@ -274,6 +407,8 @@ function PLUGIN:UpdateFaults(nodes, byEntity, seconds)
 end
 
 function PLUGIN:UpdateGrid(seconds)
+	self:UpdateGasTanks(seconds)
+
 	local bWorked = self:GetWorkerCount() >= ix.config.Get("electricalMinWorkers")
 	local nodes, wires, byEntity = self:BuildGrid(seconds, bWorked)
 

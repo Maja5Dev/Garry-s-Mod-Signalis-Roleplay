@@ -35,6 +35,7 @@ local iconTab = {
 	[41] = {"Tools", "icon16/wrench.png"},
 	[42] = {"Technical", "icon16/cog.png"},
 	[43] = {"Cassettes", "icon16/music.png"},
+	[44] = {"Diskettes", "icon16/disk.png"},
 
 	[99] = {"Miscellaneous", "icon16/error.png"},
 };

@@ -30,6 +30,65 @@ function PLUGIN:ApplyTraits(client)
 	end
 end
 
+util.AddNetworkString("ixTraitEditor")
+
+ix.log.AddType("traitsEdited", function(client, name, traits)
+	return string.format("%s changed the traits of %s to: %s", client:Name(), name, traits != "" and traits or "none")
+end)
+
+-- Other clients don't know someone's traits, so they are sent along
+function PLUGIN:OpenTraitEditor(client, target)
+	local traits = {}
+
+	for _, traitID in ipairs(target:GetTraits()) do
+		if SH_TRAITS[traitID] then
+			traits[#traits + 1] = traitID
+		end
+	end
+
+	-- only what was opened for them can be saved
+	client.ixEditedTraits = target
+
+	net.Start("ixTraitEditor")
+		net.WriteString(target:GetName())
+		net.WriteTable(traits, true)
+	net.Send(client)
+end
+
+net.Receive("ixTraitEditor", function(length, client)
+	local target = client.ixEditedTraits
+	if !target then return end
+
+	client.ixEditedTraits = nil
+
+	-- they could have left while it was open
+	if ix.char.loaded[target:GetID()] != target then
+		client:NotifyLocalized("charNoExist")
+		return
+	end
+
+	local traits, names = {}, {}
+
+	for _, traitID in ipairs(net.ReadTable(true)) do
+		if !SH_TRAITS[traitID] or table.HasValue(traits, traitID) then continue end
+
+		for _, other in ipairs(traits) do
+			if PLUGIN:DoTraitsConflict(traitID, other) then
+				client:NotifyLocalized("traitsConflict", SH_TRAITS[other].name, SH_TRAITS[traitID].name)
+				return
+			end
+		end
+
+		traits[#traits + 1] = traitID
+		names[#names + 1] = SH_TRAITS[traitID].name
+	end
+
+	target:SetTraits(traits)
+
+	client:NotifyLocalized("traitsSaved", target:GetName())
+	ix.log.Add(client, "traitsEdited", target:GetName(), table.concat(names, ", "))
+end)
+
 function PLUGIN:PlayerLoadedCharacter(client)
 	client.traitNextCough = nil
 	client.traitNextEpisode = nil

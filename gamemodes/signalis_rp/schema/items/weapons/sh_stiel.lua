@@ -1,0 +1,9 @@
+ITEM.name = "Stielhandgranate"
+ITEM.description = "An old-fashioned grenade inspired by an old German Empire."
+ITEM.model = "models/weapons/tfa_doi/w_stielhandgranate.mdl"
+ITEM.class = "arc9_sig_stielhandgranate"
+ITEM.weaponCategory = "grenade"
+ITEM.isGrenade = true
+ITEM.flag = "V"
+ITEM.width = 1
+ITEM.height = 1

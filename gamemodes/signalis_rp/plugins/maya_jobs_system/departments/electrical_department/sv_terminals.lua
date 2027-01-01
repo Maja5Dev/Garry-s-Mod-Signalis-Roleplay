@@ -50,7 +50,8 @@ function PLUGIN:GetGridReport()
 
 			info.output = math.Round(entity:GetOutput())
 			info.temperature = math.Round(entity:GetTemperature())
-			info.fuel = math.Round(fuel / self.rodSlots)
+			info.fuel = math.Round(entity.bGasReactor and entity:GetGasLeft() / math.max(1, entity:GetGasCapacity()) * 100
+				or fuel / self.rodSlots)
 			info.condition = math.Round(entity:GetCondition())
 			table.insert(report.reactors, info)
 		elseif (entity.powerKind == "battery") then

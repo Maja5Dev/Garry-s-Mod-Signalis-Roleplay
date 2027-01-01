@@ -216,6 +216,7 @@ for _, name in ipairs({
 	"arar_engineer", "klbr_signal", "eulr_guard", "lstr_assault", "adlr_security"
 }) do
 	ix.anim.SetModelClass("models/maya/" .. name .. ".mdl", "replika")
+	ix.anim.SetModelClass("models/maya/noface/" .. name .. ".mdl", "replika")
 end
 
 -- men don't have the pistol animations that gestalts use
@@ -227,6 +228,7 @@ for _, name in ipairs({
 	"gestalt_casual_m", "gestalt_outdoor_m", "gestalt_doctor_m", "gestalt_veteran_m", "gestalt_soldier_m"
 }) do
 	ix.anim.SetModelClass("models/maya/" .. name .. ".mdl", "replika")
+	ix.anim.SetModelClass("models/maya/noface/" .. name .. ".mdl", "replika")
 end
 
 for _, name in ipairs({
@@ -238,4 +240,5 @@ for _, name in ipairs({
 	"gestalt_casual_f", "gestalt_outdoor_f", "gestalt_trooper_f"
 }) do
 	ix.anim.SetModelClass("models/maya/" .. name .. ".mdl", "gestalt")
+	ix.anim.SetModelClass("models/maya/noface/" .. name .. ".mdl", "gestalt")
 end

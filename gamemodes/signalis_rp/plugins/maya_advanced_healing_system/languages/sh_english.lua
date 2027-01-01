@@ -41,6 +41,10 @@ LANGUAGE = {
 	kahsDownedStay = "Wait for help",
 	kahsDownedDie = "Die and respawn",
 	kahsDownedIgnore = "Ignore (%s min)",
+	kahsDownedPK = "Die permanently (PK)",
+	kahsDownedPKConfirm = "Your character will die for good and get locked. Only an admin can unlock them. Are you sure?",
+	kahsDownedPKYes = "Yes, kill my character",
+	kahsDownedPKNo = "Go back",
 	kahsDownedIgnored = "You push through it. You can't die or get downed for %s minute(s).",
 	kahsDownedIgnoreEnded = "You can die and get downed again.",
 	kahsImmunityGiven = "%s is immune to health statuses and being downed for %s minute(s).",
@@ -108,6 +112,8 @@ LANGUAGE = {
 	kahsBodyArm = "arm",
 	kahsBodyLeg = "leg",
 
+	kahsGiven = "It went down fine. It can take a while until it does anything.",
+
 	-- help tab
 	health = "Health",
 	kahsHelpInfo = "Your current conditions, and a reference of every condition and what treats it.",
@@ -119,6 +125,7 @@ LANGUAGE = {
 	kahsHelpUndiagnosed = "You don't know what's causing this. A medic with diagnostic tools could find out.",
 	kahsHelpTime = "time",
 	kahsHelpSleeping = "rest",
+	kahsHelpCompany = "being around people",
 	kahsHelpSlows = "slows you to %d%%",
 	kahsHelpSpeedsUp = "speeds you up to %d%%",
 	kahsHelpNoSprint = "no sprinting",

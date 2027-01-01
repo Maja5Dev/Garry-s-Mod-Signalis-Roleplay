@@ -69,6 +69,8 @@ if (CLIENT) then
 	end
 
 	function ENT:OnRemove()
+		self:StopLoop()
+
 		if (IsValid(self.fan)) then
 			self.fan:Remove()
 		end

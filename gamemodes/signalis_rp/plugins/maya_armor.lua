@@ -31,6 +31,7 @@ PLUGIN.armor = {
 	armor_klbr = PLATING,
 	armor_kncr = PLATING,
 	armor_lstr = PLATING,
+	armor_replika = PLATING,
 	armor_star = PLATING,
 	armor_stcr = PLATING,
 	armor_stcr_imperial = PLATING

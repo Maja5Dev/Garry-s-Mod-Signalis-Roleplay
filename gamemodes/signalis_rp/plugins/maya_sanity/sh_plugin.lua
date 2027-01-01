@@ -60,6 +60,9 @@ ix.config.Add("sanityForcedAttack", false, "Whether insane people can lose contr
 ix.config.Add("sanityHallucinations", true, "Whether low sanity makes people see things at the edge of their view, mostly in the dark", nil, {
 	category = "Sanity"
 })
+ix.config.Add("sanityCorrupted", true, "Whether the insane see other people as corrupted Replikas. Only they see it, nobody's real model changes", nil, {
+	category = "Sanity"
+})
 ix.config.Add("sanityDread", true, "Whether being alone in the dark for minutes makes even sane people see something once in a while", nil, {
 	category = "Sanity"
 })
@@ -154,6 +157,7 @@ ix.util.Include("cl_hallucinations.lua")
 ix.util.Include("cl_inspection.lua")
 ix.util.Include("cl_buildup.lua")
 ix.util.Include("cl_peripheral.lua")
+ix.util.Include("cl_corrupted.lua")
 ix.util.Include("cl_transmission.lua")
 ix.util.Include("cl_camera.lua")
 

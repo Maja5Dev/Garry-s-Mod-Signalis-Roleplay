@@ -69,7 +69,8 @@ function PLUGIN:RenderScreenspaceEffects()
     -- for effects that should be pixelated as well, also runs when the pixelation is off
     hook.Run("PrePixelationEffect")
 
-    if (ix.config.Get("pixelationEffectEnable", true) == true and ix.option.Get("pixelationEffectEnable", true) == true) then
+    -- returning true means that something else has drawn its own pixelation, like the PSX rendering
+    if (hook.Run("DrawPixelationEffect") != true and ix.config.Get("pixelationEffectEnable", true) == true and ix.option.Get("pixelationEffectEnable", true) == true) then
         post_process.Draw()
     end
 

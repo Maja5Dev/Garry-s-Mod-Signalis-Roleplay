@@ -77,7 +77,7 @@ function PLUGIN:UpdateModel(client, bLost)
 		character:SetModel(normal)
 	end
 
-	local model = client:GetModel():lower()
+	local model = Schema:GetNormalModel(client:GetModel():lower())
 
 	if (bLost) then
 		local lost = self.models[model]
@@ -149,7 +149,7 @@ function plymeta:SetCorruption(level)
 
 		if (stage == PLUGIN.LOST and self:Alive()) then
 			ix.chat.Send(self, "me", ix.lang.stored.english.corruptionLost)
-			self:EmitSound("npc/stalker/go_alert2a.wav", 75, 85)
+			self:EmitSound("eternalis/environment/npc/creature_suffering.wav", 75, 85)
 		end
 	else
 		self:ChatNotifyLocalized(stage == 0 and "corruptionGone" or "corruptionBetter")
@@ -287,7 +287,8 @@ function PLUGIN:PostEntityTakeDamage(victim, dmginfo, bTook)
 
 	if (attacker.IsSignalisCorrupted or (attacker:IsPlayer() and attacker:IsLost()
 	and IsValid(inflictor) and inflictor:GetClass() == "ix_hands")) then
-		victim:AddCorruption(ix.config.Get("corruptionHit", 4))
+		-- a Kolibri's mind hurts several times per second, those aren't hits
+		victim:AddCorruption(ix.config.Get("corruptionHit", 4) * (victim.SigCorPsychic and 0.1 or 1))
 	end
 end
 

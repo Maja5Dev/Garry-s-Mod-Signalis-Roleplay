@@ -68,10 +68,10 @@ function PLUGIN:InitializedPlugins()
 
 	iconPanel.ixBaseMove = iconPanel.ixBaseMove or iconPanel.Move
 
-	function iconPanel:Move(newX, newY, givenInventory, bNoSend)
-		local oldX, oldY, oldParent = self.gridX, self.gridY, self:GetParent()
+	function iconPanel:Move(newX, newY, givenInventory, bNoSend, bRotated)
+		local oldX, oldY, oldParent, bOldRotated = self.gridX, self.gridY, self:GetParent(), self.bRotated
 
-		self:ixBaseMove(newX, newY, givenInventory, bNoSend)
+		self:ixBaseMove(newX, newY, givenInventory, bNoSend, bRotated)
 
 		-- bNoSend means the server moved it; a refused move leaves the icon where it was
 		if (bNoSend or self:GetParent() != givenInventory or self.gridX != newX or self.gridY != newY) then
@@ -80,7 +80,7 @@ function PLUGIN:InitializedPlugins()
 
 		if (oldParent != givenInventory) then
 			surface.PlaySound(uiSounds.moveToInventory)
-		elseif (oldX != newX or oldY != newY) then
+		elseif (oldX != newX or oldY != newY or bOldRotated != self.bRotated) then
 			surface.PlaySound(uiSounds.moveItem)
 		end
 	end

@@ -5,12 +5,8 @@ ITEM.category = "Clothing"
 ITEM.model = "models/armor/arar_armor.mdl"
 ITEM.outfitCategory = "body"
 
-ITEM.bodyGroups = {
-	["armor"] = 1
-}
-ITEM.bodyGroupsUnequipped = {
-	["armor"] = 0
-}
+ITEM.bodyGroups = ix.class.GetArmorEquipped
+ITEM.bodyGroupsUnequipped = ix.class.GetArmorUnequipped
 
 ITEM.weight = 4
 

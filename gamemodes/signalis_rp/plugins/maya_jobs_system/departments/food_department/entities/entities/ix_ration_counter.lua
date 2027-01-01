@@ -33,7 +33,7 @@ end
 
 if (SERVER) then
 	function ENT:OnInitialized()
-		baseclass.Get("ix_food_storage").OnInitialized(self)
+		scripted_ents.GetStored("ix_food_storage").t.OnInitialized(self)
 		self:SetPrice(ix.config.Get("foodRationPrice"))
 	end
 
@@ -42,7 +42,7 @@ if (SERVER) then
 			return 0, "foodNotRation"
 		end
 
-		return baseclass.Get("ix_food_storage").GetRoomFor(self, uniqueID)
+		return scripted_ents.GetStored("ix_food_storage").t.GetRoomFor(self, uniqueID)
 	end
 else
 	function ENT:GetStatus()

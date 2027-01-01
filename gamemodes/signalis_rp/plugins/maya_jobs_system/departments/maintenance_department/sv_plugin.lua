@@ -4,7 +4,7 @@ local TICK = 1
 local EFFECT_DELAY = 5
 local STATUS_TIME = EFFECT_DELAY * 2 -- statuses from the surroundings end this soon after things are fine again
 local COLD_WATER_TIME = 120
-local STEAM_SOUND = "ambient/gas/steam2.wav"
+local STEAM_SOUND = "eternalis/environment/ambience/oneshots/steam_burst.wav"
 
 PLUGIN.machines = PLUGIN.machines or {}
 PLUGIN.state = PLUGIN.state or {air = 100, temperature = PLUGIN.temperatureNormal, water = 100,

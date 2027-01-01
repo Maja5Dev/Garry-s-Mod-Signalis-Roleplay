@@ -26,6 +26,7 @@ PLUGIN.defaultCameraView = {
 
 -- Every program is a file in programs/ that calls this. A diskette runs a program by having its ID as ITEM.program.
 --   name                                    phrase for the title of the program
+--   icon                                    optional, its picture from cl_icons.lua
 --   actions[name](terminal, client, a, b)   server, buttons of the program. a and b are always strings. Everyone at the
 --                                           terminal gets the new state afterwards, unless it returns false
 --   bNoDelay                                optional, don't limit how quickly the actions can be used
@@ -98,6 +99,7 @@ ix.config.Add("cameraRepairRequireJob", true, "Whether only the electrical and m
 
 ix.util.Include("sv_plugin.lua")
 ix.util.Include("sv_cameras.lua")
+ix.util.Include("cl_icons.lua")
 ix.util.Include("cl_plugin.lua")
 ix.util.Include("programs/sh_communications.lua")
 ix.util.Include("programs/sh_cameras.lua")

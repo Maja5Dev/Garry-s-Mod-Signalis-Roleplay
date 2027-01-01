@@ -123,8 +123,6 @@ function CLASS:OnCharacterCreated(client, character)
 		charId = character:GetID(),
 		issued = Schema:GetSignalisDate()
 	})
-	inventory:Add("armor_stcr", 1, {
-		equip = !ix.class.WearsOwnGear(character)
-	})
+	ix.class.GiveArmor(character, "armor_stcr")
 	inventory:Add("baton", 1)
 end

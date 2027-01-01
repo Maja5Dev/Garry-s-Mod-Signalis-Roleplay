@@ -3,7 +3,7 @@
 KAHS_ICONS = {
     "injury", "bleeding", "infected", "mood", "other",
     "bone", "bullet", "flame", "radiation", "lungs", "bolt", "pain",
-    "syringe", "slash", "heart", "concussion", "eye", "bruise", "warning"
+    "syringe", "slash", "heart", "concussion", "eye", "bruise", "warning", "rhythm"
 }
 
 if SERVER then
@@ -65,6 +65,14 @@ ix.config.Add("AdvancedHealingSystemSleepHealRate", 4, "How many times faster st
     data = {min = 1, max = 10, decimals = 1},
     category = "Advanced Healing System"
 })
+ix.config.Add("AdvancedHealingSystemCompanyHealRate", 3, "How many times faster depression and sadness fade while around other people", nil, {
+    data = {min = 1, max = 10, decimals = 1},
+    category = "Advanced Healing System"
+})
+ix.config.Add("AdvancedHealingSystemOnsetTime", 1, "Multiplier for how long poisons and drugs take until the first symptoms, 0 makes them work instantly", nil, {
+    category = "Advanced Healing System",
+    data = {min = 0, max = 5, decimals = 1}
+})
 ix.config.Add("AdvancedHealingSystemHealTime", 1, "Multiplier for how long statuses take to heal on their own", nil, {
     data = {min = 0.1, max = 5, decimals = 1},
     category = "Advanced Healing System"
@@ -114,6 +122,9 @@ ix.config.Add("AdvancedHealingSystemDownedIgnoreTime", 180, "Seconds someone can
     data = {min = 0, max = 1800},
     category = "Advanced Healing System"
 })
+ix.config.Add("AdvancedHealingSystemDownedPK", true, "Whether people can choose to die for good when downed, it locks their character until staff use /CharUnban (needs DownedChoice)", nil, {
+    category = "Advanced Healing System"
+})
 ix.config.Add("AdvancedHealingSystemDownedTime", 300, "Seconds until someone downed gets back up on their own (or dies, see DownedDeath), 0 means they stay down until someone helps", nil, {
     data = {min = 0, max = 3600},
     category = "Advanced Healing System"
@@ -146,6 +157,7 @@ ix.config.Add("AdvancedHealingSystemVirusImmunity", 60, "Minutes someone can't c
 KAHS_DOWNED_STAY = 0
 KAHS_DOWNED_DIE = 1
 KAHS_DOWNED_IGNORE = 2
+KAHS_DOWNED_PK = 3
 
 -- one on/off switch per status, "gunshot_wounds" becomes "AllowGunshotWounds"
 KAHS_STATUS_CONFIGS = {}

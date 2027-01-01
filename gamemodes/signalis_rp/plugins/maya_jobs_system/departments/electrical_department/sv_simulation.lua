@@ -12,24 +12,6 @@ local MELT_WEAR = 25
 
 local RECHARGE_SHARE = 0.1 -- an emptied battery stays off until it's this full, or everything would flicker
 
--- How much of the possible heat and power the reactor makes, from 0 to 1. Used up rods react less, so the control rods
--- have to be moved out as the fuel gets old.
-function PLUGIN:GetReactivity(reactor)
-	if (!reactor.enabled) then
-		return 0
-	end
-
-	local fuel = 0
-
-	for i = 1, self.rodSlots do
-		if (reactor.fuel[i] > 0) then
-			fuel = fuel + 0.6 + 0.4 * reactor.fuel[i] / 100
-		end
-	end
-
-	return fuel / self.rodSlots * (1 - reactor.controlRods / 100)
-end
-
 function PLUGIN:GetEfficiency(temperature)
 	if (temperature <= 100) then
 		return 0

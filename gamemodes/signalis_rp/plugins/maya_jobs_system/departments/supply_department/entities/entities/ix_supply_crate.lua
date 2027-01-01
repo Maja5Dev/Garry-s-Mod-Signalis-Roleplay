@@ -49,16 +49,16 @@ if (SERVER) then
 		self:SetNetVar("contents", contents)
 	end
 
-	-- baseclass.Get instead of self.BaseClass, which would call itself forever from entities based on this one
+	-- self.BaseClass would call itself forever from entities based on this one, and baseclass.Get can be empty
 	function ENT:GetSavedValues()
-		local values = baseclass.Get("ix_power_base").GetSavedValues(self)
+		local values = scripted_ents.GetStored("ix_power_base").t.GetSavedValues(self)
 		values.contents = self.contents
 
 		return values
 	end
 
 	function ENT:LoadSavedValues(values)
-		baseclass.Get("ix_power_base").LoadSavedValues(self, values)
+		scripted_ents.GetStored("ix_power_base").t.LoadSavedValues(self, values)
 
 		local contents = {}
 

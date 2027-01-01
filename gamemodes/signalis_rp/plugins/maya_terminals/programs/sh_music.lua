@@ -1,6 +1,6 @@
 local PLUGIN = PLUGIN
 
-local PROGRAM = {name = "terminalProgramMusic"}
+local PROGRAM = {name = "terminalProgramMusic", icon = "music"}
 
 local VOLUME_STEP = 0.25
 local VOLUME_MIN = 0.25
@@ -104,7 +104,7 @@ else
 		panel.playing = PLUGIN:AddTerminalText(panel, "", PLUGIN.colors.accent)
 		panel.playing:DockMargin(0, 0, 0, 12)
 
-		local list = panel:Add("DScrollPanel")
+		local list = PLUGIN:AddTerminalList(panel)
 		list:Dock(FILL)
 
 		panel.tracks = {}
@@ -118,6 +118,7 @@ else
 			button:Dock(TOP)
 			button:DockMargin(0, 0, 0, 4)
 			button.bLeft = true
+			button.icon = "music"
 			panel.tracks[info.id] = button
 		end
 

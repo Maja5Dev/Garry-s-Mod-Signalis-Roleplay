@@ -107,4 +107,9 @@ function CLASS:OnCharacterCreated(client, character)
 	})
 	inventory:Add("paper", 1)
 	inventory:Add("paper", 1)
+
+	-- only the security one has armor
+	if (character:GetModel() == "models/maya/adlr_security.mdl") then
+		ix.class.GiveArmor(character, "armor_replika")
+	end
 end

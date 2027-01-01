@@ -15,6 +15,8 @@ local function GetTreatmentNames(list)
             table.insert(names, L("kahsHelpTime"))
         elseif v == "sleeping" then
             table.insert(names, L("kahsHelpSleeping"))
+        elseif v == "company" then
+            table.insert(names, L("kahsHelpCompany"))
         elseif SH_KAHS_MEDICAMENTS[v] then
             table.insert(names, SH_KAHS_MEDICAMENTS[v].name)
         end

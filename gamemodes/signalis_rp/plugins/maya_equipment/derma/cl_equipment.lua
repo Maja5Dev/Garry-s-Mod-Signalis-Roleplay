@@ -19,9 +19,6 @@ local TOGGLE_X, TOGGLE_Y = 245, 3
 local AMMO_AREA = {130, 384, 164, 56}
 local AMMO_GUN, AMMO_SPARE, AMMO_BOXES = 94, 127, 160
 local AMMO_ROWS, AMMO_ROW_HEIGHT = 5, 9
--- the box below the drawing for everything that doesn't fit into the list
-local AMMO_MORE_HEADER, AMMO_MORE_ROW_HEIGHT, AMMO_MORE_MARGIN = 14, 12, 6
-local AMMO_MORE_SPARE, AMMO_MORE_BOXES = 107, 144
 -- the letters in font.png, the same ones that are in the drawing
 local FONT_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-./+"
 local FONT_CELL = 6
@@ -274,6 +271,7 @@ function PANEL:BuildIcon(item)
 	-- the slot is the background, and it shows what's equipped
 	icon.Paint = function(this, w, h)
 		this:ExtraPaint(w, h)
+		this:PaintIcon(w, h)
 	end
 
 	if (item.functions.Equip) then
@@ -283,12 +281,15 @@ function PANEL:BuildIcon(item)
 	local baseOnDrop = icon.OnDrop
 
 	icon.OnDrop = function(this, bDragging, inventoryPanel, inventory, gridX, gridY)
-		if (bDragging and IsValid(inventoryPanel) and inventoryPanel:IsAllEmpty(gridX, gridY, item.width, item.height, this)) then
+		local width, height = this:GetDropSize()
+
+		if (bDragging and IsValid(inventoryPanel) and inventoryPanel:IsAllEmpty(gridX, gridY, width, height, this)) then
 			net.Start("ixEquipmentTake")
 				net.WriteUInt(item.id, 32)
 				net.WriteUInt(inventoryPanel.invID, 32)
 				net.WriteUInt(gridX, 6)
 				net.WriteUInt(gridY, 6)
+				net.WriteBool(this:GetDropRotated())
 			net.SendToServer()
 
 			surface.PlaySound(MOVE_SOUND)
@@ -467,14 +468,13 @@ local function GetAmmoName(id)
 	return ammoNames[id] or game.GetAmmoName(id) or "?"
 end
 
--- Every kind of ammo the player has or has a gun for, the gun in their hands comes first
+-- Every kind of ammo the player has, the gun in their hands comes first
 local function GetAmmoList(client)
-	local list, byID = {}, {}
+	local byID = {}
 
 	local function Get(id)
 		if (!byID[id]) then
 			byID[id] = {name = GetAmmoName(id), spare = client:GetAmmoCount(id), boxes = 0, order = 3}
-			list[#list + 1] = byID[id]
 		end
 
 		return byID[id]
@@ -513,6 +513,14 @@ local function GetAmmoList(client)
 		if (id != -1) then
 			local ammo = Get(id)
 			ammo.boxes = ammo.boxes + item:GetData("rounds", item.ammoAmount)
+		end
+	end
+
+	local list = {}
+
+	for _, ammo in pairs(byID) do
+		if ((ammo.gun or 0) + ammo.spare + ammo.boxes > 0) then
+			list[#list + 1] = ammo
 		end
 	end
 
@@ -605,8 +613,7 @@ function PANEL:Paint(w, h)
 		return
 	end
 
-	-- the ones that don't fit are below the drawing, without space for that this scrolls instead
-	local offset = self:GetParent().bAmmoBelow and 0 or math.Clamp(self.scroll, 0, math.max(count - AMMO_ROWS, 0))
+	local offset = math.Clamp(self.scroll, 0, math.max(count - AMMO_ROWS, 0))
 	self.scroll = offset
 
 	local font = GetAmmoFont(9.5 * scale)
@@ -622,7 +629,7 @@ function PANEL:Paint(w, h)
 		})
 	end
 
-	if (count > AMMO_ROWS and !self:GetParent().bAmmoBelow) then
+	if (count > AMMO_ROWS) then
 		local height = AMMO_ROWS * AMMO_ROW_HEIGHT * scale
 
 		surface.SetDrawColor(ix.config.Get("color"))
@@ -743,10 +750,6 @@ function PANEL:PerformLayout(w, h)
 
 	self:PlaceOnArt(self.ammo, unpack(AMMO_AREA))
 
-	local space = h / self.scale - ART_H - AMMO_MORE_MARGIN * 2 - AMMO_MORE_HEADER
-	self.ammoBelowRows = math.floor(space / AMMO_MORE_ROW_HEIGHT)
-	self.bAmmoBelow = self.bOwn and self.ammoBelowRows >= 2
-
 	if (IsValid(self.model)) then
 		self:PlaceOnArt(self.model, unpack(MODEL_AREA))
 	end
@@ -825,47 +828,6 @@ function PANEL:DrawTears(name, damage)
 	end
 end
 
--- All the ammo that didn't fit into the list, in two columns below the drawing
-function PANEL:DrawMoreAmmo()
-	local list = self.ammo.list
-	local count = #list - AMMO_ROWS
-
-	if (!self.bAmmoBelow or count <= 0) then return end
-
-	local ui, scale = Schema.ui, self.scale
-	local rows = math.min(math.ceil(count / 2), self.ammoBelowRows)
-	local color = ix.config.Get("color")
-	local x, y = self.artX, self.artY + math.floor((ART_H + AMMO_MORE_MARGIN) * scale)
-	local w, header = math.floor(ART_W * scale), math.floor(AMMO_MORE_HEADER * scale)
-	local headerFont, font = GetAmmoFont(9.5 * scale), GetAmmoFont(11 * scale)
-
-	ui.DrawBox(x, y, w, header + math.floor((rows * AMMO_MORE_ROW_HEIGHT + AMMO_MORE_MARGIN) * scale), ui.black, color, 10)
-	surface.SetDrawColor(color)
-	surface.DrawRect(x, y, w, header)
-
-	for column = 0, 1 do
-		local left = x + column * w * 0.5
-		local spareX, boxesX = left + AMMO_MORE_SPARE * scale, left + AMMO_MORE_BOXES * scale
-
-		DrawAmmoRow(headerFont, column == 0 and L("equipmentAmmoMore") or "", ui.black, left + 4 * scale, y + header * 0.5, {
-			{spareX, L("equipmentAmmoSpare"):utf8upper()},
-			{boxesX, L("equipmentAmmoBoxes"):utf8upper()}
-		})
-
-		for row = 1, rows do
-			local ammo = list[AMMO_ROWS + column * rows + row]
-			if (!ammo) then break end
-
-			local rowY = y + header + (AMMO_MORE_MARGIN * 0.5 + (row - 0.5) * AMMO_MORE_ROW_HEIGHT) * scale
-
-			DrawAmmoRow(font, ammo.name, ammo.order < 3 and COLOR_USED or COLOR_UNUSED, left + 4 * scale, rowY, {
-				{spareX, ammo.spare},
-				{boxesX, ammo.boxes > 0 and ammo.boxes or "-"}
-			})
-		end
-	end
-end
-
 -- They slowly light up and fade, and pulse a little
 function PANEL:DrawEyes(glow)
 	-- already glowing if the menu is opened while hurt
@@ -901,7 +863,6 @@ function PANEL:Paint(w, h)
 	end
 
 	DrawArt(name, self.artX or 0, self.artY or 0, self.scale)
-	self:DrawMoreAmmo()
 
 	-- not before the first layout
 	if (!damage or !self.artX) then return end

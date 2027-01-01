@@ -27,8 +27,9 @@ local soundSets = {
 			"breach2/scp/106/Decay0.ogg", "breach2/scp/106/Laugh.ogg"
 		},
 		fallback = {
-			"npc/stalker/stalker_scream1.wav", "npc/stalker/stalker_scream2.wav",
-			"npc/stalker/stalker_scream3.wav", "npc/stalker/stalker_scream4.wav",
+			"eternalis/environment/npc/scream_far/scream_far_01.wav", "eternalis/environment/npc/scream_far/scream_far_02.wav",
+			"eternalis/environment/npc/scream_far/scream_far_03.wav", "eternalis/environment/npc/scream_far/scream_far_04.wav",
+			"eternalis/environment/npc/scream_far/scream_far_05.wav", "eternalis/environment/npc/scream_far/scream_far_06.wav",
 			"physics/metal/metal_box_strain1.wav", "physics/metal/metal_box_strain2.wav",
 			"physics/metal/metal_box_strain3.wav", "ambient/materials/metal_stress1.wav",
 			"ambient/materials/metal_stress3.wav", "ambient/creatures/town_moan1.wav"

@@ -2,7 +2,7 @@ local PLUGIN = PLUGIN
 
 -- Messages go either to a department, which its workers can read on any terminal that runs this program, or to one
 -- terminal, where anyone who uses it can read them. Those only say which terminal they came from, not who wrote them.
-local PROGRAM = {name = "terminalProgramComms"}
+local PROGRAM = {name = "terminalProgramComms", icon = "communications"}
 
 local MAX_LENGTH = 300
 local TERMINAL_PREFIX = "terminal:"
@@ -253,14 +253,12 @@ else
 			Send(panel)
 		end
 
-		panel.recipient = panel:Add("DComboBox")
+		panel.recipient = PLUGIN:AddTerminalComboBox(panel)
 		panel.recipient:Dock(BOTTOM)
 		panel.recipient:DockMargin(0, 12, 0, 0)
 		panel.recipient:SetTall(32)
-		panel.recipient:SetFont("ixTerminalText")
-		panel.recipient:SetSortItems(false)
 
-		panel.list = panel:Add("DScrollPanel")
+		panel.list = PLUGIN:AddTerminalList(panel)
 		panel.list:Dock(FILL)
 
 		PROGRAM.Update(panel, state)

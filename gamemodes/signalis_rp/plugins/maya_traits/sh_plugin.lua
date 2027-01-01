@@ -28,6 +28,10 @@ ix.lang.AddTable("english", {
 	cmdCharAddTrait = "Give a character any trait, points and who it's meant for don't matter.",
 	cmdCharRemoveTrait = "Take a trait away from a character.",
 	cmdCharTraits = "List the traits of a character.",
+	cmdCharEditTraits = "Open a menu to change the traits of a character.",
+	traitsEditTitle = "Traits of %s",
+	traitsEditHint = "Points and who a trait is meant for don't matter here.",
+	traitsSaved = "You have changed the traits of %s.",
 	traitNotFound = "There is no trait called '%s'.",
 	traitAlreadyHas = "%s already has the trait %s.",
 	traitDoesntHave = "%s doesn't have the trait %s.",
@@ -353,6 +357,40 @@ ix.command.Add("CharTraits", {
 		end
 
 		return "@traitList", target:GetName(), table.concat(names, ", ")
+	end
+})
+
+ix.command.Add("CharEditTraits", {
+	description = "@cmdCharEditTraits",
+	adminOnly = true,
+	arguments = ix.type.character,
+	OnRun = function(self, client, target)
+		PLUGIN:OpenTraitEditor(client, target)
+	end
+})
+
+-- the same menu from the context menu of a player
+properties.Add("admin_traits", {
+	MenuLabel = "Edit Traits",
+	Order = 425,
+	MenuIcon = "icon16/user_comment.png",
+
+	Filter = function(self, entity, client)
+		return IsValid(entity) and entity:IsPlayer() and entity:GetCharacter() != nil and client:IsStaff()
+			and gamemode.Call("CanProperty", client, self.InternalName, entity) != false
+	end,
+
+	Action = function(self, entity)
+		self:MsgStart()
+			net.WriteEntity(entity)
+		self:MsgEnd()
+	end,
+
+	Receive = function(self, length, client)
+		local entity = net.ReadEntity()
+		if !self:Filter(entity, client) then return end
+
+		PLUGIN:OpenTraitEditor(client, entity:GetCharacter())
 	end
 })
 

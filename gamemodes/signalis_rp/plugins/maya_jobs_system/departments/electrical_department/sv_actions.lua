@@ -292,6 +292,28 @@ function junction.repair(client, entity)
 	end
 end
 
+local alarm = {}
+alarm.toggle = battery.toggle
+
+function alarm.automatic(client, entity)
+	entity:SetAutomatic(!entity:GetAutomatic())
+	entity:EmitSound(SWITCH_SOUND, 70)
+end
+
+function alarm.sound(client, entity)
+	entity:SetAlarmSound(entity:GetAlarmSound() % #PLUGIN.alarmSounds + 1)
+end
+
+function alarm.all(client, entity)
+	local bEnabled = !entity:GetEnabled()
+
+	for _, other in ipairs(ents.FindByClass("ix_power_alarm")) do
+		other:SetEnabled(bEnabled)
+	end
+
+	entity:EmitSound(SWITCH_SOUND, 70)
+end
+
 -- Used by other departments for their own machines. They add their actions to PLUGIN.actions by class.
 PLUGIN.DoTimed = DoTimed
 PLUGIN.NeedItem = NeedItem
@@ -302,11 +324,12 @@ PLUGIN.actions = {
 	ix_power_battery = battery,
 	ix_power_junction = junction,
 	ix_power_lamp = {},
+	ix_power_alarm = alarm,
 	ix_comm_terminal = {}
 }
 
 -- Set often while a slider is dragged, so they aren't worth a log line each
-local quiet = {controlRods = true, coolant = true, lightRadius = true, heat = true, price = true}
+local quiet = {controlRods = true, coolant = true, gasFlow = true, airFlow = true, lightRadius = true, heat = true, price = true}
 
 net.Receive("ixElectricalAction", function(_, client)
 	local entity = net.ReadEntity()

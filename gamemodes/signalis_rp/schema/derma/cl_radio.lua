@@ -1,16 +1,6 @@
 
 local PANEL = {}
 
-local radio_mockup = "eternalis/radio/radio_mockup.png"
-
-local radio_icon_tuner = "eternalis/radio/radio_icon_tuner.png"
-local radio_icon_welle = "eternalis/radio/radio_icon_welle.png"
-local radio_icon_att = "eternalis/radio/radio_icon_att.png"
-local radio_icon_burst = "eternalis/radio/radio_icon_burst.png"
-local radio_icon_test = "eternalis/radio/radio_icon_test.png"
-local radio_icon_signal = "eternalis/radio/radio_icon_signal.png"
-local radio_icon_data = "eternalis/radio/radio_icon_data.png"
-
 local sound_switch = "eternalis/signalis_ui/radio_switch.wav"
 local sound_static = "sound/eternalis/signalis_radio/tcp_random_radio_static.mp3"
 
@@ -45,15 +35,15 @@ local signals = {
 	*/
 }
 
-local size = 2
-local bH = 48
 local radioColor = Color(204, 53, 0, 255)
 
 local enabled = false
 local frequency = 160000
 local freqIncreaseAmount = 100
-local freqIncreaseAmountFast = 500
 local nextToggle = 0
+
+local volume_steps = 10
+local volume = math.Clamp(math.Round(cookie.GetNumber("signalisRadioVolume", volume_steps)), 0, volume_steps)
 
 local lastSignalDistance = nil
 
@@ -257,7 +247,7 @@ local function WhileRadioRunning()
 
 					-- Update volume of looped static
 					if static_enabled and IsValid(loopedStaticSound) then
-						loopedStaticSound:SetVolume(math.Clamp(intensity, 0.1, 1), 0)
+						loopedStaticSound:SetVolume(math.Clamp(intensity, 0.1, 1) * volume / volume_steps, 0)
 					end
 
 					if freqDist < 25000 then
@@ -299,7 +289,7 @@ local function WhileRadioRunning()
 
 						-- If the sound is playing, set the volume
                         if IsValid(v.sound) then
-                            v.sound:SetVolume(GetSignalVolume(v, freqDist, posDist), 0)
+                            v.sound:SetVolume(GetSignalVolume(v, freqDist, posDist) * volume / volume_steps, 0)
                         end
 					end
 				end
@@ -309,7 +299,6 @@ local function WhileRadioRunning()
 end
 
 local last5FFTs = {}
-local lastFFT = nil
 local nextFFT = 0
 local recombinedFFTs = nil
 
@@ -345,14 +334,9 @@ local function DrawOutsideRadio()
 	end
 end
 
-local is_icon_tuner_enabled = true
-local is_icon_welle_enabled = true
 local receivedSignal = 0
 
--- The inside of the TRANSKRIPTION box, in pixels of radio_mockup.png (146x255)
-local mockup_width, mockup_height = 146, 255
-local transcription_box = {x = 4, y = 187, w = 138, h = 61}
-local transcription_padding = 18
+local transcription_padding = 12
 local transcription_line_height = 25 -- the font has a lot of empty space above the letters
 local transcription_letter_time = 1 -- seconds of the recording that every letter takes
 local transcription_empty_text = "「NO DATA FEED」"
@@ -473,6 +457,20 @@ local function UpdateReception(sig)
 	return sig.sound:GetTime()
 end
 
+local transcription_time = nil -- where the recording is right now, nil while nothing is being received
+
+-- Runs the whole time the radio is on, so nothing is missed while the menu is closed
+local function TrackReception()
+	local signal = GetClosestSignal()
+
+	if signal and GetTranscriptionQuality(signal) > 0 then
+		transcription_time = UpdateReception(signal)
+	else
+		ResetTranscription()
+		transcription_time = nil
+	end
+end
+
 -- Splits the text into lines again when it, the space for it, or the start of the reception changes
 local function UpdateTranscription(text, width)
 	if transcription_text == text and transcription_width == width and transcription_lines_from == transcription_from then return end
@@ -590,27 +588,35 @@ end
 
 local frequencyTextEntry = nil
 
+-- The panel shows it in KHz
+local function FormatFrequency(value)
+	return string.format("%.1f", value / 1000)
+end
+
+local function UpdateFrequencyText()
+	if IsValid(frequencyTextEntry) then
+		frequencyTextEntry:SetText(FormatFrequency(frequency))
+	end
+end
+
 local function SetRunning(bEnabled)
 	enabled = bEnabled
 	surface.PlaySound(sound_switch)
 
 	if !enabled then
 		KillAllSounds()
+		ResetTranscription()
 		hook.Remove("Tick", "SignalisRadioTick")
+		hook.Remove("Tick", "SignalisRadioReception")
 		hook.Remove("HUDPaint", "SignalisRadioDrawOutside")
 	else
 		hook.Add("Tick", "SignalisRadioTick", WhileRadioRunning)
+		hook.Add("Tick", "SignalisRadioReception", TrackReception)
 		hook.Add("HUDPaint", "SignalisRadioDrawOutside", DrawOutsideRadio)
 	end
 
 	if IsValid(frequencyTextEntry) then
 		frequencyTextEntry:SetDisabled(!enabled)
-
-		if enabled then
-			frequencyTextEntry:SetValue(tostring(frequency))
-		else
-			frequencyTextEntry:SetText("")
-		end
 	end
 end
 
@@ -632,8 +638,13 @@ end
 
 -- Returns if there is one, if it's on, and its frequency
 function ix.radioModule.GetState()
-	return GetEquippedModule() != nil, enabled, frequency
+	local item = GetEquippedModule()
+
+	-- another module, or one that was switched off by the server, isn't on just because the panel says so
+	return item != nil, enabled and item != nil and item:GetData("enabled") == true, frequency
 end
+
+local nextEnable = 0
 
 -- Turns it on if it's off
 function ix.radioModule.Tune(newFrequency)
@@ -643,8 +654,12 @@ function ix.radioModule.Tune(newFrequency)
 
 	frequency = math.Clamp(math.Round(newFrequency), 50000, 250000)
 
-	if !enabled then
-		SetRunning(true)
+	if !enabled or (!item:GetData("enabled") and nextEnable < CurTime()) then
+		nextEnable = CurTime() + 0.5
+
+		if !enabled then
+			SetRunning(true)
+		end
 
 		net.Start("ixRadioEnabled")
 			net.WriteUInt(item.invID, 18)
@@ -655,86 +670,85 @@ function ix.radioModule.Tune(newFrequency)
 		return
 	end
 
-	if IsValid(frequencyTextEntry) then
-		frequencyTextEntry:SetValue(tostring(frequency))
-	end
+	UpdateFrequencyText()
 
 	sendFrequency(item.invID, frequency)
 end
 
+-- The look of the panel, in pixels
+local panel_width, panel_height = 292, 487
+local header_height = 36
+local scale_x, scale_width = 36, 220 -- where the line of the frequency scale is inside of the panel
+local min_frequency, max_frequency = 50000, 250000
+local color_line = Color(78, 78, 78)
+local color_text = Color(170, 170, 170)
+local color_grid = Color(38, 38, 38)
+
+local function DrawBorder(x, y, w, h)
+	surface.SetDrawColor(color_line)
+	surface.DrawOutlinedRect(x, y, w, h, 2)
+end
+
+local function DrawCentered(text, font, x, y, color)
+	draw.SimpleText(text, font, x, y, color, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+end
+
+-- Filled with orange when it's on, only a border when it's off
+local function DrawCell(w, h, text, bLit, bHovered, font)
+	if bLit then
+		surface.SetDrawColor(radioColor)
+		surface.DrawRect(0, 0, w, h)
+	else
+		DrawBorder(0, 0, w, h)
+	end
+
+	DrawCentered(text, font or "SignalisRadioText", w / 2, h / 2, bLit and color_black or bHovered and color_white or color_text)
+end
+
+-- Used by everything in the panel that tunes the radio
+local function SetFrequency(panel, newFrequency)
+	newFrequency = math.Clamp(math.Round(newFrequency), min_frequency, max_frequency)
+
+	if newFrequency != frequency then
+		frequency = newFrequency
+		frequencyChanged(panel, frequency)
+	end
+
+	UpdateFrequencyText()
+end
+
+-- The signal that's close enough to the tuned frequency to show up on the panel
+local function GetVisibleSignal()
+	local signal = enabled and GetClosestSignal()
+
+	if signal and signal.lastDistance and signal.lastDistance < 30000 then
+		return signal
+	end
+end
+
 function PANEL:Init()
-	self:SetSize(146 * size, 255 * size + bH)
+	self:SetSize(panel_width, panel_height)
 	self:SetPos(4, 4)
-	self:SetTitle("Radio module")
+	self:SetTitle("")
 	self:ParentToHUD()
 	self:SetDeleteOnClose(true)
 	self:SetMouseInputEnabled(true)
 
-	local panel = self:Add("DPanel")
-	panel:Dock(FILL)
+	self.btnMaxim:SetVisible(false)
+	self.btnMinim:SetVisible(false)
 
-	local btnPanel = self:Add("DPanel")
-	btnPanel:Dock(BOTTOM)
-	btnPanel:SetHeight(bH)
-
-	local buttonDecreaseFast = btnPanel:Add("DButton")
-	buttonDecreaseFast:SetText("")
-	buttonDecreaseFast:SetHeight(bH)
-	buttonDecreaseFast:SetWidth(28)
-	buttonDecreaseFast:Dock(LEFT)
-	buttonDecreaseFast.Paint = function(this, w, h)
-        --draw.RoundedBox(4, 0, 0, w, h, Color(25, 75, 25, 100))
-		if enabled then
-			draw.TextShadow({
-				text = "<<",
-				font = "SignalisRadioButtonsFast",
-				pos = {w / 2, h / 2},
-				xalign = TEXT_ALIGN_CENTER,
-				yalign = TEXT_ALIGN_CENTER,
-				color = color_white
-			}, 1, 255)
-		end
-	end
-	buttonDecreaseFast.Think = function()
-		if enabled and buttonDecreaseFast:IsDown() then
-			frequency = math.Clamp(frequency - freqIncreaseAmountFast, 50000, 250000)
-			frequencyChanged(self, frequency)
-			frequencyTextEntry:SetValue(tostring(frequency))
-		end
+	self.btnClose.Paint = function(this, w, h)
+		DrawCentered("X", "SignalisRadioText", w / 2, h / 2, this:IsHovered() and color_white or color_black)
 	end
 
-	local buttonDecrease = btnPanel:Add("DButton")
-	buttonDecrease:SetText("")
-	buttonDecrease:SetHeight(bH)
-	buttonDecrease:SetWidth(28)
-	buttonDecrease:Dock(LEFT)
-	buttonDecrease.Paint = function(this, w, h)
-        --draw.RoundedBox(4, 0, 0, w, h, Color(75, 25, 25, 100))
-		if enabled then
-			draw.TextShadow({
-				text = "<",
-				font = "SignalisRadioButtons",
-				pos = {w / 2, h / 2},
-				xalign = TEXT_ALIGN_CENTER,
-				yalign = TEXT_ALIGN_CENTER,
-				color = color_white
-			}, 1, 255)
-		end
-	end
-	buttonDecrease.Think = function()
-		if enabled and buttonDecrease:IsDown() then
-			frequency = math.Clamp(frequency - freqIncreaseAmount, 50000, 250000)
-			frequencyChanged(self, frequency)
-			frequencyTextEntry:SetValue(tostring(frequency))
-		end
-	end
+	self:AddFrequency()
+	self:AddScale()
 
-	local btn = btnPanel:Add("DButton")
-	btn:SetMouseInputEnabled(true)
-	btn:SetText("")
-	btn:SetSize(146 * size - 12, bH)
-	btn:Dock(FILL)
-	btn.DoClick = function()
+	local power = self:Add("DButton")
+	power:SetText("")
+	power:SetPos(12, 203)
+	power:SetSize(130, 30)
+	power.DoClick = function()
 		if nextToggle < CurTime() then
 			SetRunning(!enabled)
 			nextToggle = CurTime() + 0.2
@@ -742,310 +756,264 @@ function PANEL:Init()
 			setEnabledAndFrequency(self, enabled, frequency)
 		end
 	end
-	btn.Paint = function(this, w, h)
-		surface.SetDrawColor(radioColor.r, radioColor.g, radioColor.b, 255)
-		surface.DrawRect(4, 4, w - 8, h - 8)
-
-		surface.SetDrawColor(25, 25, 25, 255)
-		surface.DrawRect(6, 6, w - 12, h - 12)
-
-		local text = "Turn on"
-		if enabled then
-			text = "Turn off"
-		end
-		draw.TextShadow({
-			text = text,
-			font = "SignalisRadioFontToggle",
-			pos = {w / 2, h / 2},
-			xalign = TEXT_ALIGN_CENTER,
-			yalign = TEXT_ALIGN_CENTER,
-			color = color_white
-		}, 1, 255)
+	power.Paint = function(this, w, h)
+		DrawCell(w, h, "POWER", enabled, this:IsHovered(), "SignalisRadioBig")
 	end
 
-	local buttonIncreaseFast = btnPanel:Add("DButton")
-	buttonIncreaseFast:SetText("")
-	buttonIncreaseFast:SetHeight(bH)
-	buttonIncreaseFast:SetWidth(28)
-	buttonIncreaseFast:Dock(RIGHT)
-	buttonIncreaseFast.Paint = function(this, w, h)
-		if enabled then
-			draw.TextShadow({
-				text = ">>",
-				font = "SignalisRadioButtonsFast",
-				pos = {w / 2, h / 2},
-				xalign = TEXT_ALIGN_CENTER,
-				yalign = TEXT_ALIGN_CENTER,
-				color = color_white
-			}, 1, 255)
+	self:AddLamp("SIGNAL", 12, 239, function()
+		return GetVisibleSignal() and receivedSignal > CurTime()
+	end)
+
+	self:AddLamp("DATA", 12, 281, function()
+		return GetVisibleSignal()
+	end)
+
+	self:AddLamp("BURST", 150, 281, function()
+		local signal = GetVisibleSignal()
+
+		return signal and signal.is_burst
+	end)
+
+	self:AddSpectrum()
+	self:AddVolume()
+	self:AddTranscription()
+end
+
+-- The title and the other buttons of the frame aren't used
+function PANEL:ShowCloseButton(bShow)
+	self.btnClose:SetVisible(bShow)
+end
+
+function PANEL:PerformLayout(w, h)
+	self.btnClose:SetPos(w - header_height, 0)
+	self.btnClose:SetSize(header_height, header_height)
+end
+
+function PANEL:Paint(w, h)
+	local ui = Schema.ui
+
+	ui.DrawFill(0, 0, w, h, ui.black, 16, 0.97)
+
+	ui.DrawHeader(w, header_height, "RADIO", radioColor, w - header_height, "SignalisRadioBig")
+
+	ui.DrawOutline(0, 0, w, h, radioColor, 16)
+end
+
+-- A light that shows what is being received, looks like the buttons
+function PANEL:AddLamp(text, x, y, isLit)
+	local lamp = self:Add("DPanel")
+	lamp:SetPos(x, y)
+	lamp:SetSize(130, 30)
+	lamp:SetMouseInputEnabled(false)
+	lamp.Paint = function(this, w, h)
+		DrawCell(w, h, text, isLit())
+	end
+end
+
+function PANEL:AddFrequency()
+	local entry = self:Add("DTextEntry")
+	entry:SetPos(50, 49)
+	entry:SetSize(192, 84)
+	entry:SetFont("SignalisRadioFrequency")
+	entry:SetNumeric(true)
+	entry:SetMultiline(false)
+	entry:SetPaintBackground(false)
+	entry:SetDisabled(!enabled)
+
+	entry.OnValueChange = function(this, value)
+		-- it's also called when nothing was typed, the text is less precise than the frequency
+		if value == FormatFrequency(frequency) then return end
+
+		local number = tonumber(value)
+
+		if number then
+			-- 179.5 and 179500 are the same
+			SetFrequency(self, number < 1000 and number * 1000 or number)
+		else
+			UpdateFrequencyText()
 		end
 	end
-	buttonIncreaseFast.Think = function()
-		if enabled and buttonIncreaseFast:IsDown() then
-			frequency = math.Clamp(frequency + freqIncreaseAmountFast, 50000, 250000)
-			frequencyTextEntry:SetValue(tostring(frequency))
-			frequencyChanged(self, frequency)
+
+	entry.Paint = function(this, w, h)
+		local text = this:GetText()
+
+		DrawBorder(0, 0, w, h)
+		DrawCentered(text, "SignalisRadioFrequency", w / 2, h / 2, enabled and radioColor or color_line)
+
+		if enabled and this:HasFocus() and CurTime() % 1 < 0.5 then
+			surface.SetFont("SignalisRadioFrequency")
+
+			local textWidth = surface.GetTextSize(text)
+			local caretX = surface.GetTextSize(text:sub(1, this:GetCaretPos()))
+
+			surface.SetDrawColor(color_white)
+			surface.DrawRect((w - textWidth) / 2 + caretX, h / 2 - 20, 2, 40)
 		end
 	end
 
-	local buttonIncrease = btnPanel:Add("DButton")
-	buttonIncrease:SetText("")
-	buttonIncrease:SetHeight(bH)
-	buttonIncrease:SetWidth(28)
-	buttonIncrease:Dock(RIGHT)
-	buttonIncrease.Paint = function(this, w, h)
-		if enabled then
-			draw.TextShadow({
-				text = ">",
-				font = "SignalisRadioButtons",
-				pos = {w / 2, h / 2},
-				xalign = TEXT_ALIGN_CENTER,
-				yalign = TEXT_ALIGN_CENTER,
-				color = color_white
-			}, 1, 255)
-		end
-	end
-	buttonIncrease.Think = function()
-		if enabled and buttonIncrease:IsDown() then
-			frequency = math.Clamp(frequency + freqIncreaseAmount, 50000, 250000)
-			frequencyTextEntry:SetValue(tostring(frequency))
-			frequencyChanged(self, frequency)
-		end
-	end
+	frequencyTextEntry = entry
+	UpdateFrequencyText()
+end
 
-	local img_bg = vgui.Create("DImage", panel)
-	img_bg:Dock(FILL)
-	img_bg:SetImage(radio_mockup)
-
-	local bar_range_start = 47 * size
-	local bar_range_width = 103 * size
-
-	local bar_width = 2 * size
-	local bar_height = 8 * size
-
-	local signal_bars_start = 45 * size
-	local signalis_bars = {
-		-- 7 x 4
-		[1] = 4,
-		[2] = 4,
-		[3] = 4,
-		[4] = 4,
-		[5] = 4,
-		[6] = 4,
-		[7] = 4,
-
-		[8] = 3,
-
-		-- 8 x 4
-		[9] = 4,
-		[10] = 4,
-		[11] = 4,
-		[12] = 4,
-		[13] = 4,
-		[14] = 4,
-		[15] = 4,
-		[16] = 4,
-
-		[17] = 3,
-
-		-- 8 x 4
-		[18] = 4,
-		[19] = 4,
-		[20] = 4,
-		[21] = 4,
-		[22] = 4,
-		[23] = 4,
-		[24] = 4,
-		[25] = 4,
-
-		[26] = 3,
-
-		-- 8 x 4
-		[27] = 4,
-		[28] = 4,
-		[29] = 4,
-		[30] = 4,
-		[31] = 4,
-		[32] = 4,
-		[33] = 4,
-		[34] = 4,
-
-		[35] = 3,
-
-		-- 9 x 4
-		[36] = 4,
-		[37] = 4,
-		[38] = 4,
-		[39] = 4,
-		[40] = 4,
-		[41] = 4,
-		[42] = 4,
-		[44] = 4,
-		[45] = 4,
-	}
-
-	local signal_bar_height = 2
-
-	if is_icon_tuner_enabled then
-		local img_icon_tuner = vgui.Create("DImage", img_bg)
-		img_icon_tuner:SetImage(radio_icon_tuner)
-		img_icon_tuner:Dock(FILL)
-		local originalPaint = img_icon_tuner.Paint
-		img_icon_tuner.Paint = function(this, w, h)
-			if enabled then
-				originalPaint(this, w, h)
+-- The arrows are for small steps, clicking or dragging on the scale goes right to a frequency
+function PANEL:AddScale()
+	local function AddArrow(text, x, amount)
+		local arrow = self:Add("DButton")
+		arrow:SetText("")
+		arrow:SetPos(x, 160)
+		arrow:SetSize(24, 32)
+		arrow.Think = function(this)
+			if enabled and this:IsDown() then
+				SetFrequency(self, frequency + amount)
 			end
 		end
-	end
-
-	if is_icon_welle_enabled then
-		local img_icon_welle = vgui.Create("DImage", img_bg)
-		img_icon_welle:SetImage(radio_icon_welle)
-		img_icon_welle:Dock(FILL)
-		local originalPaint = img_icon_welle.Paint
-		img_icon_welle.Paint = function(this, w, h)
-			if enabled then
-				originalPaint(this, w, h)
-			end
+		arrow.Paint = function(this, w, h)
+			DrawCentered(text, "SignalisRadioBig", w / 2, h / 2, !enabled and color_line or this:IsHovered() and color_white or radioColor)
 		end
 	end
 
-	local img_icon_data = vgui.Create("DImage", img_bg)
-	img_icon_data:SetImage(radio_icon_data)
-	img_icon_data:Dock(FILL)
-	local originalDataPaint = img_icon_data.Paint
-	img_icon_data.Paint = function(this, w, h)
-		if enabled then
-			local signal = GetClosestSignal()
-			if signal and signal.lastDistance and signal.lastDistance < 30000 then
-				originalDataPaint(this, w, h)
-			end
+	AddArrow("<", 6, -freqIncreaseAmount)
+	AddArrow(">", panel_width - 30, freqIncreaseAmount)
+
+	-- a bit wider than the line, for the numbers and the marker at its ends
+	local margin = 6
+	local scale = self:Add("DButton")
+	scale:SetText("")
+	scale:SetPos(scale_x - margin, 140)
+	scale:SetSize(scale_width + margin * 2, 54)
+	scale.Think = function(this)
+		if enabled and this:IsDown() then
+			local fraction = math.Clamp((this:ScreenToLocal(gui.MouseX(), 0) - margin) / scale_width, 0, 1)
+
+			SetFrequency(self, math.Round(Lerp(fraction, min_frequency, max_frequency) / freqIncreaseAmount) * freqIncreaseAmount)
 		end
 	end
+	scale.Paint = function(this, w, h)
+		surface.SetDrawColor(color_line)
+		surface.DrawRect(margin, 41, scale_width + 2, 2)
 
-	local img_icon_signal = vgui.Create("DImage", img_bg)
-	img_icon_signal:SetImage(radio_icon_signal)
-	img_icon_signal:Dock(FILL)
-	local originalSignalPaint = img_icon_signal.Paint
-	img_icon_signal.Paint = function(this, w, h)
-		if enabled then
-			local signal = GetClosestSignal()
-			if signal and signal.lastDistance and signal.lastDistance < 30000 and receivedSignal > CurTime() then
-				originalSignalPaint(this, w, h)
+		for i = 0, 8 do
+			local x = margin + math.Round(scale_width * i / 8)
+
+			surface.SetDrawColor(color_line)
+			surface.DrawRect(x, 28, 2, 13)
+
+			if i % 2 == 0 then
+				DrawCentered(50 + i * 25, "SignalisRadioScale", x + 1, 9, color_text)
 			end
 		end
-	end
 
-	local img_icon_burst = vgui.Create("DImage", img_bg)
-	img_icon_burst:SetImage(radio_icon_burst)
-	img_icon_burst:Dock(FILL)
-	local originalBurstPaint = img_icon_burst.Paint
-	img_icon_burst.Paint = function(this, w, h)
 		if enabled then
-			local signal = GetClosestSignal()
-			if signal and signal.lastDistance and signal.lastDistance < 30000 and signal.is_burst then
-				originalBurstPaint(this, w, h)
-			end
+			local fraction = (frequency - min_frequency) / (max_frequency - min_frequency)
+
+			surface.SetDrawColor(color_white)
+			surface.DrawRect(margin + math.Round(scale_width * fraction) - 1, 22, 5, 24)
 		end
 	end
+end
 
-	local img_overlay = vgui.Create("DPanel", img_bg)
-	img_overlay:Dock(FILL)
-	img_overlay.Paint = function(this, w, h)
-		draw.Text({
-			text = "RECEIVER",
-			font = "SignalisRadioReceiver",
-			pos = {w / 2, 9 * size},
-			xalign = TEXT_ALIGN_CENTER,
-			yalign = TEXT_ALIGN_CENTER,
-			color = color_black
-		}, 1, 255)
+function PANEL:AddSpectrum()
+	local spectrum = self:Add("DPanel")
+	spectrum:SetPos(150, 203)
+	spectrum:SetSize(130, 66)
+	spectrum:SetMouseInputEnabled(false)
+	spectrum.Paint = function(this, w, h)
+		local signal = enabled and GetClosestSignal()
+		local strength = 0
 
-		if enabled then
-			-- draw frequency
-			/*
-			local frq = tostring(frequency)
-			if string.len(frq) < 6 then
-				frq = "0" .. frq
-			end
-			draw.Text({
-				text = string.Left(frq, 3) .. "." .. string.Right(frq, 3),
-				font = "SignalisRadioFrequency",
-				pos = {w / 2 + 2, 39 * size},
-				xalign = TEXT_ALIGN_CENTER,
-				yalign = TEXT_ALIGN_CENTER,
-				color = radioColor
-			}, 1, 255)
-			*/
+		if signal then
+			strength = GetSignalVolume(signal, math.abs(frequency - signal.frequency), LocalPlayer():GetPos():Distance(signal.pos))
 
-			-- frequency bar
-			surface.SetDrawColor(255, 255, 255, 255)
-			surface.DrawRect(bar_range_start + (bar_range_width * ((frequency - 50000) / 250000)), 68 * size, bar_width, bar_height)
+			if IsValid(signal.sound) and nextFFT < CurTime() then
+				local fft = AnalyzeFFT(signal.sound)
 
-			-- signal bars
-			local signal = GetClosestSignal()
-			local pos = signal_bars_start
-			local isOdd = true
-			local num = 1
-
-			if signal and signal.sound and (lastFFT == nil or nextFFT < CurTime()) then
-				lastFFT = AnalyzeFFT(signal.sound)
-
-				recombinedFFTs = addAndCalculateLast5FFTs(lastFFT)
+				if fft then
+					recombinedFFTs = addAndCalculateLast5FFTs(fft)
+				end
 
 				nextFFT = CurTime() + 0.005
 			end
+		end
 
-			local signalStrength = 0
+		for i = 1, 22 do
+			local x = (i - 1) * 6
 
-			if signal then
-				signalStrength = GetSignalVolume(signal, math.abs(frequency - signal.frequency), LocalPlayer():GetPos():Distance(signal.pos))
-			end
+			surface.SetDrawColor(color_grid)
+			surface.DrawRect(x + 1, 0, 2, h)
 
-			for k,v in pairs(signalis_bars) do
-				isOdd = !isOdd
+			if enabled then
+				local level = signal and recombinedFFTs and math.Clamp(recombinedFFTs[i] * 2000 * strength / 120, 0, 1) or 0
 
-				if isOdd then
-					local barLength = signal_bar_height
-
-					if signal != nil then
-						if recombinedFFTs and recombinedFFTs[num] then
-							barLength = math.Clamp(((recombinedFFTs[num] * 1000) * signalStrength) * 2, signal_bar_height, 120)
-
-							if barLength > 30 then
-								receivedSignal = CurTime() + 0.07
-							end
-						end
-						num = num + 1
-					end
-
-					surface.SetDrawColor(255, 255, 255, 255)
-					surface.DrawRect(pos, (140 * size) - barLength, v, barLength)
+				if level > 0.25 then
+					receivedSignal = CurTime() + 0.25
 				end
- 
-				pos = pos + v
+
+				local barHeight = math.max(math.Round(level * h), 2)
+
+				surface.SetDrawColor(color_white)
+				surface.DrawRect(x, h - barHeight, 4, barHeight)
 			end
 		end
 	end
+end
 
-	local transcription_panel = vgui.Create("DPanel", img_bg)
-	transcription_panel.Paint = function(this, w, h)
-		if !enabled then
-			ResetTranscription()
-			return
+-- Only for this player and remembered between sessions. Clicking on the text mutes it, the mouse wheel works too
+function PANEL:AddVolume()
+	local width = panel_width - 24
+
+	-- the steps begin after the longer one of the two texts
+	surface.SetFont("SignalisRadioText")
+	local bars_x = math.max((surface.GetTextSize("VOLUME")), (surface.GetTextSize("MUTED"))) + 6
+	local bar_width = math.floor((width - bars_x) / volume_steps)
+	bars_x = width - bar_width * volume_steps
+
+	local function SetVolume(newVolume)
+		newVolume = math.Clamp(newVolume, 0, volume_steps)
+
+		if newVolume != volume then
+			volume = newVolume
+			cookie.Set("signalisRadioVolume", volume)
 		end
+	end
+
+	local bar = self:Add("DButton")
+	bar:SetText("")
+	bar:SetPos(12, 317)
+	bar:SetSize(width, 30)
+	bar.Think = function(this)
+		if this:IsDown() then
+			SetVolume(math.ceil((this:ScreenToLocal(gui.MouseX(), 0) - bars_x) / bar_width))
+		end
+	end
+	bar.OnMouseWheeled = function(this, delta)
+		SetVolume(volume + (delta > 0 and 1 or -1))
+
+		return true
+	end
+	bar.Paint = function(this, w, h)
+		draw.SimpleText(volume > 0 and "VOLUME" or "MUTED", "SignalisRadioText", 0, h / 2, this:IsHovered() and color_white or color_text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+
+		for i = 1, volume_steps do
+			surface.SetDrawColor(i > volume and color_grid or enabled and radioColor or color_line)
+			surface.DrawRect(bars_x + (i - 1) * bar_width + 3, 4, bar_width - 3, h - 8)
+		end
+	end
+end
+
+function PANEL:AddTranscription()
+	local transcription_panel = self:Add("DPanel")
+	transcription_panel:SetPos(12, 353)
+	transcription_panel:SetSize(panel_width - 24, 122)
+	transcription_panel:SetMouseInputEnabled(false)
+	transcription_panel.Paint = function(this, w, h)
+		DrawBorder(0, 0, w, h)
+
+		if !enabled then return end
 
 		local signal = GetClosestSignal()
 		local quality = signal and GetTranscriptionQuality(signal) or 0
 		local text = signal and GetSignalTranscription(signal) or ""
-
-		local time = nil
-
-		if quality > 0 then
-			time = UpdateReception(signal)
-		else
-			ResetTranscription()
-		end
+		local time = transcription_time
 
 		-- There is no sound for a moment when the recording loops, that's not a lost signal
 		if quality <= 0 or text == "" or (!time and !transcription_sound) then
@@ -1076,96 +1044,6 @@ function PANEL:Init()
 			surface.SetDrawColor(255, 255, 255, 255)
 			surface.DrawRect(cursorX, cursorY + 7, transcription_cursor_width, transcription_cursor_height)
 		end
-	end
-
-	-- The mockup is scaled to fit the window, so the text area has to be scaled the same way
-	img_bg.PerformLayout = function(this, w, h)
-		local scaleX, scaleY = w / mockup_width, h / mockup_height
-
-		transcription_panel:SetPos(math.Round(transcription_box.x * scaleX), math.Round(transcription_box.y * scaleY))
-		transcription_panel:SetSize(math.floor(transcription_box.w * scaleX), math.floor(transcription_box.h * scaleY))
-	end
-
-	frequencyTextEntry = vgui.Create("DTextEntry", self)
-	frequencyTextEntry:SetPos(28 * size + 1 + 4, 34 * size + 1)
-	frequencyTextEntry:SetSize(92 * size - 2 - 4, 36 * size)
-	frequencyTextEntry:SetNumeric(true)
-	frequencyTextEntry:SetEditable(true)
-	frequencyTextEntry:SetDisabled(false)
-	frequencyTextEntry:SetMultiline(false)
-
-	local originalCaretPos = nil
-	frequencyTextEntry.Think = function()
-		if enabled and originalCaretPos == nil and frequencyTextEntry:GetCaretPos() != 0 then
-			if originalCaretPos != frequencyTextEntry:GetCaretPos() then
-				originalCaretPos = frequencyTextEntry:GetCaretPos()
-				frequencyTextEntry.Think = nil
-			end
-		end
-	end
-
-	frequencyTextEntry.OnValueChange = function(this, value)
-		if value then
-			if tonumber(value) > 250000 then
-				local caretPos = this:GetCaretPos()
-				this:SetText("250000")
-				this:SetCaretPos(caretPos - 1)
-				frequency = 250000
-
-			elseif tonumber(value) < 50000 then
-				local caretPos = this:GetCaretPos()
-				this:SetText("50000")
-				this:SetCaretPos(caretPos + 1)
-				frequency = 50000
-			else
-
-				frequency = tonumber(value)
-			end
-
-			-- typed ones have to reach the server too
-			frequencyChanged(self, frequency)
-		end
-	end
-	frequencyTextEntry:SetFont("SignalisRadioFrequency")
-	frequencyTextEntry:SetPaintBackground(false)
-	frequencyTextEntry:SetTextColor(color_white)
-
-	frequencyTextEntry.Paint = function(this, w, h)
-		if enabled then
-			local txt = this:GetText()
-			local caretPos = this:GetCaretPos()
-
-			surface.SetFont("SignalisRadioFrequency")
-			local cW, cH = surface.GetTextSize("9")
-			local sW, sH = surface.GetTextSize(txt)
-			local tW, tH = surface.GetTextSize(string.sub(txt, 1, caretPos))
-
-			-- draw caret pos line after the text
-			draw.Text({
-				text = txt,
-				font = "SignalisRadioFrequency",
-				pos = {w / 2, h / 2 + 2},
-				xalign = TEXT_ALIGN_CENTER,
-				yalign = TEXT_ALIGN_CENTER,
-				color = radioColor
-			}, 1, 255)
-
-			if originalCaretPos then
-				-- draw caret
-				draw.Text({
-					text = "|",
-					font = "SignalisRadioFrequency",
-					pos = {((w - sW) / 2) + tW - (cW / 2), h / 2 + 2},
-					xalign = TEXT_ALIGN_LEFT,
-					yalign = TEXT_ALIGN_CENTER,
-					color = color_white
-				}, 1, 255)
-			end
-		end
-	end
-
-	if enabled then
-		frequencyTextEntry:SetValue(tostring(frequency))
 	end
 end
 

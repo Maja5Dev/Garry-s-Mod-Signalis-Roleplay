@@ -15,7 +15,7 @@ CLASS.models = {}
 ix.class.AddOutfit(CLASS.models, {
 	mdl = "models/maya/eulr.mdl",
 	gender = "female"
-}, {[2] = 1}, 15)
+}, {[2] = 1, [4] = 1}, 15)
 
 -- they wear their own gear
 local function AddOutfit(model, hairs, canUse)
@@ -108,4 +108,5 @@ function CLASS:OnCharacterCreated(client, character)
 	inventory:Add("pilotka", 1, {
 		equip = !ix.class.WearsOwnGear(character)
 	})
+	ix.class.GiveArmor(character, "armor_eulr")
 end

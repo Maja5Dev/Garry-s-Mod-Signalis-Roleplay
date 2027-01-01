@@ -51,7 +51,7 @@ ITEM.functions.Throw = {
 			can:EmitSound("physics/metal/metal_canister_impact_hard" .. math.random(1, 3) .. ".wav", 90 - impacts * 4, math.random(105, 120))
 		end)
 
-		client:EmitSound("npc/zombie/claw_miss1.wav", 60)
+		client:EmitSound("weapons/iceaxe/iceaxe_swing1.wav", 60)
 
 		return false
 	end,

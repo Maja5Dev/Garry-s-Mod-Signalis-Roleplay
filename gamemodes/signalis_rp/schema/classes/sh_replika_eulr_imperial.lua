@@ -14,7 +14,7 @@ CLASS.models = {}
 ix.class.AddOutfit(CLASS.models, {
 	mdl = "models/maya/eulr.mdl",
 	gender = "female"
-}, {[2] = 1}, 15)
+}, {[2] = 1, [4] = 1}, 15)
 
 CLASS.health = 100
 CLASS.physical_damage_taken = 0.9
@@ -91,4 +91,5 @@ function CLASS:OnCharacterCreated(client, character)
 	inventory:Add("pilotka", 1, {
 		equip = true
 	})
+	ix.class.GiveArmor(character, "armor_eulr")
 end

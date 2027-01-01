@@ -8,8 +8,10 @@ function meta:IsFemale()
 		local class = ix.class.GetClass(character.vars.class)
 
 		if class then
+			local model = Schema:GetNormalModel(self:GetModel())
+
 			for k,v in pairs(class.models) do
-				if v.mdl == self:GetModel() then
+				if v.mdl == model then
 					if v.gender then
 						return v.gender == "female"
 					end

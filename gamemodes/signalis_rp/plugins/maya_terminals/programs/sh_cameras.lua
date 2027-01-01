@@ -1,7 +1,7 @@
 local PLUGIN = PLUGIN
 
 -- Going through the cameras quickly must not skip any, or the name on the screen wouldn't match the picture
-local PROGRAM = {name = "terminalProgramCameras", bNoDelay = true}
+local PROGRAM = {name = "terminalProgramCameras", icon = "cameras", bNoDelay = true}
 
 if (SERVER) then
 	function PROGRAM.GetState()
@@ -201,7 +201,7 @@ else
 
 		PLUGIN:AddTerminalText(panel, L("cameraCount", online, #state.cameras)):DockMargin(0, 0, 0, 12)
 
-		local list = panel:Add("DScrollPanel")
+		local list = PLUGIN:AddTerminalList(panel)
 		list:Dock(FILL)
 
 		if (#state.cameras == 0) then
@@ -223,6 +223,7 @@ else
 			button:Dock(TOP)
 			button:DockMargin(0, 0, 0, 4)
 			button.bLeft = true
+			button.icon = camera.bOnline and "cameras" or "warning"
 		end
 	end
 

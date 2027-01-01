@@ -104,6 +104,58 @@ game.AddAmmoType({
 })
 
 game.AddAmmoType({
+    name = "ammo665mm",
+    dmgtype = DMG_BULLET,
+    tracer = TRACER_LINE_AND_WHIZ,
+    plydmg = 8,
+    npcdmg = 10,
+    force = 1500,
+    maxcarry = 180,
+    minsplash = 2,
+    maxsplash = 4,
+    flags = 0
+})
+
+game.AddAmmoType({
+    name = "ammo917mm",
+    dmgtype = DMG_BULLET,
+    tracer = TRACER_LINE_AND_WHIZ,
+    plydmg = 15,
+    npcdmg = 20,
+    force = 3000,
+    maxcarry = 180,
+    minsplash = 2,
+    maxsplash = 4,
+    flags = 0
+})
+
+game.AddAmmoType({
+    name = "ammo762mm",
+    dmgtype = DMG_BULLET,
+    tracer = TRACER_LINE_AND_WHIZ,
+    plydmg = 12,
+    npcdmg = 15,
+    force = 3000,
+    maxcarry = 180,
+    minsplash = 2,
+    maxsplash = 4,
+    flags = 0
+})
+
+game.AddAmmoType({
+    name = "ammo12755mm",
+    dmgtype = DMG_BULLET,
+    tracer = TRACER_LINE_AND_WHIZ,
+    plydmg = 20,
+    npcdmg = 30,
+    force = 7000,
+    maxcarry = 180,
+    minsplash = 2,
+    maxsplash = 4,
+    flags = 0
+})
+
+game.AddAmmoType({
     name = "ammo743mm",
     dmgtype = DMG_BULLET,
     tracer = TRACER_LINE_AND_WHIZ,
@@ -234,6 +286,19 @@ game.AddAmmoType({
 })
 
 game.AddAmmoType({
+    name = "ammopepper",
+    dmgtype = DMG_NERVEGAS,
+    tracer = TRACER_NONE,
+    plydmg = 1,
+    npcdmg = 1,
+    force = 100,
+    maxcarry = 400,
+    minsplash = 2,
+    maxsplash = 4,
+    flags = 0
+})
+
+game.AddAmmoType({
     name = "grenadeshell",
     dmgtype = DMG_BLAST,
     tracer = TRACER_NONE,
@@ -255,6 +320,10 @@ if CLIENT then
     language.Add("#ammo357", ".357")
     language.Add("#ammolaser", "Mining laser ammo")
     language.Add("#ammostun", "Stun ammo")
+    language.Add("#ammo665mm", "6.65x35 Imperial")
+    language.Add("#ammo917mm", "9x17mm Hollow Point")
+    language.Add("#ammo762mm", "7.62x55 ENPA")
+    language.Add("#ammo12755mm", "12.7x55 Subsonic")
     language.Add("#ammo743mm", "7x43mm")
     language.Add("#ammo840mm", "8x40mm")
     language.Add("#ammo655mm", "6.5x55mm")
@@ -266,4 +335,5 @@ if CLIENT then
     language.Add("#ammorocket", "Rocket")
     language.Add("#ammorepair", "Repair Spray Canister")
     language.Add("#grenadeshell", "26.5x100mm HE")
+    language.Add("#ammopepper", "Irritant balls")
 end
