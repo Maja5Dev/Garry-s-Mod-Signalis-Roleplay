@@ -13,7 +13,7 @@ local colorModify = {
 hook.Add("PrePixelationEffect", "ixColorGradingEffect", function()
 	if !ix.config.Get("colorGradingEnabled", true) or !ix.option.Get("colorGradingEnabled", true) then return end
 
-	colorModify["$pp_colour_brightness"] = ix.config.Get("colorGradingBrightness", -0.05)
+	colorModify["$pp_colour_brightness"] = ix.config.Get("colorGradingBrightness", 0)
 	colorModify["$pp_colour_contrast"] = ix.config.Get("colorGradingContrast", 1)
 	colorModify["$pp_colour_colour"] = ix.config.Get("colorGradingSaturation", 1)
 	colorModify["$pp_colour_mulr"] = ix.config.Get("colorGradingRed", 0)

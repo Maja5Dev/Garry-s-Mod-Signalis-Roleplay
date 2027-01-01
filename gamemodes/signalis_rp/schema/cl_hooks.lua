@@ -47,7 +47,7 @@ end
 local colorModify = {
 	["$pp_colour_colour"] = 0.9,
 	["$pp_colour_mulr"] = 0.07,
-	["$pp_colour_brightness"] = -0.03,
+	["$pp_colour_brightness"] = 0, -- below 0 the dark places of the maps turn black
 	["$pp_colour_contrast"] = 1.25
 }
 

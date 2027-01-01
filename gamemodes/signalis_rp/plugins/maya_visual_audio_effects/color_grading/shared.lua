@@ -7,7 +7,7 @@ ix.config.Add("colorGradingEnabled", true, "Whether or not to enable the color g
 	category = "Visual Effects"
 })
 
-ix.config.Add("colorGradingBrightness", -0.05, "Brightness added to the screen, 0 is neutral.", nil, {
+ix.config.Add("colorGradingBrightness", 0, "Brightness added to the screen, 0 is neutral. Even a bit below 0 turns dark places black.", nil, {
 	data = {min = -1, max = 1, decimals = 2},
 	category = "Visual Effects"
 })

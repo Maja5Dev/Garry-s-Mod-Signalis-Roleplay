@@ -18,8 +18,8 @@ local SPEED_BRIGHTEN, SPEED_DARKEN = 4, 1.2
 
 -- how much contrast is lost when the eyes aren't used to the dark at all, and the least that is always left
 local DARK_STRENGTH, DARK_MIN = 0.6, 0.5
--- how much more they see once they're used to it. The brightness makes up for the color grading, which turns dark gray black
-local LIFT_CONTRAST, LIFT_BRIGHTNESS = 0.8, 0.035
+-- how much more they see once they're used to it.
+local LIFT_CONTRAST, LIFT_BRIGHTNESS = 0.8, 0.01
 local NOISE_ALPHA = 25
 
 -- darker than this is where the colors go away
