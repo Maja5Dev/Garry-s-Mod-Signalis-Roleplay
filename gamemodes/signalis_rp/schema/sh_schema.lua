@@ -170,7 +170,7 @@ do
 	CLASS.format = "%s broadcasts \"%s\""
 
 	function CLASS:CanSay(speaker, text)
-		if (speaker:Team() != FACTION_ADMIN) then
+		if (!speaker:IsStaff()) then
 			speaker:NotifyLocalized("notAllowed")
 
 			return false

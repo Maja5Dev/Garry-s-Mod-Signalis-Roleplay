@@ -90,6 +90,8 @@ end
 function ITEM:EquipRadioModule(client)
 	self:SetData("equip", true)
 
+	if (!IsValid(client)) then return end
+
 	client:SendPlaySound("eternalis/items/equip.wav")
 
 	net.Start("ixEquippedRadioModule")
@@ -99,6 +101,9 @@ end
 
 function ITEM:UnequipRadioModule(client)
 	self:SetData("equip", false)
+
+	-- nobody has it when it was in a container or on a corpse
+	if (!IsValid(client)) then return end
 
 	net.Start("ixUnequippedRadioModule")
 		net.WriteString(self.invID)

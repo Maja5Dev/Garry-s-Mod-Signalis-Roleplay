@@ -376,7 +376,9 @@ if (SERVER) then
 
 	-- A bag on a corpse belongs to nobody, or it would be loaded and deleted together with the character who had it
 	function PLUGIN:OnItemTransferred(item, curInv, inventory)
-		if (!inventory.vars or !inventory.vars.isCorpse or !item.isBag) then return end
+		if (!inventory.vars or !inventory.vars.isCorpse) then return end
+		-- radio modules are bags too, but without anything in them
+		if (!item.isBag or !item.GetInventory) then return end
 
 		local bag = item:GetInventory()
 		if (!bag) then return end

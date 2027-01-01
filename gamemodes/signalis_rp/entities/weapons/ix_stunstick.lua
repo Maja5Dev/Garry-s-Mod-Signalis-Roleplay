@@ -212,6 +212,8 @@ function SWEP:PrimaryAttack()
 					entity.ixStuns = (entity.ixStuns or 0) + 1
 
 					timer.Simple(10, function()
+						if (!IsValid(entity)) then return end
+
 						entity.ixStuns = math.max(entity.ixStuns - 1, 0)
 					end)
 				end

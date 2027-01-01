@@ -61,7 +61,7 @@ function Schema:CharacterVarChanged(character, key, oldValue, value)
 	if (key == "name") then
 		local factionTable = ix.faction.Get(client:Team())
 
-		if (factionTable.OnNameChanged) then
+		if (factionTable and factionTable.OnNameChanged) then
 			factionTable:OnNameChanged(client, oldValue, value)
 		end
 	end

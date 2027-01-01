@@ -118,7 +118,9 @@ function PANEL:Init()
 				timer.Remove("ixCraftingSearch")
 				self:LoadRecipes(realName)
 				timer.Simple(0.01, function()
-					self.scroll:InvalidateLayout()
+					if (IsValid(self) and IsValid(self.scroll)) then
+						self.scroll:InvalidateLayout()
+					end
 				end)
 			end
 		end

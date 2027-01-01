@@ -1,18 +1,3 @@
-do
-	local COMMAND = {}
-	COMMAND.arguments = ix.type.text
-
-	function COMMAND:OnRun(client, message)
-		if (!client:IsRestricted()) then
-			ix.chat.Send(client, "dispatch", message)
-		else
-			return "@notNow"
-		end
-	end
-
-	ix.command.Add("Dispatch", COMMAND)
-end
-
 -- The module that is installed and switched on, or nil and whether they have one at all
 function Schema:GetRadioModule(client)
 	local radios = client:GetCharacter():GetInventory():GetItemsByUniqueID("module_radio", true)

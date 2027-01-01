@@ -161,6 +161,7 @@ end
 
 ITEM.postHooks.drop = function(item, result)
 	local index = item:GetData("id")
+	if (!index) then return end
 
 	local query = mysql:Update("ix_inventories")
 		query:Update("character_id", 0)
@@ -231,6 +232,7 @@ end
 
 function ITEM:OnTransferred(curInv, inventory)
 	local bagInventory = self:GetInventory()
+	if (!bagInventory) then return end -- not loaded yet
 
 	if (isfunction(curInv.GetOwner)) then
 		local owner = curInv:GetOwner()

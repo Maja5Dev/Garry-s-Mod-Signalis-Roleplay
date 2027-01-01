@@ -936,7 +936,7 @@ local function Radio(client)
 
 	-- helix sets this around real messages, the radio chatbox needs it to know where it belongs
 	CHAT_CLASS = class
-		chat.AddText(class:GetColor(client, ""), string.format(class.format, client:Name(), L(randomPhrase("sanityRadio", 6, 1))))
+		chat.AddText(class.GetColor and class:GetColor(client, "") or class.color, string.format(class.format, client:Name(), L(randomPhrase("sanityRadio", 6, 1))))
 	CHAT_CLASS = nil
 
 	return true
