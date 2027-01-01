@@ -18,8 +18,13 @@ local LIGHT_INPUTS = {
 	light_spot = {"TurnOn", "TurnOff"},
 	light_dynamic = {"TurnOn", "TurnOff"},
 	env_projectedtexture = {"TurnOn", "TurnOff"},
-	point_spotlight = {"LightOn", "LightOff"}
+	point_spotlight = {"LightOn", "LightOff"},
+	beam_spotlight = {"LightOn", "LightOff"}
 }
+
+-- Maps made for this plugin start with their lights off and give them names like "power_b1_east". These only ever work
+-- with a powered junction box, and all lights with the same name switch together.
+local POWER_LIGHT_PREFIX = "power_"
 
 -- The entities of this plugin, in the order they were placed. Machines from other plugins are only part of the grid
 -- through their wires.
@@ -180,7 +185,81 @@ function PLUGIN:ExplodeReactor(entity, attacker)
 	self:Alert("powerAlertExplosion", self:GetNodeName(entity))
 end
 
+function PLUGIN:GetPowerLights()
+	local groups = {}
+
+	for class, inputs in pairs(LIGHT_INPUTS) do
+		for _, light in ipairs(ents.FindByClass(class)) do
+			local name = light:GetName()
+
+			if (name:StartsWith(POWER_LIGHT_PREFIX)) then
+				groups[name] = groups[name] or {}
+				groups[name][#groups[name] + 1] = {entity = light, position = light:GetPos(), inputs = inputs}
+			end
+		end
+	end
+
+	return groups
+end
+
+-- A group is on while any powered box reaches one of its lights. Only changes are sent to the map.
+function PLUGIN:UpdatePowerLights()
+	local boxes = {}
+
+	for _, entity in ipairs(self.nodes) do
+		if (IsValid(entity) and entity.powerKind == "junction" and entity:GetLightRadius() > 0 and
+			entity:GetNetVar("powered")) then
+			boxes[#boxes + 1] = {position = entity:GetPos(), radius = entity:GetLightRadius() ^ 2}
+		end
+	end
+
+	for name, lights in pairs(self.powerLights) do
+		local bOn = false
+
+		for _, light in ipairs(lights) do
+			for _, box in ipairs(boxes) do
+				if (light.position:DistToSqr(box.position) <= box.radius) then
+					bOn = true
+					break
+				end
+			end
+
+			if (bOn) then break end
+		end
+
+		if (bOn == (self.powerLightStates[name] or false)) then continue end
+
+		self.powerLightStates[name] = bOn
+
+		for _, light in ipairs(lights) do
+			if (IsValid(light.entity)) then
+				light.entity:Fire(bOn and light.inputs[1] or light.inputs[2])
+			end
+		end
+	end
+end
+
+-- The map's lights are new after a cleanup and off again
+function PLUGIN:ResetPowerLights()
+	self.powerLights = self:GetPowerLights()
+	self.powerLightStates = {}
+	self:UpdatePowerLights()
+end
+
+function PLUGIN:PostCleanupMap()
+	self:ResetPowerLights()
+end
+
 function PLUGIN:SetMapLights(junction, bOn)
+	if (!self.powerLights) then
+		self:ResetPowerLights()
+	end
+
+	if (next(self.powerLights)) then
+		self:UpdatePowerLights()
+		return
+	end
+
 	local radius = junction:GetLightRadius()
 
 	if (radius <= 0) then return end

@@ -79,6 +79,15 @@ if (SERVER) then
 		end
 	end
 
+	-- without a key, see maya_lockpicking
+	function ENT:OnSelectPicklock(client)
+		local lockpicking = ix.plugin.Get("maya_lockpicking")
+
+		if (lockpicking) then
+			lockpicking:StartPicking(client, self)
+		end
+	end
+
 	-- anything else the client sends
 	function ENT:OnOptionSelected()
 	end
@@ -135,6 +144,12 @@ function ENT:GetEntityMenu(client)
 
 	if (ix.plugin.Get("maya_door_welding"):FindKey(client, self:GetLockID())) then
 		options["Take off"] = true
+	else
+		local lockpicking = ix.plugin.Get("maya_lockpicking")
+
+		if (lockpicking and lockpicking:CanPick(client, self)) then
+			options["Pick lock"] = true
+		end
 	end
 
 	return options
