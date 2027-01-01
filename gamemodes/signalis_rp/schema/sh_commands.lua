@@ -103,11 +103,14 @@ do
 			data.filter = client
 		local target = util.TraceLine(data).Entity
 
-		if (IsValid(target) and target:IsPlayer() and target:IsRestricted()) then
-			if (!client:IsRestricted()) then
+		if (IsValid(target) and target:IsPlayer()) then
+			if (client:IsRestricted()) then
+				return "@notNow"
+			elseif (target:IsRestricted()) then
 				Schema:SearchPlayer(client, target)
 			else
-				return "@notNow"
+				-- they have to agree to it first
+				return ix.plugin.Get("maya_search_consent"):AskToSearch(client, target)
 			end
 		end
 	end

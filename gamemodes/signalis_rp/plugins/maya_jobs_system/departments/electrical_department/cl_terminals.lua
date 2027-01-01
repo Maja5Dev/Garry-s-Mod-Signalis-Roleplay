@@ -168,7 +168,9 @@ function PANEL:AddGrid(grid)
 	self:AddText(L("commGridSummary", grid.supply, grid.demand))
 
 	for _, info in ipairs(grid.reactors) do
-		self:AddText(L("commGridReactor", info.name, info.output, info.temperature, info.fuel, info.condition))
+		-- wood generators have no condition, only ash
+		self:AddText(L(info.ash and "commGridWood" or "commGridReactor", info.name, info.output, info.temperature, info.fuel,
+			info.ash or info.condition))
 	end
 
 	for _, info in ipairs(grid.batteries) do

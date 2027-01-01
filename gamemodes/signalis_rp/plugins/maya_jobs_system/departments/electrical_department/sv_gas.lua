@@ -349,7 +349,8 @@ end
 
 function reactor.repair(client, entity)
 	PLUGIN.DoTimed(client, entity, "powerActionRepair", 15, function()
-		return entity:GetCondition() < 100 and CanService(client, entity) and PLUGIN.NeedItem(client, WRENCH) != false
+		return entity:GetCondition() < 100 and PLUGIN.CanRepairCondition(client) and CanService(client, entity)
+			and PLUGIN.NeedItem(client, WRENCH) != false
 	end, function()
 		entity:SetCondition(math.min(100, entity:GetCondition() + REPAIR))
 	end)
@@ -382,7 +383,8 @@ end
 
 function tank.repair(client, entity)
 	PLUGIN.DoTimed(client, entity, "powerActionRepair", 8, function()
-		return entity:GetCondition() < 100 and PLUGIN.NeedItem(client, WRENCH) != false
+		return entity:GetCondition() < 100 and PLUGIN.CanRepairCondition(client)
+			and PLUGIN.NeedItem(client, WRENCH) != false
 	end, function()
 		entity:SetCondition(100)
 	end)
@@ -407,21 +409,21 @@ end
 
 local storage = table.Copy(tank)
 
--- The bottle in the inventory with the most or the least gas, that still has some or still has room
+-- The bottle or canister in the inventory with the most or the least gas, that still has some or still has room
 local function FindBottle(client, bFull)
 	local found, foundGas
 
 	for _, item in pairs(client:GetCharacter():GetInventory():GetItems()) do
-		if (item.uniqueID != "gas_tank") then continue end
+		if (item.base != "base_gas") then continue end
 
-		local gas = item:GetData("gas", 100)
+		local gas = item:GetGas()
 
 		if (bFull and gas > 0 and gas > (foundGas or 0) or !bFull and gas < 100 and gas < (foundGas or 100)) then
 			found, foundGas = item, gas
 		end
 	end
 
-	return found, foundGas
+	return found
 end
 
 local function AddTransfer(action, bEmptyBottle)
@@ -434,15 +436,15 @@ local function AddTransfer(action, bEmptyBottle)
 
 			return bEmptyBottle and entity:GetGas() < 100 or !bEmptyBottle and entity:GetGas() > 0
 		end, function()
-			local item, gas = FindBottle(client, bEmptyBottle)
+			local item = FindBottle(client, bEmptyBottle)
 
 			if (bEmptyBottle) then
-				local moved = math.min(gas / 100, entity:GetCapacity() - entity:GetGasAmount())
+				local moved = math.min(item:GetGasAmount(), entity:GetCapacity() - entity:GetGasAmount())
 
 				entity:TakeGas(-moved)
-				item:SetData("gas", math.max(0, gas - moved * 100))
+				item:AddGas(-moved)
 			else
-				item:SetData("gas", math.min(100, gas + entity:TakeGas(1 - gas / 100) * 100))
+				item:AddGas(entity:TakeGas(item:GetGasRoom()))
 			end
 		end)
 	end

@@ -43,6 +43,11 @@ function machine.repair(client, entity)
 end
 
 function machine.service(client, entity)
+	if (ix.config.Get("maintenanceNoManualRepair")) then
+		client:NotifyLocalized("powerNoManualRepair")
+		return
+	end
+
 	ELECTRICAL.DoTimed(client, entity, "maintActionService", SERVICE_TIME, function()
 		return entity:GetCondition() < 100 and IsSwitchedOff(client, entity)
 			and ELECTRICAL.NeedItem(client, WRENCH) != false

@@ -173,7 +173,12 @@ local function SendCarry(client, wire)
 		net.WriteBool(wire != nil)
 
 		if (wire) then
-			net.WriteVector(wire.points[#wire.points] or wire.start:WorldSpaceCenter())
+			net.WriteVector(wire.start:WorldSpaceCenter())
+			net.WriteUInt(#wire.points, 5)
+
+			for _, point in ipairs(wire.points) do
+				net.WriteVector(point)
+			end
 		end
 	net.Send(client)
 end
@@ -216,6 +221,27 @@ function PLUGIN:CancelWire(client)
 	SendCarry(client, nil)
 end
 
+-- Walls of the map, and props that are frozen in place
+local function CanPinTo(trace)
+	if (trace.HitSky) then
+		return false
+	elseif (trace.HitWorld) then
+		return true
+	end
+
+	local entity = trace.Entity
+
+	if (!IsValid(entity) or entity:IsDoor()) then
+		return false
+	elseif (entity:GetClass() == "func_brush") then
+		return true
+	end
+
+	local physics = entity:GetPhysicsObject()
+
+	return entity:GetClass() == "prop_physics" and IsValid(physics) and !physics:IsMotionEnabled()
+end
+
 function PLUGIN:PinWire(client)
 	local wire = client.ixElectricalWire
 	local trace = util.TraceLine({
@@ -224,7 +250,10 @@ function PLUGIN:PinWire(client)
 		filter = client
 	})
 
-	if (!trace.HitWorld) then return end
+	if (!CanPinTo(trace)) then
+		client:NotifyLocalized("powerWireNoWall")
+		return
+	end
 
 	local position = trace.HitPos + trace.HitNormal
 

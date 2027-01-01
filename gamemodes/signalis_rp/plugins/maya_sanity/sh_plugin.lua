@@ -101,6 +101,11 @@ ix.config.Add("sanityFaintRecovery", 50, "How much sanity someone gets back from
 	category = "Sanity"
 })
 
+ix.config.Add("sanityJumpscare", 10, "The highest sanity at which something can run at people and tackle them. Above it they still faint, but without the jumpscare", nil, {
+	data = {min = 0, max = 15},
+	category = "Sanity"
+})
+
 ix.option.Add("sanityScreenEffects", ix.type.bool, true, {
 	category = "Visual Effects"
 })
@@ -132,6 +137,11 @@ function plymeta:GetSanityLevel()
 	end
 
 	return #PLUGIN.levels
+end
+
+-- only for the ones who are really far gone, being insane isn't enough
+function plymeta:CanBeJumpscared()
+	return (self:GetSanity() or PLUGIN.MAX_SANITY) <= ix.config.Get("sanityJumpscare", 10)
 end
 
 -- multiplies like the healing system does, so both work at once

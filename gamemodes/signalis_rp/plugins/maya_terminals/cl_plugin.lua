@@ -258,18 +258,17 @@ end
 function ICON:Paint(width)
 	local size = PLUGIN.iconSize * self.scale
 	local x = math.floor((width - size) / 2)
-	local alpha = self.bDim and 0.35 or 1
 	local bHovered = self:IsHovered()
 
-	PLUGIN:DrawTerminalIcon(self.icon, x, 8, self.scale, alpha)
+	PLUGIN:DrawTerminalIcon(self.icon, x, 8, self.scale)
 
 	if (self.badge) then
 		local small = math.max(1, math.floor(self.scale / 2))
 		local badgeSize = PLUGIN.iconSize * small
 
-		surface.SetDrawColor(COLORS.desktop.r, COLORS.desktop.g, COLORS.desktop.b, 255 * alpha)
+		surface.SetDrawColor(COLORS.desktop.r, COLORS.desktop.g, COLORS.desktop.b)
 		surface.DrawRect(x + size - badgeSize + 4, 8 + size - badgeSize + 2, badgeSize + 6, badgeSize + 6)
-		PLUGIN:DrawTerminalIcon(self.badge, x + size - badgeSize + 7, 8 + size - badgeSize + 5, small, alpha)
+		PLUGIN:DrawTerminalIcon(self.badge, x + size - badgeSize + 7, 8 + size - badgeSize + 5, small)
 	end
 
 	for i, line in ipairs(self.lines) do
@@ -283,7 +282,7 @@ function ICON:Paint(width)
 			surface.DrawRect(math.floor((width - lineWide) / 2) - 4, y, lineWide + 8, self.lineTall)
 		end
 
-		draw.SimpleText(line, "ixTerminalText", width / 2, y, bHovered and COLORS.background or self.bDim and COLORS.hint or COLORS.text,
+		draw.SimpleText(line, "ixTerminalText", width / 2, y, bHovered and COLORS.background or COLORS.text,
 			TEXT_ALIGN_CENTER)
 	end
 end
@@ -432,9 +431,7 @@ function PANEL:CreateCase()
 			TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
 	end
 	self.eject.DoClick = function()
-		if (self.diskette) then
-			PLUGIN:SendTerminalAction("eject")
-		end
+		self:EjectDiskette()
 	end
 
 	self.drive = front:Add("Panel")
@@ -442,6 +439,11 @@ function PANEL:CreateCase()
 	self.drive:SetWide(math.floor(width * 0.4))
 	self.drive.Paint = function(this, w, h)
 		self:PaintDrive(this, w, h)
+	end
+	self.drive.OnMousePressed = function(_, key)
+		if (key == MOUSE_LEFT) then
+			self:EjectDiskette()
+		end
 	end
 
 	-- Diskettes can be dragged into it
@@ -457,6 +459,13 @@ function PANEL:CreateCase()
 		surface.SetDrawColor(COLORS.accent)
 		surface.DrawRect(0, h / 2 - 12, 6, 24)
 		draw.SimpleText(L("terminalBrand"), "ixTerminalText", 16, h / 2, COLORS.hint, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+	end
+end
+
+function PANEL:EjectDiskette()
+	if (self.diskette) then
+		surface.PlaySound(SOUND_CLICK)
+		PLUGIN:SendTerminalAction("eject")
 	end
 end
 
@@ -483,8 +492,10 @@ function PANEL:PaintDrive(panel, width, height)
 	surface.SetDrawColor(bLit and 120 or 30, bLit and 230 or 50, bLit and 120 or 34)
 	surface.DrawRect(width - 28, 16, 12, 10)
 
-	draw.SimpleText(item and L("terminalDrive", item:GetName()) or L("terminalDriveEmpty"), "ixTerminalText", 16, height - 20,
-		item and COLORS.text or COLORS.hint, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+	local text = item and L("terminalDrive", item:GetName()) or L(self.diskette and "terminalDriveError" or "terminalDriveEmpty")
+
+	draw.SimpleText(text, "ixTerminalText", 16, height - 20, self.diskette and COLORS.text or COLORS.hint,
+		TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 end
 
 function PANEL:CreateTaskbar()
@@ -797,7 +808,6 @@ function PANEL:UpdateDesktop()
 		local icon = layout:Add("ixTerminalIcon")
 		icon:Setup(PLUGIN:GetDisketteIcon(item), GetDisketteName(item), PLUGIN.programs[item.program].icon)
 		icon.itemID = item.id
-		icon.bDim = self.diskette != nil -- the drive only has room for one
 		icon:Droppable("ixTerminalDiskette")
 		icon.DoClick = function()
 			surface.PlaySound(SOUND_CLICK)

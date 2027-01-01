@@ -74,6 +74,8 @@ if (SERVER) then
 		self.dummy:SetMoveType(MOVETYPE_NONE)
 		self.dummy:SetNotSolid(true)
 		self.dummy:SetNoDraw(true)
+		-- it is shown and hidden here, the performance plugin should not do it too
+		self.dummy:SetNW2Bool("ixNoCulling", true)
 		self.dummy:SetParent(self.dispenser, 1)
 		self.dummy:Spawn()
 		self.dummy:Activate()

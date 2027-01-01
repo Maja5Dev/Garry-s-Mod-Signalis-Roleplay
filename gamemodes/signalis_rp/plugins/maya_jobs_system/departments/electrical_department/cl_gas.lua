@@ -123,10 +123,10 @@ function builders.ix_gas_reactor(self, entity)
 		return L(entity:GetEnabled() and "powerUIStop" or "powerUIStart"), true
 	end)
 
-	self:AddButton(nil, "repair", nil, function()
-		return L("powerUIRepair"), entity:GetCondition() < 100 and !entity:GetEnabled()
+	self:AddRepairButton(function()
+		return entity:GetCondition() < 100 and !entity:GetEnabled()
 			and entity:GetTemperature() <= PLUGIN.serviceTemperature
-	end, true)
+	end)
 end
 
 local function BuildTank(self, entity)
@@ -156,9 +156,9 @@ local function BuildTank(self, entity)
 		end
 	end
 
-	self:AddButton(nil, "repair", nil, function()
-		return L("powerUIRepair"), entity:GetCondition() < 100
-	end, true)
+	self:AddRepairButton(function()
+		return entity:GetCondition() < 100
+	end)
 end
 
 function builders.ix_gas_tank(self, entity)

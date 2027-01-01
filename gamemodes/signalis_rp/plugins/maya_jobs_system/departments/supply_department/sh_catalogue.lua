@@ -54,6 +54,7 @@ PLUGIN.categories = {
 	{id = "technical", name = "Technical", entries = {
 		{id = "fuel_rods", name = "Fuel Rods", cost = 250, items = {{"fuel_rod", 2}}},
 		{id = "gas_tanks", name = "Gas Bottles", cost = 120, items = {{"gas_tank", 2}}},
+		{id = "firewood", name = "Firewood", cost = 40, items = {{"wood", 20}}},
 		{id = "electrical", name = "Electrical Parts", cost = 80, items = {{"fuse", 10}, {"cable_reel", 2}}},
 		{id = "filters", name = "Machine Filters", cost = 90, items = {{"air_filter", 4}, {"water_filter", 4}}},
 		{id = "tools", name = "Tools", cost = 80, items = {{"wrench_socket", 3}, {"tape", 4}, {"zip_tie", 5}, {"tool_box", 1}}},

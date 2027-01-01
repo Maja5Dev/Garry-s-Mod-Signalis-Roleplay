@@ -448,6 +448,8 @@ end)
 
 function GM:CalcView(client, origin, angles, fov)
 	local view = self.BaseClass:CalcView(client, origin, angles, fov) or {}
+	view.zfar = hook.Run("GetRenderDistance") or view.zfar
+
 	local entity = Entity(client:GetLocalVar("ragdoll", 0))
 	local ragdoll = IsValid(client:GetRagdollEntity()) and client:GetRagdollEntity() or entity
 

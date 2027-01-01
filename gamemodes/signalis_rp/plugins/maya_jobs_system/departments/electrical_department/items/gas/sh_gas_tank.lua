@@ -9,11 +9,9 @@ ITEM.height = 3
 
 ITEM.weight = 8
 
-local PLACE_DISTANCE = 96
+ITEM.startGas = 100
 
-function ITEM:GetDescription()
-	return self.description .. "\nGas left: " .. math.ceil(self:GetData("gas", 100)) .. "%"
-end
+local PLACE_DISTANCE = 96
 
 ITEM.functions.Place = {
 	name = "Set down",
@@ -32,7 +30,7 @@ ITEM.functions.Place = {
 		tank:SetPos(trace.HitPos)
 		tank:Spawn()
 		tank:SetPos(trace.HitPos + trace.HitNormal * (trace.HitNormal.z > 0.7 and 1 or tank:OBBMaxs().x + 1))
-		tank:SetGas(item:GetData("gas", 100))
+		tank:SetGas(item:GetGas())
 		tank:SetLabel(ix.plugin.Get("electrical_department"):GetNewName(tank))
 
 		return true
@@ -41,14 +39,3 @@ ITEM.functions.Place = {
 		return !IsValid(item.entity) and IsValid(item.player) and hook.Run("CanPlayerDropItem", item.player, item) != false
 	end
 }
-
--- Shot while it was lying on the ground
-function ITEM:OnDestroyed(entity)
-	local position = entity:WorldSpaceCenter()
-	local amount = self:GetData("gas", 100) / 100
-	local attacker = entity.ixDamageInfo and entity.ixDamageInfo[1]
-
-	timer.Simple(0.1, function()
-		ix.plugin.Get("electrical_department"):ExplodeGas(position, amount, nil, attacker)
-	end)
-end

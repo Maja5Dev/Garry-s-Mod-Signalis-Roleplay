@@ -57,13 +57,13 @@ function PLUGIN:CanUseTerminal(client, terminal)
 end
 
 function PLUGIN:SendTerminalState(client, terminal)
-	local program, item = self:GetProgram(terminal)
+	local program = self:GetProgram(terminal)
 
 	net.Start("ixTerminalState")
 		net.WriteEntity(terminal)
 		net.WriteTable({
 			program = program and program.uniqueID,
-			diskette = item and item.uniqueID,
+			diskette = terminal.diskette and terminal.diskette.id, -- also when that item doesn't exist anymore
 			state = program and program.GetState(terminal, client)
 		})
 	net.Send(client)
@@ -128,14 +128,12 @@ function PLUGIN:InsertDiskette(client, terminal, itemID)
 
 	if (!item or !item.program or !self.programs[item.program]) then return end
 
-	if (terminal.diskette) then
-		client:NotifyLocalized("terminalOccupied")
-		return
-	end
-
 	local diskette = {id = item.uniqueID, data = table.Copy(item.data or {})}
 
 	if (item:Remove() == false) then return end
+
+	-- The drive only has room for one, so the one inside comes out first
+	self:EjectDiskette(client, terminal)
 
 	terminal:SetStoredDiskette(diskette)
 	terminal:EmitSound(INSERT_SOUND, 60)
@@ -164,6 +162,10 @@ function PLUGIN:EjectDiskette(client, terminal)
 		end
 
 		ix.log.Add(client, "terminalEject", item.name, terminal:GetLabel())
+	else
+		-- There is nothing to give back, but the drive must not stay blocked
+		client:NotifyLocalized("terminalDestroyed")
+		ix.log.Add(client, "terminalEject", diskette.id, terminal:GetLabel())
 	end
 
 	self:SaveData()

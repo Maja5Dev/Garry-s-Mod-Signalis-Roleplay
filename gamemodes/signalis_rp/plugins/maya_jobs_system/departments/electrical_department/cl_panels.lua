@@ -277,6 +277,7 @@ function PANEL:SetEntity(entity)
 		Build(self, entity)
 	end
 
+	self:AddAdminControls()
 	self:AddNameEntry()
 
 	if (PLUGIN:IsConnectable(entity) and PLUGIN:IsElectrician(LocalPlayer())) then
@@ -367,6 +368,45 @@ function PANEL:AddSlider(phrase, hint, action, value, maximum)
 	end
 
 	return slider
+end
+
+-- For the condition of reactors, batteries and gas tanks
+function PANEL:AddRepairButton(CanRepair)
+	self:AddButton(nil, "repair", nil, function()
+		local bOff = ix.config.Get("electricalNoManualRepair")
+
+		return L(bOff and "powerUINoManualRepair" or "powerUIRepair"), !bOff and CanRepair()
+	end, true)
+end
+
+-- Admins can change the state of a machine directly, no matter what the configs say about repairs
+function PANEL:AddAdminControls()
+	local entity = self.entity
+	local bCondition, faults = PLUGIN:HasCondition(entity), PLUGIN:GetFaultPhrases(entity)
+
+	if (!LocalPlayer():IsAdmin() or !(bCondition or faults)) then return end
+
+	self:AddText(L("powerUIAdmin"), COLOR_BAD):DockMargin(0, 8, 0, 4)
+
+	if (bCondition) then
+		self:AddSlider("powerUIAdminCondition", nil, "adminCondition", entity:GetCondition(), 100)
+	end
+
+	if (entity.filterItem) then
+		self:AddSlider("powerUIAdminFilter", nil, "adminFilter", entity:GetFilter(), 100)
+	end
+
+	if (!faults) then return end
+
+	for i, phrase in ipairs(faults) do
+		self:AddButton(nil, "adminFault", i, function()
+			return L("powerUIAdminFault", L(phrase)), entity:GetFault() != i
+		end)
+	end
+
+	self:AddButton(nil, "adminFault", 0, function()
+		return L("powerUIAdminFix"), entity:GetFault() != 0
+	end)
 end
 
 function PANEL:AddRow()
@@ -552,9 +592,9 @@ function PANEL.builders.ix_power_reactor(self, entity)
 		end)
 	end
 
-	self:AddButton(nil, "repair", nil, function()
-		return L("powerUIRepair"), entity:GetCondition() < 100 and CanService()
-	end, true)
+	self:AddRepairButton(function()
+		return entity:GetCondition() < 100 and CanService()
+	end)
 end
 
 function PANEL.builders.ix_power_battery(self, entity)
@@ -578,9 +618,9 @@ function PANEL.builders.ix_power_battery(self, entity)
 		return L(entity:GetEnabled() and "powerUISwitchOff" or "powerUISwitchOn"), true
 	end)
 
-	self:AddButton(nil, "repair", nil, function()
-		return L("powerUIRepair"), entity:GetCondition() < 100
-	end, true)
+	self:AddRepairButton(function()
+		return entity:GetCondition() < 100
+	end)
 end
 
 local REPAIR_PHRASES = {

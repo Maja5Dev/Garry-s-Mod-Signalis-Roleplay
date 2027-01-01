@@ -41,6 +41,7 @@ if (CLIENT) then
 
 	local surfaces = {}
 	local foodModels = {}
+	local foodBounds = {}
 
 	-- One hidden model for each model path, it is moved around to draw every piece of food that uses it.
 	local function GetFoodModel(path)
@@ -56,6 +57,93 @@ if (CLIENT) then
 		return foodModels[path]
 	end
 
+	-- Reads from the model file how the vertices of each bone have to be moved before the bone itself moves them.
+	local function GetBindPoses(path)
+		local poses = {}
+		local modelFile = file.Open(path, "rb", "GAME")
+
+		if (!modelFile) then return poses end
+
+		modelFile:Seek(156)
+
+		local count, start = modelFile:ReadLong(), modelFile:ReadLong()
+
+		for bone = 0, count - 1 do
+			modelFile:Seek(start + bone * 216 + 96)
+
+			local rows = {}
+
+			for row = 1, 3 do
+				rows[row] = {modelFile:ReadFloat(), modelFile:ReadFloat(), modelFile:ReadFloat(), modelFile:ReadFloat()}
+			end
+
+			rows[4] = {0, 0, 0, 1}
+			poses[bone] = Matrix(rows)
+		end
+
+		modelFile:Close()
+
+		return poses
+	end
+
+	-- Returns the vertices of a model where they are really drawn, and their bounds. The plain mesh can't be used, because
+	-- most models are turned by their animation, and neither can the model bounds, which are far too big for some food.
+	local function GetVertices(path)
+		local vertices = {}
+		local model = GetFoodModel(path)
+
+		if (!model) then
+			return vertices, Vector(), Vector()
+		end
+
+		model:SetPos(vector_origin)
+		model:SetAngles(angle_zero)
+		model:SetModelScale(1)
+		model:SetupBones()
+
+		local poses = GetBindPoses(path)
+		local matrices = {}
+
+		for bone, pose in pairs(poses) do
+			local matrix = model:GetBoneMatrix(bone)
+
+			matrices[bone] = matrix and matrix * pose
+		end
+
+		for _, part in ipairs(util.GetModelMeshes(path) or {}) do
+			for _, vertex in ipairs(part.triangles) do
+				local weight = vertex.weights and vertex.weights[1]
+				local matrix = matrices[weight and weight.bone or 0]
+
+				vertices[#vertices + 1] = matrix and matrix * vertex.pos or vertex.pos
+			end
+		end
+
+		if (#vertices == 0) then
+			return vertices, model:GetModelBounds()
+		end
+
+		local mins, maxs = Vector(vertices[1]), Vector(vertices[1])
+
+		for _, position in ipairs(vertices) do
+			mins.x, maxs.x = math.min(mins.x, position.x), math.max(maxs.x, position.x)
+			mins.y, maxs.y = math.min(mins.y, position.y), math.max(maxs.y, position.y)
+			mins.z, maxs.z = math.min(mins.z, position.z), math.max(maxs.z, position.z)
+		end
+
+		return vertices, mins, maxs
+	end
+
+	local function GetFoodBounds(path)
+		if (!foodBounds[path]) then
+			local _, mins, maxs = GetVertices(path)
+
+			foodBounds[path] = {mins, maxs}
+		end
+
+		return foodBounds[path][1], foodBounds[path][2]
+	end
+
 	-- Measures the tray model once: its bounds, which way the inventory grid lies on it and how high its surface is.
 	local function GetSurface(entity, item)
 		local path = entity:GetModel()
@@ -64,26 +152,7 @@ if (CLIENT) then
 			return surfaces[path]
 		end
 
-		local vertices = {}
-
-		for _, part in ipairs(util.GetModelMeshes(path) or {}) do
-			for _, vertex in ipairs(part.triangles) do
-				vertices[#vertices + 1] = vertex.pos
-			end
-		end
-
-		local mins, maxs = entity:GetModelBounds()
-
-		if (#vertices > 0) then
-			mins, maxs = Vector(vertices[1]), Vector(vertices[1])
-
-			for _, position in ipairs(vertices) do
-				mins.x, maxs.x = math.min(mins.x, position.x), math.max(maxs.x, position.x)
-				mins.y, maxs.y = math.min(mins.y, position.y), math.max(maxs.y, position.y)
-				mins.z, maxs.z = math.min(mins.z, position.z), math.max(maxs.z, position.z)
-			end
-		end
-
+		local vertices, mins, maxs = GetVertices(path)
 		local size = maxs - mins
 		local center = (mins + maxs) * 0.5
 		local bAlongX = size.x >= size.y
@@ -179,7 +248,7 @@ if (CLIENT) then
 			if (model) then
 				local x, y = info[2], info[3]
 				local slotsX, slotsY = foodItem:GetSize(info[4] == true)
-				local mins, maxs = model:GetModelBounds()
+				local mins, maxs = GetFoodBounds(foodItem:GetModel())
 				local size = maxs - mins
 				local sizeX, sizeY = math.max(size.x, 0.1), math.max(size.y, 0.1)
 

@@ -25,6 +25,8 @@ function Schema:Think()
 	local client = LocalPlayer()
 	if (!IsValid(client)) then return end
 
+    local factionColors = ix.config.Get("factionUIColorsEnabled", true)
+
 	local character = client:GetCharacter()
 	local faction = character and ix.faction.indices[character:GetFaction()]
 	local color = faction and faction.uiColor or nil

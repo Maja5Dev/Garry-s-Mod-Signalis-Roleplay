@@ -1,8 +1,9 @@
 local PLUGIN = PLUGIN
 
-local WIRE_MATERIAL = Material("cable/cable2")
+local WIRE_MATERIAL = Material("signalis/cable/wire")
 local WIRE_COLOR = Color(255, 255, 255)
 local WIRE_WIDTH = 2
+local TEXTURE_LENGTH = 32 -- units of wire until the texture repeats
 local DRAW_DISTANCE = 3000
 local DRAW_MARGIN = Vector(DRAW_DISTANCE, DRAW_DISTANCE, DRAW_DISTANCE)
 local SAG = 0.06 -- how far a wire hangs down, compared to its length
@@ -35,7 +36,7 @@ local function MeasureLine(points)
 
 	for i = 2, #points do
 		distance = distance + points[i]:Distance(points[i - 1])
-		coordinates[i] = distance / 16
+		coordinates[i] = distance / TEXTURE_LENGTH
 	end
 
 	points.coordinates = coordinates
@@ -116,10 +117,12 @@ function PLUGIN:PostDrawOpaqueRenderables(bDepth, bSkybox)
 		end
 	end
 
-	if (self.carriedFrom) then
+	if (self.carriedPoints) then
 		local client = LocalPlayer()
+		local points = table.Copy(self.carriedPoints)
+		points[#points + 1] = client:EyePos() + client:GetAimVector() * 24 - Vector(0, 0, 12)
 
-		DrawLine(MeasureLine({self.carriedFrom, client:EyePos() + client:GetAimVector() * 24 - Vector(0, 0, 12)}))
+		DrawLine(MeasureLine(points))
 	end
 end
 
@@ -166,5 +169,16 @@ net.Receive("ixElectricalWireClear", function()
 end)
 
 net.Receive("ixElectricalWireCarry", function()
-	PLUGIN.carriedFrom = net.ReadBool() and net.ReadVector() or nil
+	if (!net.ReadBool()) then
+		PLUGIN.carriedPoints = nil
+		return
+	end
+
+	local points = {net.ReadVector()}
+
+	for i = 1, net.ReadUInt(5) do
+		points[i + 1] = net.ReadVector()
+	end
+
+	PLUGIN.carriedPoints = points
 end)

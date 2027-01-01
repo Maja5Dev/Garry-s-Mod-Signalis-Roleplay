@@ -121,6 +121,10 @@ ix.config.Add("maintenanceRequireJob", true, "Whether only mechanics, the head o
 	category = CATEGORY
 })
 
+ix.config.Add("maintenanceNoManualRepair", false, "Players cannot repair the condition of a system manually, only admins can change it. Faults can still be repaired and filters replaced.", nil, {
+	category = CATEGORY
+})
+
 ix.config.Add("maintenanceMinWorkers", 1, "While fewer mechanics than this are online nothing wears out or breaks, and the facility stays warm and full of air no matter what state the machines are in.", nil, {
 	data = {min = 0, max = 20},
 	category = CATEGORY

@@ -81,7 +81,10 @@ local function BuildMachine(panel, entity)
 	end, true)
 
 	panel:AddButton(nil, "service", nil, function()
-		return L("maintUIService"), entity:GetCondition() < 100 and !entity:GetEnabled()
+		local bOff = ix.config.Get("maintenanceNoManualRepair")
+
+		return L(bOff and "powerUINoManualRepair" or "maintUIService"),
+			!bOff and entity:GetCondition() < 100 and !entity:GetEnabled()
 	end, true)
 
 	if (entity.filterItem) then

@@ -6,14 +6,15 @@ PLUGIN.description = "A reactor, backup batteries, junction boxes and wires that
 
 PLUGIN.department = "electrical_department"
 
--- Kilowatts used by machines from other plugins once they are wired to a junction box. Machines that aren't wired to
--- anything always work, so maps without a power grid behave the way they did before.
+-- Kilowatts used by machines from other plugins once they are wired to a junction box. The electricalOthersNeedWire
+-- config decides whether they work without a wire.
 PLUGIN.machines = {
 	ix_vendingmachine = 10,
 	ix_rationdispenser = 15,
 	ix_wage_terminal = 5,
 	ix_wage_personnel_terminal = 5,
-	ix_writing_photocopier = 10
+	ix_writing_photocopier = 10,
+	ix_intercom = 2
 }
 
 -- Junction box faults
@@ -48,6 +49,9 @@ PLUGIN.reactorAlarm = {path = "eternalis/environment/alarms/reactor_alarm.wav", 
 PLUGIN.gasInlets = 4 -- how many tanks a gas reactor can be fed by
 PLUGIN.hoseLength = 200
 PLUGIN.gasAlarmBuildup = 60 -- percent of unburnt gas in the gas reactor
+
+PLUGIN.woodCapacity = 20 -- how many pieces of wood fit into a wood generator
+PLUGIN.woodAshLimit = 50 -- percent of ash, with more than that the fire burns worse
 
 PLUGIN.storageModel = "models/signalis_rp/gas_storage.mdl"
 
@@ -137,8 +141,13 @@ end
 -- Machines of other departments (powerKind "machine") are looked after by their own workers, which their
 -- CanOperate(client, action) decides. Only the wires on them belong to the electrical department.
 local wireActions = {wire = true, cut = true, splice = true}
+local adminActions = {adminCondition = true, adminFilter = true, adminFault = true}
 
 function PLUGIN:CanUseAction(client, entity, action)
+	if (adminActions[action]) then
+		return client:IsAdmin()
+	end
+
 	if (entity.CanOperate and !wireActions[action]) then
 		return entity:CanOperate(client, action)
 	end
@@ -146,9 +155,29 @@ function PLUGIN:CanUseAction(client, entity, action)
 	return self:IsElectrician(client)
 end
 
--- Machines that only need power once they are wired up
+-- Whether something works without being part of the power grid
 function PLUGIN:WorksUnwired(entity)
-	return !entity.powerKind or entity.powerKind == "terminal" or entity.powerKind == "machine"
+	if (self.machines[entity:GetClass()]) then
+		return !ix.config.Get("electricalOthersNeedWire")
+	elseif (entity.powerKind == "terminal" or entity.powerKind == "machine") then
+		return !ix.config.Get("electricalMachinesNeedWire")
+	end
+
+	return !entity.powerKind
+end
+
+-- Hydroponic trays have a condition too, but that's how healthy their plants are
+function PLUGIN:HasCondition(entity)
+	return entity.GetCondition != nil and !entity.bFoodEntity
+end
+
+-- What everything that can break is called, in the order of its faults
+function PLUGIN:GetFaultPhrases(entity)
+	if (entity.powerKind == "junction") then
+		return {"powerFault1", "powerFault2", "powerFault3"}
+	end
+
+	return entity.GetFaultPhrases and entity:GetFaultPhrases()
 end
 
 function PLUGIN:IsInReach(client, entity)
@@ -158,6 +187,18 @@ function PLUGIN:IsInReach(client, entity)
 end
 
 ix.config.Add("electricalRequireJob", true, "Whether only the electrical department (and staff) can operate and repair the power grid.", nil, {
+	category = "Electrical Department"
+})
+
+ix.config.Add("electricalMachinesNeedWire", true, "Whether the machines and terminals of all departments only work once they are wired to a powered junction box. If this is off, unwired ones always work.", nil, {
+	category = "Electrical Department"
+})
+
+ix.config.Add("electricalOthersNeedWire", false, "The same for vending machines, ration dispensers, wage terminals, photocopiers, computers, cameras and calibration pods.", nil, {
+	category = "Electrical Department"
+})
+
+ix.config.Add("electricalNoManualRepair", false, "Players cannot repair the condition of reactors, batteries and gas tanks manually, only admins can change it. Broken junction boxes and wires can still be fixed.", nil, {
 	category = "Electrical Department"
 })
 
@@ -201,6 +242,16 @@ ix.config.Add("electricalGasExplosion", 100, "How strong the explosions of gas t
 	category = "Electrical Department"
 })
 
+ix.config.Add("electricalWoodGeneratorOutput", 100, "The highest output of a wood generator in kilowatts.", nil, {
+	data = {min = 10, max = 5000},
+	category = "Electrical Department"
+})
+
+ix.config.Add("electricalWoodTime", 3, "How many minutes a piece of wood lasts in a wood generator with the draught fully open. It holds 20 pieces.", nil, {
+	data = {min = 1, max = 240},
+	category = "Electrical Department"
+})
+
 ix.config.Add("electricalFuelTime", 180, "How many minutes a fuel rod lasts at full power.", nil, {
 	data = {min = 5, max = 1440},
 	category = "Electrical Department"
@@ -240,6 +291,7 @@ ix.config.Add("electricalWireMaxLength", 60, "The longest a single wire can be, 
 for key, info in pairs({
 	electricalReactorModel = {"models/signalis_rp/reactor.mdl", "reactors"},
 	electricalGasReactorModel = {"models/signalis_rp/gas_reactor.mdl", "gas reactors"},
+	electricalWoodGeneratorModel = {"models/signalis_rp/wood_generator.mdl", "wood generators"},
 	electricalGasTankModel = {"models/signalis_rp/gas_tank.mdl", "gas bottles"},
 	electricalGasStorageModel = {PLUGIN.storageModel, "gas storage tanks"},
 	electricalBatteryModel = {"models/signalis_rp/battery_array.mdl", "battery arrays"},
@@ -258,9 +310,11 @@ ix.util.Include("sv_plugin.lua")
 ix.util.Include("sv_wires.lua")
 ix.util.Include("sv_actions.lua")
 ix.util.Include("sv_gas.lua")
+ix.util.Include("sv_wood.lua")
 ix.util.Include("sv_terminals.lua")
 ix.util.Include("cl_effects.lua")
 ix.util.Include("cl_wires.lua")
 ix.util.Include("cl_panels.lua")
 ix.util.Include("cl_gas.lua")
+ix.util.Include("cl_wood.lua")
 ix.util.Include("cl_terminals.lua")

@@ -11,6 +11,10 @@ ix.config.language = "english"
 	Use the menu to change the variables, not this file.
 --]]
 
+ix.config.Add("factionUIColorsEnabled", false, "Enables the UI being colors by faction colors", nil, {
+	category = "server"
+})
+
 ix.config.Add("signalisRPverification", false, "Enables the signalis RP verification system.", nil, {
 	category = "server"
 })

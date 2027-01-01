@@ -280,6 +280,7 @@ function PLUGIN:SendLeaderboard(client, leaderboard, sortIndex, page)
 end
 
 net.Receive("ixLeaderboard", function(length, client)
+	if (!ix.config.Get("leaderboardEnabled", false)) then return end
 	if ((client.ixNextLeaderboard or 0) > RealTime()) then return end
 	client.ixNextLeaderboard = RealTime() + 0.1
 

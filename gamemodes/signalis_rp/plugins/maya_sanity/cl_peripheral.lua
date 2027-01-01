@@ -1318,7 +1318,7 @@ local events = {
 	voices = {run = Voices, stage = 4},
 	chase = {run = Chase, stage = 4},
 	hit = {run = Hit, stage = 4},
-	rush = {run = Rush, stage = 4, bFigure = true},
+	rush = {run = Rush, stage = 4, bFigure = true, bJumpscare = true},
 	twin = {run = Twin, stage = 4, bFigure = true},
 	blackout = {run = LightsOut, stage = 4, bFigure = true},
 
@@ -1335,6 +1335,8 @@ local used = {} -- nothing repeats until everything else of its stage had its tu
 local nextStalker
 
 local function canRun(name, event)
+	if event.bJumpscare and !LocalPlayer():CanBeJumpscared() then return false end
+
 	return (!event.bFigure or ix.option.Get("sanityPeripheral", true) and #figures == 0) and !used[name]
 end
 
@@ -1392,11 +1394,23 @@ local function updateStalker(client, pressure, stage)
 end
 
 local nextEvent
+local bTracked = false
 
 timer.Create("ixPeripheral", 1, 0, function()
 	local client = LocalPlayer()
 	if !IsValid(client) or !client.GetCharacter then return end
 
+	-- the sanity system is disabled, or only for this character. Sane people still feel the dread, they don't
+	if !client:GetSanity() then
+		if bTracked then
+			bTracked = false
+			PLUGIN:CharacterLoaded()
+		end
+
+		return
+	end
+
+	bTracked = true
 	updateMadness(client)
 
 	-- it loses you when you get better

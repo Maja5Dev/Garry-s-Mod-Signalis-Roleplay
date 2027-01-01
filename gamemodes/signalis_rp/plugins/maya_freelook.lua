@@ -59,9 +59,16 @@ local function IsAiming(client)
 		or (weapon.GetIronSights and weapon:GetIronSights()) or false
 end
 
+-- the walk key pins wires to walls, which needs the body to turn with the view
+local function IsCarryingWire()
+	local electrical = ix.plugin.Get("electrical_department")
+
+	return electrical != nil and electrical.carriedPoints != nil
+end
+
 local function IsFreelooking(client)
 	return ix.config.Get("freelookAngle", 60) > 0 and bWalkHeld
-		and !vgui.CursorVisible() and !IsBlocked(client) and !IsAiming(client)
+		and !vgui.CursorVisible() and !IsBlocked(client) and !IsAiming(client) and !IsCarryingWire()
 end
 
 function ix.freelook.IsActive()

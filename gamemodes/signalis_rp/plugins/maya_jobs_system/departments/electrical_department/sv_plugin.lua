@@ -400,7 +400,8 @@ function PLUGIN:BuildGrid(seconds, bWorked)
 		if (!IsValid(entity)) then continue end
 
 		if (entity.powerKind == "reactor") then
-			local Update = entity.bGasReactor and self.UpdateGasReactor or self.UpdateReactor
+			local Update = entity.bGasReactor and self.UpdateGasReactor
+				or entity.bWoodGenerator and self.UpdateWoodGenerator or self.UpdateReactor
 
 			Add(entity, {kind = "reactor", conducts = true, output = Update(self, entity, seconds)})
 		elseif (entity.powerKind == "battery") then
@@ -421,8 +422,10 @@ function PLUGIN:BuildGrid(seconds, bWorked)
 				priority = entity:GetPriority(),
 				demand = entity.powerDemand + (entity:GetLightRadius() > 0 and self.junctionLightDemand or 0)
 			})
-		elseif (entity.bNeedsWire or self:HasWires(entity)) then
+		elseif (entity.bNeedsWire or !self:WorksUnwired(entity) or self:HasWires(entity)) then
 			Add(entity, {kind = "consumer", demand = entity.powerDemand})
+		else
+			self:SetPowered(entity, nil) -- in case the config was just turned off
 		end
 	end
 
@@ -437,6 +440,19 @@ function PLUGIN:BuildGrid(seconds, bWorked)
 
 		if (!wire.broken) then
 			wires[#wires + 1] = {byEntity[wire.a], byEntity[wire.b]}
+		end
+	end
+
+	-- The ones from other plugins that aren't wired to anything
+	for class, demand in pairs(self.machines) do
+		for _, entity in ipairs(ents.FindByClass(class)) do
+			if (byEntity[entity]) then continue end
+
+			if (self:WorksUnwired(entity)) then
+				self:SetPowered(entity, nil)
+			else
+				Add(entity, {kind = "consumer", demand = demand})
+			end
 		end
 	end
 
@@ -539,6 +555,13 @@ function PLUGIN:PlayerUse(client, entity)
 	if (!self:IsConnectable(entity)) then return end
 
 	if (self:IsCarryingWire(client)) then
+		-- This is for pinning it. The use key also finds machines next to where someone is looking, and would connect
+		-- the wire to them, or put it away if it's the one it started at.
+		if (client:KeyDown(IN_WALK)) then
+			client.ixNextElectricalUse = CurTime() + 0.5
+			return false
+		end
+
 		if ((client.ixNextElectricalUse or 0) < CurTime()) then
 			client.ixNextElectricalUse = CurTime() + 1
 			self:FinishWire(client, entity)

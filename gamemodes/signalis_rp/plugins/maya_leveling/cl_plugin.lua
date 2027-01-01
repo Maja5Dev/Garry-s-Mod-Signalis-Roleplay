@@ -236,6 +236,8 @@ net.Receive("ixLeaderboard", function()
 end)
 
 function PLUGIN:CreateMenuButtons(tabs)
+	if (!ix.config.Get("leaderboardEnabled", false)) then return end
+
 	tabs["leaderboard"] = function(container)
 		container:Add("ixLeaderboard")
 	end

@@ -225,3 +225,33 @@ end
 function Schema:GetSignalisDate()
 	return ix.date.GetFormatted("%d/%m/%Y")
 end
+
+if (game.SinglePlayer()) then
+    if (SERVER) then
+        hook.Add("KeyRelease", "ixSingleplayerUse", function(client, key)
+            if (key == IN_USE) then
+                client:SendLua("ixSingleplayerUse()")
+            end
+        end)
+    else
+        function ixSingleplayerUse()
+            local client = LocalPlayer()
+
+            timer.Remove("ixItemUse")
+            client.ixInteractionTarget = nil
+            client.ixInteractionStartTime = nil
+
+            if (ix.menu.IsOpen()) then return end
+
+            local entity = util.TraceLine({
+                start = client:GetShootPos(),
+                endpos = client:GetShootPos() + client:GetAimVector() * 96,
+                filter = client
+            }).Entity
+
+            if (IsValid(entity) and isfunction(entity.GetEntityMenu)) then
+                hook.Run("ShowEntityMenu", entity)
+            end
+        end
+    end
+end

@@ -41,7 +41,13 @@ function PLUGIN:GetGridReport()
 
 		local info = {name = self:GetNodeName(entity)}
 
-		if (entity.powerKind == "reactor") then
+		if (entity.bWoodGenerator) then
+			info.output = math.Round(entity:GetOutput())
+			info.temperature = math.Round(entity:GetTemperature())
+			info.fuel = math.Round(entity:GetWood() / self.woodCapacity * 100)
+			info.ash = math.Round(entity:GetAsh())
+			table.insert(report.reactors, info)
+		elseif (entity.powerKind == "reactor") then
 			local fuel = 0
 
 			for i = 1, self.rodSlots do

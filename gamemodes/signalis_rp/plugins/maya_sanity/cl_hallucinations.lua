@@ -19,7 +19,9 @@ local falseFace -- {target, model, finish}
 local radio, radioEnd
 local resonanceSound
 
+-- persona degradation and sickness stay when the sanity system gets disabled, but they don't do anything then
 local function getLevel(name)
+	if !LocalPlayer():GetSanity() then return 0 end
 	if !KAHS_IsStatusAllowed or !ix.config.Get("AdvancedHealingSystemEnabled", true) then return 0 end
 
 	for _, status in ipairs(LocalHealthStatuses or {}) do

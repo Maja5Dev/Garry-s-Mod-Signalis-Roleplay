@@ -30,7 +30,10 @@ ix.lang.AddTable("english", {
 	cmdCharGiveExperience = "Give experience to a character."
 })
 
-ix.config.Add("levelsEnabled", true, "Whether characters get experience. Kills are counted either way.", nil, {
+ix.config.Add("levelsEnabled", false, "Whether characters get experience. Kills are counted either way.", nil, {
+	category = "Levels"
+})
+ix.config.Add("leaderboardEnabled", false, "Whether to enable the leaderboard", nil, {
 	category = "Levels"
 })
 ix.config.Add("levelBaseExperience", 100, "Experience from level 1 to 2. Every level after that needs this much more than the last one.", nil, {

@@ -19,6 +19,16 @@ function ENT:CanOperate(client)
 	return ix.plugin.Get("maintenance_department"):CanMaintain(client)
 end
 
+function ENT:GetFaultPhrases()
+	local phrases = {}
+
+	for i, fault in ipairs(ix.plugin.Get("maintenance_department").faults[self.machineKind]) do
+		phrases[i] = "maintFault_" .. fault.id
+	end
+
+	return phrases
+end
+
 if (SERVER) then
 	function ENT:OnInitialized()
 		ix.plugin.Get("maintenance_department"):AddMachine(self)

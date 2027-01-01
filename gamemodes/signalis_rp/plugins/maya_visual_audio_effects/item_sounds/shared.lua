@@ -54,6 +54,7 @@ PLUGIN.transferSounds = {
 	base_medical = {take = "medicalTake", drop = "put"},
 	base_tools = {take = "metalTake", drop = "metalDrop"},
 	base_technical = {take = "metalTake", drop = "metalDrop"},
+	base_gas = {take = "metalTake", drop = "metalDrop"},
 	base_keys = {take = "metalTake", drop = "metalDrop"},
 	base_cards = {take = "cardTake", drop = "cardDrop"},
 	base_id_cards = {take = "cardTake", drop = "cardDrop"},

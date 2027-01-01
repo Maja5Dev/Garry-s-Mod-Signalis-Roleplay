@@ -180,7 +180,8 @@ local function canFaint(client)
 	-- staff can make people immune with /CharHealthImmunity
 	if client.KAHS_IsImmune and client:KAHS_IsImmune() then return false end
 
-	return !client:InVehicle()
+	-- it could have been disabled during the tackle
+	return client:IsSanityEnabled() and !client:InVehicle()
 end
 
 function PLUGIN:Faint(client)
@@ -202,7 +203,7 @@ local TACKLE_LENGTH = 3.5
 
 function PLUGIN:StartTackle(client)
 	-- nothing to see, so nothing to wait for
-	if !ix.config.Get("sanityHallucinations", true) then
+	if !ix.config.Get("sanityHallucinations", true) or !client:CanBeJumpscared() then
 		self:Faint(client)
 		return
 	end
@@ -245,7 +246,8 @@ function PLUGIN:UpdateBreakdown(client)
 
 	if !bInsane then
 		if old > 0 then
-			client:SetBreakdown(old - step * 3)
+			-- gone at once when their sanity isn't tracked anymore
+			client:SetBreakdown(client:IsSanityEnabled() and old - step * 3 or 0)
 		end
 
 		return

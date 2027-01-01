@@ -87,6 +87,16 @@ local function ToNumber(value, minimum, maximum)
 	return math.Clamp(value, minimum, maximum)
 end
 
+-- Faults can always be repaired, this is only about the condition
+local function CanRepairCondition(client)
+	if (ix.config.Get("electricalNoManualRepair")) then
+		client:NotifyLocalized("powerNoManualRepair")
+		return false
+	end
+
+	return true
+end
+
 local shared = {}
 
 function shared.rename(client, entity, value)
@@ -137,6 +147,36 @@ function shared.splice(client, entity, value)
 			PLUGIN:SetWireBroken(tonumber(value), false)
 		end
 	end)
+end
+
+-- Admins set the state of a machine directly, CanUseAction checks that they are one
+function shared.adminCondition(client, entity, value)
+	if (PLUGIN:HasCondition(entity)) then
+		entity:SetCondition(ToNumber(value, 0, 100) or entity:GetCondition())
+	end
+end
+
+function shared.adminFilter(client, entity, value)
+	if (entity.filterItem) then
+		entity:SetFilter(ToNumber(value, 0, 100) or entity:GetFilter())
+	end
+end
+
+function shared.adminFault(client, entity, value)
+	local phrases = PLUGIN:GetFaultPhrases(entity)
+	local fault = phrases and ToNumber(value, 0, #phrases)
+
+	if (!fault) then return end
+
+	fault = math.floor(fault)
+
+	if (fault == 0) then
+		entity:SetFault(0)
+	elseif (entity.machineKind) then
+		ix.plugin.Get("maintenance_department"):BreakMachine(entity, fault)
+	else
+		PLUGIN:BreakJunction(entity, fault)
+	end
 end
 
 local reactor = {}
@@ -218,7 +258,8 @@ end
 
 function reactor.repair(client, entity)
 	DoTimed(client, entity, "powerActionRepair", 15, function()
-		return entity:GetCondition() < 100 and CanService(client, entity) and NeedItem(client, WRENCH) != false
+		return entity:GetCondition() < 100 and CanRepairCondition(client) and CanService(client, entity)
+			and NeedItem(client, WRENCH) != false
 	end, function()
 		entity:SetCondition(math.min(100, entity:GetCondition() + REACTOR_REPAIR))
 	end)
@@ -233,7 +274,8 @@ end
 
 function battery.repair(client, entity)
 	DoTimed(client, entity, "powerActionRepair", 10, function()
-		return entity:GetCondition() < 100 and NeedItem(client, WRENCH) != false and NeedItem(client, FUSE) != false
+		return entity:GetCondition() < 100 and CanRepairCondition(client) and NeedItem(client, WRENCH) != false
+			and NeedItem(client, FUSE) != false
 	end, function()
 		GetItem(client, FUSE):Remove()
 		entity:SetCondition(100)
@@ -318,6 +360,7 @@ end
 PLUGIN.DoTimed = DoTimed
 PLUGIN.NeedItem = NeedItem
 PLUGIN.ToNumber = ToNumber
+PLUGIN.CanRepairCondition = CanRepairCondition
 
 PLUGIN.actions = {
 	ix_power_reactor = reactor,
@@ -329,7 +372,7 @@ PLUGIN.actions = {
 }
 
 -- Set often while a slider is dragged, so they aren't worth a log line each
-local quiet = {controlRods = true, coolant = true, gasFlow = true, airFlow = true, lightRadius = true, heat = true, price = true}
+local quiet = {controlRods = true, coolant = true, gasFlow = true, airFlow = true, draught = true, lightRadius = true, heat = true, price = true}
 
 net.Receive("ixElectricalAction", function(_, client)
 	local entity = net.ReadEntity()
