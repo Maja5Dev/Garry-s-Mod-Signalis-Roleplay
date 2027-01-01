@@ -8,6 +8,20 @@ ix.option.Add("dynamicLightWeapons", ix.type.bool, true, {
     category = "Visual Effects"
 })
 
+-- The Light/Environment Editor addon gives all dynamic lights its own light style, and the number of that comes from the server.
+-- When it's missing the addon uses 64, which is black, so none of the lights would show. 0 is the normal one.
+ixDynamicLight = ixDynamicLight or DynamicLight
+
+function DynamicLight(...)
+    local dlight = ixDynamicLight(...)
+
+    if dlight and GetGlobalInt("environment_lightstyle", 0) <= 0 then
+        dlight.Style = 0
+    end
+
+    return dlight
+end
+
 local function CalcDlightSize(size, pos)
     local dist = LocalPlayer():GetPos():Distance(pos)
     return math.Clamp(size - (dist / 6), 0, size)

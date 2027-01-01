@@ -37,7 +37,7 @@ ix.option.Add("psxColors", ix.type.bool, true, {
 ix.option.Add("psxDither", ix.type.bool, true, {
 	category = "Visual Effects"
 })
-ix.option.Add("psxAnimations", ix.type.bool, true, {
+ix.option.Add("psxAnimations", ix.type.bool, false, {
 	category = "Visual Effects", OnChanged = onChanged
 })
 ix.option.Add("psxBoneSnapping", ix.type.bool, false, {
