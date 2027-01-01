@@ -158,6 +158,15 @@ function PANEL:UpdateModel(entity)
 	self.model:SetAlpha(self:GetAlpha())
 end
 
+sound.Add({
+	name = "inspect_letter",
+	channel = CHAN_AUTO,
+	volume = 0.8,
+	level = 80,
+	pitch = {100},
+	sound = LETTER_SOUND
+})
+
 function PANEL:Think()
 	-- someone could have picked it up
 	if (self.world != nil and (!IsValid(self.world) or
@@ -190,7 +199,8 @@ function PANEL:Think()
 
 	if (self.letters < letters and !self.bSkipped) then
 		if (math.floor(letters / SOUND_LETTERS) > math.floor(self.letters / SOUND_LETTERS)) then
-			surface.PlaySound(LETTER_SOUND)
+			--surface.PlaySound(LETTER_SOUND)
+            sound.Play("inspect_letter", Entity(1):GetPos(), 75, 100, 0.5, 0)
 		end
 
 		self.letters = letters
