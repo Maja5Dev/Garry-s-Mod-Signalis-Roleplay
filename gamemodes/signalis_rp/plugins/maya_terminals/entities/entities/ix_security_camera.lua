@@ -131,6 +131,12 @@ if (SERVER) then
 else
 	ENT.PopulateEntityInfo = true
 
+	-- the lights go out with the picture
+	function ENT:Draw()
+		self:SetSkin((self:GetBroken() or !PLUGIN:HasPower(self)) and 1 or 0)
+		self:DrawModel()
+	end
+
 	function ENT:OnPopulateEntityInfo(tooltip)
 		local name = tooltip:AddRow("name")
 		name:SetImportant()

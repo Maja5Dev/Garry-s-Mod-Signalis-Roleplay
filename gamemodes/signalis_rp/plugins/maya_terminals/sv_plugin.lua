@@ -1,5 +1,7 @@
 local PLUGIN = PLUGIN
 
+local OLD_CAMERA_MODEL = "models/props/cs_assault/camera.mdl" -- what cameras used before they had their own model
+
 util.AddNetworkString("ixTerminalState")
 util.AddNetworkString("ixTerminalClose")
 util.AddNetworkString("ixTerminalAction")
@@ -313,7 +315,15 @@ function PLUGIN:LoadData()
 		entity:SetStoredDiskette(info.diskette)
 	end
 
+	local model = ix.config.Get("cameraModel")
+	local turn = self:GetCameraView(model).wallAngles - self:GetCameraView(OLD_CAMERA_MODEL).wallAngles
+
 	for _, info in ipairs(data.cameras or {}) do
+		if (info.model == OLD_CAMERA_MODEL) then
+			info.model = model
+			info.angles = info.angles + turn
+		end
+
 		local entity = ents.Create("ix_security_camera")
 
 		if (!IsValid(entity)) then continue end

@@ -11,6 +11,11 @@ PLUGIN.maxLabelLength = 40
 -- Where the picture of a camera is taken from, relative to its model, and how the model is turned to hang on a wall.
 -- Models that aren't listed look straight ahead.
 PLUGIN.cameraViews = {
+	["models/signalis_rp/security_camera.mdl"] = {
+		angles = Angle(18, -60, 0),
+		offset = Vector(20, 9.3, 4.6),
+		wallAngles = Angle(0, 0, 0)
+	},
 	["models/props/cs_assault/camera.mdl"] = {
 		angles = Angle(18, 30, 0),
 		offset = Vector(30, 20, 0), -- forward and left, seen along the angles above
@@ -79,7 +84,7 @@ ix.config.Add("terminalModel", "models/pult/sig_pult.mdl", "The model of newly s
 	category = "Terminals and Cameras"
 })
 
-ix.config.Add("cameraModel", "models/props/cs_assault/camera.mdl", "The model of newly spawned security cameras.", nil, {
+ix.config.Add("cameraModel", "models/signalis_rp/security_camera.mdl", "The model of newly spawned security cameras.", nil, {
 	category = "Terminals and Cameras"
 })
 

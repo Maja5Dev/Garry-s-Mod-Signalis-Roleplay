@@ -193,6 +193,12 @@ else
 		return options
 	end
 
+	-- the lights and the screen: ready, calibrating, no power
+	function ENT:Draw()
+		self:SetSkin(!self:IsPowered() and 2 or self:IsCalibrating() and 1 or 0)
+		self:DrawModel()
+	end
+
 	function ENT:GetStatus()
 		if (!self:IsPowered()) then
 			return L("calibrationNoPower")

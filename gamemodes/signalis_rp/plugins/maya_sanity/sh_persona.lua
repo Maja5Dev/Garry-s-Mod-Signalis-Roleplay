@@ -92,7 +92,7 @@ ix.config.Add("calibrationKnowledge", 1, "Lowest Medical Knowledge needed to ope
 	data = {min = 0, max = 6},
 	category = "Persona"
 })
-ix.config.Add("calibrationPodModel", "models/vehicles/prisoner_pod_inner.mdl", "The model of new calibration pods", nil, {
+ix.config.Add("calibrationPodModel", "models/signalis_rp/calibration_pod.mdl", "The model of new calibration pods", nil, {
 	category = "Persona"
 })
 
