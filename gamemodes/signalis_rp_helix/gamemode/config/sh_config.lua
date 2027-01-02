@@ -11,7 +11,7 @@ ix.config.language = "english"
 	Use the menu to change the variables, not this file.
 --]]
 
-ix.config.Add("factionUIColorsEnabled", false, "Enables the UI being colors by faction colors", nil, {
+ix.config.Add("factionUIColorsEnabled", false, "Whether the menus use the color of the player's faction instead of the main color.", nil, {
 	category = "server"
 })
 
