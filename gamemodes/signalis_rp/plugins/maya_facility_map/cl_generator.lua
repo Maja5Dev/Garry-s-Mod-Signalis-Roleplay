@@ -21,6 +21,7 @@ local MAX_HOLE = 192 * 192 -- pillars and furniture up to this size are filled i
 local MAX_SIGN_DISTANCE = 96
 local CORRIDOR_DOORS = 3
 local CORRIDOR_SHAPE = 2 -- how many times longer than wide
+local MIN_LEDGE = 4 -- smaller differences in height are only thresholds and uneven floors
 
 local floor, min, max = math.floor, math.min, math.max
 
@@ -257,13 +258,14 @@ function PLUGIN:GetFloor(floors, z)
 	return #floors
 end
 
--- Turns the cells of every room into as few rectangles and lines as possible
-local function CreateShapes(columns, rooms, grid, pause)
+-- Turns the cells of every room into as few rectangles and lines as possible, and puts them into the room with these keys
+local function CreateShapes(columns, rooms, grid, rectsKey, linesKey, pause)
 	local width, cell = columns.width, columns.cell
 	local originX, originY = columns.originX, columns.originY
 
 	for _, room in ipairs(rooms) do
-		room.rects, room.lines = {}, {}
+		local rects, lines = {}, {}
+		room[rectsKey], room[linesKey] = rects, lines
 
 		local open = {} -- rectangles that the next row could make longer
 		local sides = {{}, {}} -- vertical lines that go on, left and right
@@ -288,7 +290,7 @@ local function CreateShapes(columns, rooms, grid, pause)
 						rect[4] = rect[4] + cell
 					else
 						rect = {originX + start * cell, originY + y * cell, (x - start) * cell, cell}
-						room.rects[#room.rects + 1] = rect
+						rects[#rects + 1] = rect
 					end
 
 					nextOpen[key] = rect
@@ -300,7 +302,7 @@ local function CreateShapes(columns, rooms, grid, pause)
 							line[4] = line[4] + cell
 						else
 							line = {originX + position * cell, originY + y * cell, 0, cell}
-							room.lines[#room.lines + 1] = line
+							lines[#lines + 1] = line
 						end
 
 						nextSides[side][position] = line
@@ -319,7 +321,7 @@ local function CreateShapes(columns, rooms, grid, pause)
 						line[3] = line[3] + cell
 					else
 						line = {originX + column * cell, originY + y * cell, cell, 0}
-						room.lines[#room.lines + 1] = line
+						lines[#lines + 1] = line
 					end
 				else
 					line = nil
@@ -327,6 +329,55 @@ local function CreateShapes(columns, rooms, grid, pause)
 			end
 
 			open, sides = nextOpen, nextSides
+			pause()
+		end
+	end
+end
+
+-- Lines where the floor of a room gets higher or lower, which are mostly the steps of stairs
+local function CreateSteps(columns, rooms, grid, solids, level, pause)
+	local width, cell = columns.width, columns.cell
+
+	local function IsStep(room, column, other)
+		if (grid[column] != room or grid[other] != room or solids[column] or solids[other]) then return false end
+
+		return math.abs(columns.z[level[column]] - columns.z[level[other]]) >= MIN_LEDGE
+	end
+
+	for _, room in ipairs(rooms) do
+		local steps = {}
+		local open = {} -- vertical lines that go on in the next row
+		room.steps = steps
+
+		for y = room.minY, room.maxY do
+			local line
+
+			for x = room.minX, room.maxX do
+				local column = y * width + x
+
+				if (IsStep(room, column, column - 1)) then
+					if (open[x]) then
+						open[x][4] = open[x][4] + cell
+					else
+						open[x] = {columns.originX + x * cell, columns.originY + y * cell, 0, cell}
+						steps[#steps + 1] = open[x]
+					end
+				else
+					open[x] = nil
+				end
+
+				if (IsStep(room, column, column - width)) then
+					if (line) then
+						line[3] = line[3] + cell
+					else
+						line = {columns.originX + x * cell, columns.originY + y * cell, cell, 0}
+						steps[#steps + 1] = line
+					end
+				else
+					line = nil
+				end
+			end
+
 			pause()
 		end
 	end
@@ -579,8 +630,8 @@ function PLUGIN:Generate(pause, cell)
 			pause()
 		end
 
-		-- fills the holes that pillars and furniture leave in a room
-		local checked = {}
+		-- fills the holes that pillars and furniture leave in a room, they are drawn on top of it
+		local checked, solids = {}, {}
 
 		for _, room in ipairs(rooms) do
 			for y = room.minY, room.maxY do
@@ -613,6 +664,7 @@ function PLUGIN:Generate(pause, cell)
 							if (bHole) then
 								for _, column in ipairs(queue) do
 									grid[column] = room
+									solids[column] = room
 								end
 							end
 						end
@@ -623,7 +675,9 @@ function PLUGIN:Generate(pause, cell)
 			end
 		end
 
-		CreateShapes(columns, rooms, grid, pause)
+		CreateShapes(columns, rooms, grid, "rects", "lines", pause)
+		CreateShapes(columns, rooms, solids, "solids", "solidLines", pause)
+		CreateSteps(columns, rooms, grid, solids, level, pause)
 		PlaceLabels(columns, rooms, grid, pause)
 
 		for _, room in ipairs(rooms) do
@@ -704,7 +758,6 @@ function PLUGIN:Generate(pause, cell)
 		room.minX, room.maxX = columns.originX + room.minX * cell, columns.originX + (room.maxX + 1) * cell
 		room.minY, room.maxY = columns.originY + room.minY * cell, columns.originY + (room.maxY + 1) * cell
 		room.names = nil
-		room.doors = nil
 	end
 
 	return result

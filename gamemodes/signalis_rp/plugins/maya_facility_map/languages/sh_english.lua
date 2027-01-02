@@ -6,5 +6,14 @@ LANGUAGE = {
 	facilityMapUnknown = "Unmarked Room",
 	facilityMapCorridor = "Corridor",
 	facilityMapOutside = "Outside",
-	facilityMapControls = "Drag to move, scroll to zoom, right click to center on yourself"
+	facilityMapControls = "Drag to move, scroll to zoom, right click to center on yourself",
+	facilityMapSector = "Sector %s",
+	facilityMapSize = "%d x %d m",
+	facilityMapDoors = "Doors: %d",
+	facilityMapMeters = "%d m",
+	facilityMapLegendYou = "You",
+	facilityMapLegendDoor = "Door",
+	facilityMapLegendLocked = "Access needed",
+	facilityMapLegendSteps = "Stairs",
+	facilityMapLegendSolid = "Obstacle"
 }
