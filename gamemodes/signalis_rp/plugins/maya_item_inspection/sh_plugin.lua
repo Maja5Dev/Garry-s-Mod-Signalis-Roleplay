@@ -29,6 +29,11 @@ local function AddInspect(item)
 	}
 end
 
+-- Items made in game, see the item forge plugin
+function PLUGIN:ItemForged(item)
+	AddInspect(item)
+end
+
 -- Other plugins add items too, they all exist one tick later
 function PLUGIN:InitializedPlugins()
 	timer.Simple(0, function()

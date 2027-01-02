@@ -5,29 +5,38 @@ for _, fileName in ipairs(file.Find("sound/eternalis/items/interact/*.wav", "GAM
 end
 
 -- Post hooks run after the action, so failed takes, drops and meals stay silent.
-function PLUGIN:InitializedPlugins()
+function PLUGIN:AddItemSounds(item)
 	local uniqueID = self.uniqueID
 
-	for _, item in pairs(ix.item.list) do
-		item.ixSoundHooked = item.ixSoundHooked or {}
+	item.ixSoundHooked = item.ixSoundHooked or {}
 
-		for action in pairs(item.functions) do
-			if (!item.ixSoundHooked[action] and self:GetItemSound(item, action)) then
-				local oldPostHook = item.postHooks[action]
+	for action in pairs(item.functions) do
+		if (!item.ixSoundHooked[action] and self:GetItemSound(item, action)) then
+			local oldPostHook = item.postHooks[action]
 
-				item.postHooks[action] = function(itemTable, result, data)
-					if (oldPostHook) then
-						oldPostHook(itemTable, result, data)
-					end
-
-					-- Looked up each time so a Lua refresh uses the reloaded plugin
-					ix.plugin.Get(uniqueID):OnItemActionDone(itemTable, action, result)
+			item.postHooks[action] = function(itemTable, result, data)
+				if (oldPostHook) then
+					oldPostHook(itemTable, result, data)
 				end
 
-				item.ixSoundHooked[action] = true
+				-- Looked up each time so a Lua refresh uses the reloaded plugin
+				ix.plugin.Get(uniqueID):OnItemActionDone(itemTable, action, result)
 			end
+
+			item.ixSoundHooked[action] = true
 		end
 	end
+end
+
+function PLUGIN:InitializedPlugins()
+	for _, item in pairs(ix.item.list) do
+		self:AddItemSounds(item)
+	end
+end
+
+-- Items made in game, see the item forge plugin
+function PLUGIN:ItemForged(item)
+	self:AddItemSounds(item)
 end
 
 function PLUGIN:OnItemActionDone(item, action, result)

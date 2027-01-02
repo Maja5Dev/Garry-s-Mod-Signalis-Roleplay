@@ -331,17 +331,26 @@ local function AddWearFunctions(item)
 	}
 end
 
+local function SetupItem(item)
+	if (!ix.equipment.GetSlotNames(item)) then return end
+
+	if (!item.functions.Equip) then
+		AddWearFunctions(item)
+	elseif (SERVER) then
+		ix.equipment.WrapFunctions(item)
+	end
+end
+
+-- Items made in game, see the item forge plugin
+function PLUGIN:ItemForged(item)
+	SetupItem(item)
+end
+
 function PLUGIN:InitializedPlugins()
 	-- other plugins still make items in this hook
 	timer.Simple(0, function()
 		for _, item in pairs(ix.item.list) do
-			if (!ix.equipment.GetSlotNames(item)) then continue end
-
-			if (!item.functions.Equip) then
-				AddWearFunctions(item)
-			elseif (SERVER) then
-				ix.equipment.WrapFunctions(item)
-			end
+			SetupItem(item)
 		end
 	end)
 

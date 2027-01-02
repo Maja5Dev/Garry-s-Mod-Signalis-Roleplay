@@ -19,19 +19,28 @@ local function IsContainerInventory(inventory)
 	return false
 end
 
+-- Helix plays functions[action].sound itself when the option is clicked, so menu-only actions just need it set
+function PLUGIN:AddMenuSounds(item)
+	for action, bases in pairs(self.menuSounds) do
+		local soundKey = bases[item.base]
+		local func = item.functions[action]
+
+		if (soundKey and func and func.sound == nil) then
+			func.sound = self.uiSounds[soundKey]
+		end
+	end
+end
+
+-- Items made in game, see the item forge plugin
+function PLUGIN:ItemForged(item)
+	self:AddMenuSounds(item)
+end
+
 function PLUGIN:InitializedPlugins()
 	local uiSounds = self.uiSounds
 
-	-- Helix plays functions[action].sound itself when the option is clicked, so menu-only actions just need it set
 	for _, item in pairs(ix.item.list) do
-		for action, bases in pairs(self.menuSounds) do
-			local soundKey = bases[item.base]
-			local func = item.functions[action]
-
-			if (soundKey and func and func.sound == nil) then
-				func.sound = uiSounds[soundKey]
-			end
-		end
+		self:AddMenuSounds(item)
 	end
 
 	-- Inventory panels have no open, close or move hooks, so extend the panel classes. The originals are kept on the

@@ -97,23 +97,32 @@ function PLUGIN:UnloadWeapon(client, item)
 	ix.log.Add(client, "weaponUnload", item:GetName(), rounds, items[1].ammo)
 end
 
+local function AddUnload(item)
+	if (!item.isWeapon or item.isGrenade) then return end
+
+	item.functions.Unload = {
+		name = "weaponUnload",
+		icon = "icon16/arrow_undo.png",
+		OnRun = function(itemTable)
+			PLUGIN:UnloadWeapon(itemTable.player, itemTable)
+
+			return false
+		end,
+		OnCanRun = function(itemTable)
+			local client = itemTable.player
+
+			return IsValid(client) and PLUGIN:GetUnloadInfo(client, itemTable) != nil
+		end
+	}
+end
+
 function PLUGIN:InitializedPlugins()
 	for _, item in pairs(ix.item.list) do
-		if (!item.isWeapon or item.isGrenade) then continue end
-
-		item.functions.Unload = {
-			name = "weaponUnload",
-			icon = "icon16/arrow_undo.png",
-			OnRun = function(itemTable)
-				PLUGIN:UnloadWeapon(itemTable.player, itemTable)
-
-				return false
-			end,
-			OnCanRun = function(itemTable)
-				local client = itemTable.player
-
-				return IsValid(client) and PLUGIN:GetUnloadInfo(client, itemTable) != nil
-			end
-		}
+		AddUnload(item)
 	end
+end
+
+-- Items made in game, see the item forge plugin
+function PLUGIN:ItemForged(item)
+	AddUnload(item)
 end

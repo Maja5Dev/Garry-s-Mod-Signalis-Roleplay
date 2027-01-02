@@ -217,20 +217,29 @@ local function WrapPaint(item)
 	end
 end
 
+local function SetupItem(item)
+	if (!ix.condition.GetKind(item)) then return end
+
+	AddRepairFunction(item)
+	WrapEquip(item)
+
+	if (CLIENT) then
+		WrapPaint(item)
+	end
+end
+
 function PLUGIN:InitializedPlugins()
 	-- other plugins still make items in this hook
 	timer.Simple(0, function()
 		for _, item in pairs(ix.item.list) do
-			if (!ix.condition.GetKind(item)) then continue end
-
-			AddRepairFunction(item)
-			WrapEquip(item)
-
-			if (CLIENT) then
-				WrapPaint(item)
-			end
+			SetupItem(item)
 		end
 	end)
+end
+
+-- Items made in game, see the item forge plugin
+function PLUGIN:ItemForged(item)
+	SetupItem(item)
 end
 
 if (CLIENT) then
