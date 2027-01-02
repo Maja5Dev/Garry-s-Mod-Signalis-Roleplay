@@ -138,7 +138,7 @@ function PLUGIN:AddHealthHelpRow(container, hStatus)
         end
     end
 
-    if description then
+    if description and isstring(description) then
         table.insert(labels, AddLabel(row, L(description), "ixSmallFont", descriptionColor))
     end
 
