@@ -348,7 +348,7 @@ function reactor.toggle(client, entity)
 end
 
 function reactor.repair(client, entity)
-	PLUGIN.DoTimed(client, entity, "powerActionRepair", 15, function()
+	PLUGIN.DoTimed(client, entity, "powerActionRepair", 10, function()
 		return entity:GetCondition() < 100 and PLUGIN.CanRepairCondition(client) and CanService(client, entity)
 			and PLUGIN.NeedItem(client, WRENCH) != false
 	end, function()

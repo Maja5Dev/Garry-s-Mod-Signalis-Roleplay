@@ -228,7 +228,7 @@ end
 function reactor.insertRod(client, entity, value)
 	local slot = math.floor(ToNumber(value, 1, PLUGIN.rodSlots) or 1)
 
-	DoTimed(client, entity, "powerActionRodIn", 6, function()
+	DoTimed(client, entity, "powerActionRodIn", 3, function()
 		return entity:GetFuel(slot) < 0 and CanService(client, entity) and NeedItem(client, FUEL_ROD) != false
 	end, function()
 		local item = GetItem(client, FUEL_ROD)
@@ -241,7 +241,7 @@ end
 function reactor.removeRod(client, entity, value)
 	local slot = math.floor(ToNumber(value, 1, PLUGIN.rodSlots) or 1)
 
-	DoTimed(client, entity, "powerActionRodOut", 6, function()
+	DoTimed(client, entity, "powerActionRodOut", 3, function()
 		return entity:GetFuel(slot) >= 0 and CanService(client, entity)
 	end, function()
 		local fuel = entity:GetFuel(slot)
@@ -257,7 +257,7 @@ function reactor.removeRod(client, entity, value)
 end
 
 function reactor.repair(client, entity)
-	DoTimed(client, entity, "powerActionRepair", 15, function()
+	DoTimed(client, entity, "powerActionRepair", 10, function()
 		return entity:GetCondition() < 100 and CanRepairCondition(client) and CanService(client, entity)
 			and NeedItem(client, WRENCH) != false
 	end, function()
@@ -273,7 +273,7 @@ function battery.toggle(client, entity)
 end
 
 function battery.repair(client, entity)
-	DoTimed(client, entity, "powerActionRepair", 10, function()
+	DoTimed(client, entity, "powerActionRepair", 6, function()
 		return entity:GetCondition() < 100 and CanRepairCondition(client) and NeedItem(client, WRENCH) != false
 			and NeedItem(client, FUSE) != false
 	end, function()
