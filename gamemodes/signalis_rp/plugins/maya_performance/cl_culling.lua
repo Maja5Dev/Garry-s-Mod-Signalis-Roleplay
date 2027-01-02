@@ -13,11 +13,21 @@ local CLASSES = {
 	["prop_physics_multiplayer"] = true,
 	["prop_dynamic"] = true,
 	["prop_dynamic_override"] = true,
-	["prop_ragdoll"] = true
+	["prop_ragdoll"] = true,
+	["env_sprite"] = true
+}
+
+-- without them there would be a hole in the wall, so these are only hidden when a wall is in front of them
+local DOORS = {
+	["func_door"] = true,
+	["func_door_rotating"] = true,
+	["prop_door_rotating"] = true
 }
 
 -- entities that are checked each frame, everything gets its turn within a fraction of a second
 local BATCH_SIZE = 100
+-- the same for traces, which are the expensive part
+local BATCH_TRACES = 250
 -- hidden things have to come a bit closer to show up again, or they would flicker at the edge
 local RETURN_SCALE = 0.9
 -- the view moved this much at once, like after a teleport or when looking through a camera
@@ -35,6 +45,9 @@ function PLUGIN:IsPerformanceEnabled()
 end
 
 function PLUGIN:GetCullingPreset()
+	-- everything has to be visible to measure it
+	if (self.bTesting) then return end
+
 	return self:IsPerformanceEnabled() and PRESETS[ix.option.Get("performanceCulling", "medium")] or nil
 end
 
@@ -51,7 +64,7 @@ local function getRadius(entity)
 	return entity.ixCullRadius
 end
 
--- parts of something are only hidden if the whole thing can be. This leaves out doors, people and what they carry
+-- parts of something are only hidden if the whole thing can be. This leaves out people and what they carry
 local function getRoot(entity)
 	local parent = entity:GetParent()
 
@@ -71,19 +84,26 @@ end
 
 local function setCulled(entity, bCulled)
 	entity.ixCulled = bCulled or nil
-	entity:SetNoDraw(bCulled)
+	-- a door could have been blasted away in the meantime
+	entity:SetNoDraw(bCulled or entity:GetNW2Bool("ixServerHidden"))
 end
 
 local function shouldCull(entity, preset)
-	if (!canCull(entity) or entity:GetNW2Bool("ixNoCulling")) then return false end
+	local bDoor = DOORS[entity:GetClass()]
+	if ((!bDoor and !canCull(entity)) or entity:GetNW2Bool("ixNoCulling")) then return false end
 
 	local root = getRoot(entity)
-	if (root != entity and !canCull(root)) then return false end
+	local bDoorPart = root != entity and DOORS[root:GetClass()]
+
+	if (root != entity and !bDoorPart and !canCull(root)) then return false end
+
+	if (PLUGIN:IsBehindWall(root, eyePos)) then return true end
+	if (bDoor) then return false end
 
 	local radius = getRadius(entity)
 
 	-- clothes of a corpse and the like should go together with it
-	if (root != entity) then
+	if (root != entity and !bDoorPart) then
 		radius = math.max(radius, getRadius(root))
 	end
 
@@ -141,40 +161,44 @@ function PLUGIN:Think()
 
 	self.bCulling = true
 
-	local amount = BATCH_SIZE
+	local amount, traces = BATCH_SIZE, BATCH_TRACES
 
 	if (!lastPos or lastPos:DistToSqr(eyePos) > JUMP_DISTANCE * JUMP_DISTANCE) then
 		queue = ents.GetAll()
 		position = 1
-		amount = #queue
+		amount, traces = #queue, math.huge
+		self:StartWallPass()
 	elseif (position > #queue) then
 		queue = ents.GetAll()
 		position = 1
+		self:StartWallPass()
 	end
 
 	lastPos = Vector(eyePos)
 
+	self.wallTraces = 0
+
 	local last = math.min(position + amount - 1, #queue)
 
-	for i = position, last do
-		local entity = queue[i]
+	while (position <= last and self.wallTraces < traces) do
+		local entity = queue[position]
 
 		if (IsValid(entity)) then
 			updateEntity(entity, preset)
 		end
-	end
 
-	position = last + 1
+		position = position + 1
+	end
 end
 
 concommand.Add("ix_performance_debug", function()
-	local total, cullable, hidden = 0, 0, 0
+	local total, cullable, hidden, walls = 0, 0, 0, 0
 	local classes = {}
 
 	for _, entity in ents.Iterator() do
 		total = total + 1
 
-		if (canCull(entity)) then
+		if (canCull(entity) or DOORS[entity:GetClass()]) then
 			cullable = cullable + 1
 		elseif (!entity:IsDormant() and !entity:GetNoDraw()) then
 			classes[entity:GetClass()] = (classes[entity:GetClass()] or 0) + 1
@@ -182,12 +206,17 @@ concommand.Add("ix_performance_debug", function()
 
 		if (entity.ixCulled) then
 			hidden = hidden + 1
+
+			if (getRoot(entity).ixBehindWall) then
+				walls = walls + 1
+			end
 		end
 	end
 
 	print("Entities:", total)
 	print("Can be hidden:", cullable)
-	print("Hidden right now:", hidden)
+	print("Hidden right now:", hidden, "behind walls:", walls)
+	print("Hide far away objects:", ix.option.Get("performanceCulling", "medium"))
 	print("Render distance:", PLUGIN:GetRenderDistance() or "no limit")
 	print("Most common visible ones that are never hidden:")
 

@@ -104,6 +104,9 @@ if (SERVER) then
 
 		local color = self:GetColor()
 
+		-- the performance plugin hides doors on the client, this tells it which ones have to stay hidden
+		self:SetNW2Bool("ixServerHidden", true)
+
 		local dummy = ents.Create("prop_physics")
 		dummy:SetModel(self:GetModel())
 		dummy:SetPos(self:GetPos())
@@ -117,6 +120,7 @@ if (SERVER) then
 			if (IsValid(self)) then
 				self:SetNotSolid(false)
 				self:SetNoDraw(false)
+				self:SetNW2Bool("ixServerHidden", false)
 				self:DrawShadow(true)
 				self.ignoreUse = false
 				self.ixIsMuted = false
@@ -125,6 +129,7 @@ if (SERVER) then
 					if (v:GetParent() == self) then
 						v:SetNotSolid(false)
 						v:SetNoDraw(false)
+						v:SetNW2Bool("ixServerHidden", false)
 
 						if (v.OnDoorRestored) then
 							v:OnDoorRestored(self)
@@ -154,6 +159,7 @@ if (SERVER) then
 			if (v:GetParent() == self) then
 				v:SetNotSolid(true)
 				v:SetNoDraw(true)
+				v:SetNW2Bool("ixServerHidden", true)
 
 				if (v.OnDoorBlasted) then
 					v:OnDoorBlasted(self)

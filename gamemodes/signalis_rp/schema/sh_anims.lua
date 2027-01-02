@@ -197,6 +197,14 @@ ix.anim.SetModelClass("models/bbls_mnhr/mynah_pm.mdl", "replika")
 
 ix.anim.SetModelClass("models/babylon/habs/wren/wren.mdl", "wrnr")
 
+-- the pacagma models only have the animations of regular playermodels. People use them in PAC3 outfits, where they T-pose without this
+for _, name in ipairs({
+	"adler/adler", "alina/alina", "arar/arar", "ariane/ariane", "eulr/eulr", "fklr/fklr", "isa/isa", "klbr/klbr", "klbr/cat_klbr",
+	"kncr/kncr", "lstr/lstr", "mynah/mynah", "star/star", "stcr/stcr"
+}) do
+	ix.anim.SetModelClass("models/pacagma/signalis/" .. name .. "_player.mdl", "player")
+end
+
 ix.anim.SetModelClass("models/voxaid/alina/alina_pm.mdl", "gestalt")
 ix.anim.SetModelClass("models/citric/signalis_ariane/ariane_pm.mdl", "gestalt")
 ix.anim.SetModelClass("models/voxaid/isa/isa_pm.mdl", "gestalt")

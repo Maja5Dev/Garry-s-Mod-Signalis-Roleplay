@@ -736,6 +736,10 @@ function plymeta:GiveHealthStatus(statusName, time, bleeding, infected, reason)
 
     table.insert(self.healthStatuses, statusTab)
 
+    if status.no_two_handed then
+        self:KAHS_LoseGrip()
+    end
+
     reason = reason or self.kahsReason
     if reason then
         self:KAHS_AddReason(reason, statusName)
@@ -831,7 +835,7 @@ end
 -- recalculates the movement/stamina effects and sends the statuses to the owner
 function plymeta:KAHS_UpdateEffects()
     local speedMul, staminaMul = 1, 1
-    local noSprint, noJump = false, false
+    local noSprint, noJump, noTwoHanded = false, false, false
 
     if ix.config.Get("AdvancedHealingSystemEnabled", true) then
         for _, hStatus in ipairs(self:GetHealthStatus()) do
@@ -845,6 +849,7 @@ function plymeta:KAHS_UpdateEffects()
                 staminaMul = staminaMul * Lerp(strength, 1, stat.stamina_mul or 1)
                 noSprint = noSprint or stat.no_sprint == true
                 noJump = noJump or stat.no_jump == true
+                noTwoHanded = noTwoHanded or stat.no_two_handed == true
             end
         end
     end
@@ -868,6 +873,10 @@ function plymeta:KAHS_UpdateEffects()
 
     if self:GetNetVar("kahsNoJump", false) != noJump then
         self:SetNetVar("kahsNoJump", noJump or nil)
+    end
+
+    if self:GetNetVar("kahsNoTwoHanded", false) != noTwoHanded then
+        self:SetNetVar("kahsNoTwoHanded", noTwoHanded or nil)
     end
 
     net.Start("kahs_sync")
@@ -1151,6 +1160,8 @@ hook.Add("Tick", "KAHS_Tick", function()
 
     for _, v in ipairs(player.GetAll()) do
         if !v:Alive() then continue end
+
+        v:KAHS_CheckTwoHanded()
 
         local statuses = v:GetHealthStatus()
         local sleeping = isSleeping(v)

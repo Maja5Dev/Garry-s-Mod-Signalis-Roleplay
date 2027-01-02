@@ -37,6 +37,7 @@ local function GetStatusTraits(status)
     if status.no_sprint then table.insert(traits, L("kahsHelpNoSprint")) end
     if status.no_jump then table.insert(traits, L("kahsHelpNoJump")) end
     if status.aim_sway then table.insert(traits, L("kahsHelpAimSway")) end
+    if status.no_two_handed and ix.config.Get("AdvancedHealingSystemBrokenArmNoRifles", true) then table.insert(traits, L("kahsHelpNoTwoHanded")) end
     -- no point warning about blood loss or infection if they're turned off
     if status.bleeds and KAHS_IsStatusAllowed("bloodloss") then table.insert(traits, L("kahsHelpBleeds")) end
     if status.can_get_infected and KAHS_IsStatusAllowed("infection") then table.insert(traits, L("kahsHelpInfects")) end

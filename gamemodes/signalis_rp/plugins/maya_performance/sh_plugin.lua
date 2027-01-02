@@ -24,10 +24,16 @@ ix.option.Add("performanceCulling", ix.type.array, "medium", {
 		}
 	end
 })
+ix.option.Add("performanceWalls", ix.type.bool, true, {
+	category = "Performance"
+})
 ix.option.Add("performanceRenderDistance", ix.type.number, 6000, {
 	category = "Performance", min = 0, max = 16000
 })
 
 ix.util.Include("sv_plugin.lua")
+ix.util.Include("cl_walls.lua")
 ix.util.Include("cl_culling.lua")
 ix.util.Include("cl_distance.lua")
+ix.util.Include("cl_profiler.lua")
+ix.util.Include("cl_test.lua")

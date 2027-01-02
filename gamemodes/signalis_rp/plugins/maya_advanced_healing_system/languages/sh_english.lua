@@ -114,6 +114,11 @@ LANGUAGE = {
 
 	kahsGiven = "It went down fine. It can take a while until it does anything.",
 
+	kahsArmTwoHanded = "You can't hold that with a broken arm.",
+	kahsArmDropped = "Your arm breaks and you drop your %s.",
+	kahsArmPutAway = "Your arm breaks and you have to put your %s away.",
+	kahsHitDropped = "The hit knocks your %s out of your hands.",
+
 	-- help tab
 	health = "Health",
 	kahsHelpInfo = "Your current conditions, and a reference of every condition and what treats it.",
@@ -131,6 +136,7 @@ LANGUAGE = {
 	kahsHelpNoSprint = "no sprinting",
 	kahsHelpNoJump = "no jumping",
 	kahsHelpAimSway = "shaky aim",
+	kahsHelpNoTwoHanded = "no two-handed weapons",
 	kahsHelpBleeds = "bleeds",
 	kahsHelpInfects = "can get infected",
 	kahsHelpLethal = "drains health",

@@ -19,6 +19,7 @@ if SERVER then
     include("sh_config.lua")
     include("sv_plugin.lua")
     include("sv_downed.lua")
+    include("sv_arms.lua")
     include("sv_virus.lua")
 else
     include("cl_plugin.lua")
@@ -89,6 +90,27 @@ ix.config.Add("AdvancedHealingSystemDamageStatusChance", 1, "Multiplier for how 
     category = "Advanced Healing System"
 })
 ix.config.Add("AdvancedHealingSystemSideEffects", true, "Whether medicine can give side effects like opiate addiction", nil, {
+    category = "Advanced Healing System"
+})
+
+ix.config.Add("AdvancedHealingSystemBrokenArmLoseWeapon", 80, "Percent chance to lose the weapon in your hands when your arm breaks, it falls down or goes into the inventory", nil, {
+    data = {min = 0, max = 100},
+    category = "Advanced Healing System"
+})
+ix.config.Add("AdvancedHealingSystemBrokenArmDropWeapon", 60, "Percent chance that a weapon lost to a broken arm falls down instead of going into the inventory", nil, {
+    data = {min = 0, max = 100},
+    category = "Advanced Healing System"
+})
+ix.config.Add("AdvancedHealingSystemBrokenArmNoRifles", true, "Whether a broken arm prevents using rifles and other two-handed weapons", nil, {
+    category = "Advanced Healing System"
+})
+
+ix.config.Add("AdvancedHealingSystemKnockDamage", 20, "Lowest damage of a single hit that can knock the weapon out of someone's hands, after armor. Bullets need twice as much", nil, {
+    data = {min = 1, max = 200},
+    category = "Advanced Healing System"
+})
+ix.config.Add("AdvancedHealingSystemKnockChance", 25, "Percent chance for a hit with exactly that damage to knock the weapon out, harder hits are more likely to. 0 turns it off", nil, {
+    data = {min = 0, max = 100},
     category = "Advanced Healing System"
 })
 
@@ -389,6 +411,47 @@ ix.command.Add("Health", {
     end
 })
 
+-- rifles, shotguns, submachine guns and everything else that goes in the primary slot,
+-- items can choose with ITEM.twoHanded
+function KAHS_IsTwoHandedItem(item)
+    if !item.isWeapon then return false end
+    if item.twoHanded != nil then return item.twoHanded end
+
+    return item.weaponCategory == "primary"
+end
+
+local twoHandedClasses
+
+-- by class, the client doesn't know which item a weapon came from
+function KAHS_IsTwoHanded(weapon)
+    if !twoHandedClasses then
+        twoHandedClasses = {}
+
+        for _, item in pairs(ix.item.list) do
+            if item.class and KAHS_IsTwoHandedItem(item) then
+                twoHandedClasses[item.class] = true
+            end
+        end
+    end
+
+    return twoHandedClasses[weapon:GetClass()] == true
+end
+
+function KAHS_HasWeakArm(ply)
+    return ply:GetNetVar("kahsNoTwoHanded", false) and ix.config.Get("AdvancedHealingSystemBrokenArmNoRifles", true)
+end
+
+function KAHS_CantHold(ply, weapon)
+    return IsValid(weapon) and KAHS_HasWeakArm(ply) and KAHS_IsTwoHanded(weapon)
+end
+
+-- the server has its own in sv_arms.lua, this is so it doesn't switch for a moment
+if CLIENT then
+    hook.Add("PlayerSwitchWeapon", "KAHS_PlayerSwitchWeapon", function(ply, oldWeapon, newWeapon)
+        if KAHS_CantHold(ply, newWeapon) then return true end
+    end)
+end
+
 -- slows the player down or speeds them up from their statuses, done here instead of SetRunSpeed
 -- so class speed, stamina and the speed configs don't overwrite it
 hook.Add("SetupMove", "KAHS_SetupMove", function(ply, mv, cmd)
@@ -418,6 +481,12 @@ hook.Add("StartCommand", "KAHS_StartCommand", function(ply, cmd)
 
     if ply:GetNetVar("kahsNoJump") then
         cmd:RemoveKey(IN_JUMP)
+    end
+
+    -- until it's put away
+    if KAHS_CantHold(ply, ply:GetActiveWeapon()) then
+        cmd:RemoveKey(IN_ATTACK)
+        cmd:RemoveKey(IN_ATTACK2)
     end
 end)
 
