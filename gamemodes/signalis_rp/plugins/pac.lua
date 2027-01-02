@@ -15,8 +15,30 @@ ix.pac.list = ix.pac.list or {}
 
 CAMI.RegisterPrivilege({
 	Name = "Helix - Manage PAC",
-	MinAccess = "superadmin"
+	MinAccess = "admin"
 })
+
+-- characters with this flag can use PAC3 without the admin permission
+ix.pac.FLAG = "Z"
+
+function ix.pac.HasAccess(client)
+	if (!IsValid(client)) then return false end
+
+	if (CAMI.PlayerHasAccess(client, "Helix - Manage PAC", nil)) then
+		return true
+	end
+
+	local character = client:GetCharacter()
+
+	return character != nil and character:HasFlags(ix.pac.FLAG)
+end
+
+ix.flag.Add(ix.pac.FLAG, "Access to the PAC3 editor and custom outfits.", function(client, isGiven)
+	-- take the outfit off when the flag is removed, the player can't do it anymore without access
+	if (SERVER and !isGiven and IsValid(client) and !CAMI.PlayerHasAccess(client, "Helix - Manage PAC", nil)) then
+		pace.ClearOutfit(client)
+	end
+end)
 
 -- this stores pac3 part information to plugin's table'
 function ix.pac.RegisterPart(id, outfit)
@@ -30,24 +52,33 @@ if (CLIENT) then
 		hook.Remove("HUDPaint", "pac_in_editor")
 	end)
 
-	-- Remove PAC3 LoadParts
-	function pace.LoadParts(name, clear, override_part) end
+	-- Only load saved outfits for players with access
+	function PLUGIN:PrePACLoadOutfit(name)
+		if (!ix.pac.HasAccess(LocalPlayer())) then
+			return false
+		end
+	end
+
+	-- Don't wear the autoload outfit when joining
+	function PLUGIN:PAC3Autoload(name)
+		return false
+	end
 
 	-- Prohibits players from deleting their own PAC3 outfit.
 	concommand.Add("pac_clear_parts", function()
 		RunConsoleCommand("pac_restart")
 	end)
 
-	-- you need the proper permission to open the editor
+	-- you need the proper permission or the flag to open the editor
 	function PLUGIN:PrePACEditorOpen()
-		if (!CAMI.PlayerHasAccess(LocalPlayer(), "Helix - Manage PAC", nil)) then
+		if (!ix.pac.HasAccess(LocalPlayer())) then
 			return false
 		end
 	end
 end
 
 function PLUGIN:pac_CanWearParts(client)
-	if (!CAMI.PlayerHasAccess(client, "Helix - Manage PAC", nil)) then
+	if (!ix.pac.HasAccess(client)) then
 		return false
 	end
 end
@@ -110,6 +141,11 @@ if (SERVER) then
 	end
 
 	function PLUGIN:PlayerLoadedCharacter(client, curChar, prevChar)
+		-- Don't keep a custom outfit when switching to a character without the flag.
+		if (prevChar and prevChar:HasFlags(ix.pac.FLAG) and !ix.pac.HasAccess(client)) then
+			pace.ClearOutfit(client)
+		end
+
 		-- Reset the characters parts.
 		local curParts = client:GetParts()
 
