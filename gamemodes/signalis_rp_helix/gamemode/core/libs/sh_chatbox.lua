@@ -319,7 +319,8 @@ if (SERVER) then
 				receivers = {}
 
 				for _, v in player.Iterator() do
-					if (v:GetCharacter() and class:CanHear(speaker, v, data) != false) then
+					if (v:GetCharacter() and class:CanHear(speaker, v, data) != false
+					and hook.Run("CanPlayerHearChat", speaker, v, chatType) != false) then
 						receivers[#receivers + 1] = v
 					end
 				end

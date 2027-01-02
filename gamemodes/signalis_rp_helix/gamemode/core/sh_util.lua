@@ -1112,7 +1112,7 @@ local ADJUST_SOUND = SoundDuration("npc/metropolice/pain1.wav") > 0 and "" or ".
 -- @number volume[opt=75] The sound level of each sound
 -- @number pitch[opt=100] Pitch percentage of each sound
 -- @treturn number How long the entire sequence of sounds will take to play
-function ix.util.EmitQueuedSounds(entity, sounds, delay, spacing, volume, pitch)
+function ix.util.EmitQueuedSounds(entity, sounds, delay, spacing, volume, pitch, filter)
 	-- Let there be a delay before any sound is played.
 	delay = delay or 0
 	spacing = spacing or 0.1
@@ -1136,7 +1136,11 @@ function ix.util.EmitQueuedSounds(entity, sounds, delay, spacing, volume, pitch)
 		timer.Simple(delay, function()
 			-- Check if the entity still exists and play the sound.
 			if (IsValid(entity)) then
-				entity:EmitSound(v, volume, pitch)
+				if (filter) then
+					entity:EmitSound(v, volume, pitch, 1, CHAN_AUTO, 0, 0, filter)
+				else
+					entity:EmitSound(v, volume, pitch)
+				end
 			end
 		end)
 

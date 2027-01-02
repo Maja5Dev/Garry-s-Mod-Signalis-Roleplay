@@ -156,7 +156,8 @@ else
 				local entity = client:GetEyeTraceNoCursor().Entity
 
 				if (IsValid(entity) and entity:IsPlayer() and entity:GetCharacter()
-				and ix.chat.classes.ic:CanHear(client, entity)) then
+				and ix.chat.classes.ic:CanHear(client, entity)
+				and hook.Run("CanPlayerHearChat", client, entity, "ic") != false) then
 					targets[1] = entity
 				end
 			else
@@ -171,7 +172,8 @@ else
 				class = ix.chat.classes[class]
 
 				for _, v in player.Iterator() do
-					if (client != v and v:GetCharacter() and class:CanHear(client, v)) then
+					if (client != v and v:GetCharacter() and class:CanHear(client, v)
+					and hook.Run("CanPlayerHearChat", client, v, class.uniqueID) != false) then
 						targets[#targets + 1] = v
 					end
 				end

@@ -164,7 +164,9 @@ function Schema:PlayerMessageSend(speaker, chatType, text, anonymous, receivers,
 					else
 						local sounds = {info.sound}
 
-						ix.util.EmitQueuedSounds(speaker, sounds, nil, nil, volume)
+						local filter = ix.plugin.Get("maya_soundproof"):GetSoundFilter(speaker, chatType)
+
+						ix.util.EmitQueuedSounds(speaker, sounds, nil, nil, volume, nil, filter)
 					end
 				end
 
@@ -192,7 +194,7 @@ function Schema:PlayerSpray(client)
 	return true
 end
 
--- What the models from before the Maya ones turn into on characters that still have them
+-- Which Maya model the ones from before them turned into. The uniforms replaced all of those, see below
 local OLD_MODELS = {
 	["models/citric/signalis_adlr/adler_pm.mdl"] = "adlr",
 	["models/citric/signalis_ariane/ariane_pm.mdl"] = "gestalt_f",
@@ -227,155 +229,73 @@ local OLD_CLASS_MODELS = {
 	gestalt_imperial = {["models/voxaid/isa/isa_pm.mdl"] = "imp_gestalt_f"}
 }
 
--- Returns the new model, and the bodygroups for it if the old ones don't fit
-local function GetNewModel(model, classID)
-	model = model:lower()
-
+-- The path of the Maya model, if it's one of those or a model from before them
+local function GetMayaName(model, classID)
 	-- only the folder has another name
-	if (model:StartWith("models/rotfront/")) then
-		return "models/maya/" .. model:sub(#"models/rotfront/" + 1)
+	local name = model:match("^models/rotfront/(.+)%.mdl$") or model:match("^models/maya/(.+)%.mdl$")
+
+	if (name) then
+		-- the painted test copies, and the folders with other versions of the same ones
+		return name:gsub("^paint_", ""):match("([^/]+)$")
 	end
 
-	-- the painted test copies, all the models are painted now
-	if (model:StartWith("models/maya/paint_")) then
-		return "models/maya/" .. model:sub(#"models/maya/paint_" + 1)
-	end
+	return OLD_CLASS_MODELS[classID] and OLD_CLASS_MODELS[classID][model] or OLD_MODELS[model]
+end
 
-	local name = OLD_CLASS_MODELS[classID] and OLD_CLASS_MODELS[classID][model] or OLD_MODELS[model]
+-- the other ones have their gender in the name, or their class only has one
+local MALE_MODELS = {
+	artemiy = true,
+	empire_soldier = true,
+	ocelot = true,
+	richter = true,
+	soldier = true,
+	sorrow = true
+}
+
+local OTHER_UNIFORMS = {
+	gestalt_mechanic_f = "gestalt_worker_f",
+	psou_raider_shbr = "shbr",
+	psou_raider_star = "star",
+	psou_raider_stcr = "stcr",
+	psou_spark_arar = "arar",
+	psou_spark_eulr = "eulr",
+	psou_spark_klbr = "klbr",
+	psou_spark_kncr = "kncr",
+	psou_spark_mnhr = "mnhr"
+}
+
+-- Every model from before the uniforms turns into a uniform of the same class. Returns the new model and the bodygroups for it,
+-- the old ones don't fit anymore
+local function GetNewModel(model, classID)
+	local name = GetMayaName(model:lower(), classID)
 	if (!name) then return end
 
-	local path = "models/maya/" .. name .. ".mdl"
-	local class = ix.class.GetClass(classID)
+	-- also worn by others, as an item
+	if (name == "psou_heavy_m") then
+		return "models/sig_uniforms/gestalt_officer_m.mdl", {[3] = 3, [5] = 1, [6] = 3}
+	end
 
-	for _, v in ipairs(class and class.models or {}) do
+	local class = ix.class.GetClass(classID)
+	local models = class and class.models or {}
+	local path = "models/sig_uniforms/" .. (OTHER_UNIFORMS[name] or name) .. ".mdl"
+
+	for _, v in ipairs(models) do
 		if (v.mdl == path) then
 			return path, table.Copy(v.bodygroups)
 		end
 	end
 
-	return path, {}
-end
+	local gender = (MALE_MODELS[name] or name:find("_m$")) and "male" or "female"
 
--- When models get new hairs before others, the ones after them have other numbers. Every entry is one such change, and has
--- where the new ones start and how many there are
-local NEW_HAIRS = {
-	-- a hair between the normal one and the first longer one, and more for FKLR
-	{
-		abtr = {1, 1},
-		adlr = {1, 1},
-		arar = {1, 1},
-		eulr = {1, 1},
-		fklr = {1, 12},
-		habr = {1, 1},
-		klbr = {1, 1},
-		kncr = {1, 1},
-		lstr = {1, 1},
-		orlr = {2, 1},
-		sglr = {1, 1},
-		sptr = {2, 1},
-		star = {1, 1},
-		stcr = {1, 1},
-		tubr = {1, 1},
-		wrnr = {1, 1}
-	},
-	-- tied back and sharp hairs, only none is after them
-	{
-		abtr = {6, 9},
-		adlr = {6, 9},
-		alkr = {1, 9},
-		arar = {6, 9},
-		eulr = {6, 9},
-		fklr = {13, 9},
-		gestalt_civilian_f = {57, 8},
-		gestalt_civilian_m = {57, 8},
-		gestalt_f = {57, 8},
-		gestalt_m = {57, 8},
-		gestalt_mechanic_f = {57, 8},
-		gestalt_officer_f = {57, 8},
-		gestalt_officer_m = {57, 8},
-		gestalt_worker_f = {57, 8},
-		gestalt_worker_m = {57, 8},
-		habr = {6, 9},
-		imp_civilian_f = {57, 8},
-		imp_civilian_m = {57, 8},
-		imp_gestalt_f = {57, 8},
-		imp_gestalt_m = {57, 8},
-		imp_officer_f = {57, 8},
-		imp_officer_m = {57, 8},
-		imp_soldier_f = {57, 8},
-		imp_soldier_m = {57, 8},
-		imp_worker_f = {57, 8},
-		imp_worker_m = {57, 8},
-		klbr = {6, 9},
-		kncr = {6, 9},
-		lstr = {6, 9},
-		orlr = {7, 9},
-		sglr = {6, 9},
-		soldier = {57, 8},
-		sptr = {7, 9},
-		star = {6, 9},
-		stcr = {6, 9},
-		tubr = {6, 9},
-		wrnr = {6, 9}
-	}
-}
-
-local HAIR_VERSION = #NEW_HAIRS
-
-local function MoveHair(model, groups, version)
-	if (!istable(groups)) then return end
-
-	local hair = tonumber(groups[1] or groups["1"])
-	if (!hair) then return end
-
-	local name = model:lower():match("^models/maya/([%w_]+)%.mdl$") or ""
-	local newHair = hair
-
-	for i = version + 1, HAIR_VERSION do
-		local new = NEW_HAIRS[i][name]
-
-		if (new and newHair >= new[1]) then
-			newHair = newHair + new[2]
+	for _, v in ipairs(models) do
+		if (v.gender == gender) then
+			return v.mdl, table.Copy(v.bodygroups)
 		end
 	end
 
-	if (newHair == hair) then return end
-
-	groups = table.Copy(groups)
-	groups["1"] = nil
-	groups[1] = newHair
-
-	return groups
-end
-
-local function UpdateHairs(character)
-	local version = character:GetData("hairVersion", 0)
-	if (version >= HAIR_VERSION) then return end
-
-	local groups = MoveHair(character:GetModel(), character:GetData("groups"), version)
-
-	if (groups) then
-		character:SetData("groups", groups, true)
+	if (models[1]) then
+		return models[1].mdl, table.Copy(models[1].bodygroups)
 	end
-
-	-- the look below an outfit that replaces the model
-	for key, value in pairs(table.Copy(character:GetData())) do
-		if (!isstring(key) or !key:StartWith("oldModel") or !isstring(value)) then continue end
-
-		local oldKey = "oldGroups" .. key:sub(#"oldModel" + 1)
-		groups = MoveHair(value, character:GetData(oldKey), version)
-
-		if (groups) then
-			character:SetData(oldKey, groups, true)
-		end
-	end
-
-	character:SetData("hairVersion", HAIR_VERSION, true)
-end
-
--- new characters already pick from the new hairs
-function Schema:OnCharacterCreated(client, character)
-	character:SetData("hairVersion", HAIR_VERSION, true)
 end
 
 function Schema:CharacterRestored(character)
@@ -384,11 +304,9 @@ function Schema:CharacterRestored(character)
 
 	if (model) then
 		character.vars.model = model
-
-		if (groups) then
-			character:SetData("groups", groups, true)
-			character:SetData("skin", 0, true)
-		end
+		character:SetData("groups", groups, true)
+		character:SetData("skin", 0, true)
+		character:SetData("newUniform", true, true)
 	end
 
 	-- what they looked like before putting on an outfit that replaces the model
@@ -400,13 +318,49 @@ function Schema:CharacterRestored(character)
 
 		if (model) then
 			character:SetData(key, model, true)
+			character:SetData("oldGroups" .. category, groups, true)
+			character:SetData("oldSkin" .. category, nil, true)
+		end
+	end
+end
 
-			if (groups) then
-				character:SetData("oldGroups" .. category, groups, true)
-				character:SetData("oldSkin" .. category, nil, true)
+-- The uniform they got in there is the usual one of their class. What they wear and what they took off is only known now, when
+-- they have their inventory
+function Schema:PlayerLoadedCharacter(client, character)
+	if (!character:GetData("newUniform")) then return end
+
+	character:SetData("newUniform", nil)
+
+	for _, item in pairs(character:GetInventory():GetItems()) do
+		if (!item.outfitCategory or !item.GetUniformGroups or item.replacement) then continue end
+
+		local on, off = item:GetUniformGroups(client)
+		local groups
+
+		if (item:GetData("equip")) then
+			groups = on or item.bodyGroups
+		else
+			groups = off or item.bodyGroupsUnequipped
+		end
+
+		if (isfunction(groups)) then
+			groups = groups(item, client)
+		end
+
+		for name, value in pairs(groups or {}) do
+			local index = client:FindBodygroupByName(name)
+
+			if (index > -1) then
+				client:SetBodygroup(index, value)
 			end
 		end
 	end
 
-	UpdateHairs(character)
+	local groups = {}
+
+	for i = 0, client:GetNumBodyGroups() - 1 do
+		groups[i] = client:GetBodygroup(i)
+	end
+
+	character:SetData("groups", groups)
 end

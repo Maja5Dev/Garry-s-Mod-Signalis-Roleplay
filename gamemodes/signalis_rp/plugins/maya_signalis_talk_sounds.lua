@@ -19,8 +19,14 @@ ix.config.Add("SignalisTalkSoundsSpeed", 0.075, "Speed of the signalis talk soun
 })
 
 if SERVER then
-	local function PlaySSound(client, pitch, sndLevel, volume)
-		client:EmitSound("eternalis/ui/voice_text.wav", sndLevel, pitch, ix.config.Get("SignalisTalkSoundVolume", 0.4) * volume, CHAN_AUTO)
+	local function PlaySSound(client, pitch, sndLevel, volume, filter)
+		volume = ix.config.Get("SignalisTalkSoundVolume", 0.4) * volume
+
+		if filter then
+			client:EmitSound("eternalis/ui/voice_text.wav", sndLevel, pitch, volume, CHAN_AUTO, 0, 0, filter)
+		else
+			client:EmitSound("eternalis/ui/voice_text.wav", sndLevel, pitch, volume, CHAN_AUTO)
+		end
 	end
 
 	local function OnTalk(client, chatType, message, anonymous)
@@ -40,6 +46,8 @@ if SERVER then
 				pitch = pitch,
 				speed = speed,
 				chatType = chatType,
+				-- not heard through the walls of soundproof areas
+				filter = ix.plugin.Get("maya_soundproof"):GetSoundFilter(client, chatType),
 				next = 0
 			}
 		end
@@ -73,7 +81,7 @@ if SERVER then
 					end
 
 
-					PlaySSound(client, client.sTalkInfo.pitch, sndLevel, volume)
+					PlaySSound(client, client.sTalkInfo.pitch, sndLevel, volume, client.sTalkInfo.filter)
 
 					client.sTalkInfo.soundsLeft = client.sTalkInfo.soundsLeft - 1
 

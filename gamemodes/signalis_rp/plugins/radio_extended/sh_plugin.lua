@@ -569,7 +569,10 @@ function PLUGIN:OverwriteClasses()
 
 			--local duplex = false
 			local radioSelect
-			if (togetherDistance > self:GetRange()) then
+			-- behind a soundproof wall they only hear it through their radio, even when they are close
+			local eavesdropType = self.uniqueID:gsub("radio", "radio_eavesdrop", 1)
+
+			if (togetherDistance > self:GetRange() or hook.Run("CanPlayerHearChat", speaker, listener, eavesdropType) == false) then
 				if test1 and speaker != listener then -- Don't even do all these checks
 					bHasRadio = true
 				else
